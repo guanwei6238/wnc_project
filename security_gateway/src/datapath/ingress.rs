@@ -78,6 +78,15 @@ pub struct CoreProgram {
 
 impl CoreProgram {
     pub fn attach(ports: &[Port], mode: Mode) -> Result<Self, BpfError> {
+        let ifindexes: Vec<u32> = ports.iter().map(|port| port.interface.index).collect();
+        let mut core = Self::load(&ifindexes, mode)?;
+        for &ifindex in &ifindexes {
+            core.program.attach_ingress_first(ifindex)?;
+        }
+        Ok(core)
+    }
+
+    fn load(ports: &[u32], mode: Mode) -> Result<Self, BpfError> {
         let mut program = TcxProgram::load(&ELF.0, CORE_PROGRAM_NAME)?;
         let mode = match mode {
             Mode::Bridge => MODE_BRIDGE,
@@ -85,16 +94,13 @@ impl CoreProgram {
         };
         program.set_u32(CONFIG, CONFIG_MODE, mode)?;
         program.set_u32(CONFIG, CONFIG_ROUTE_GENERATION, 1)?;
-        if let [a, b] = ports {
-            program.insert_u32(PEER, a.interface.index, b.interface.index)?;
-            program.insert_u32(PEER, b.interface.index, a.interface.index)?;
-        }
-        for port in ports {
-            program.attach_ingress_first(port.interface.index)?;
+        if let [a, b] = *ports {
+            program.insert_u32(PEER, a, b)?;
+            program.insert_u32(PEER, b, a)?;
         }
         Ok(Self {
             program,
-            ports: ports.iter().map(|port| port.interface.index).collect(),
+            ports: ports.to_vec(),
             route_generation: 1,
         })
     }

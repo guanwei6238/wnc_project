@@ -37,6 +37,9 @@ pub enum BpfError {
     MapFull { name: &'static str },
     #[error("cannot list the loaded eBPF programs: {0}")]
     List(String),
+    #[cfg(test)]
+    #[error("cannot test-run program {name:?}: {error}")]
+    TestRun { name: &'static str, error: String },
 }
 
 pub struct TcxProgram {
@@ -85,6 +88,27 @@ impl TcxProgram {
         };
         program.attach(ifindex, order).map_err(|e| attach_error(&e))?;
         Ok(())
+    }
+
+    /// Runs the loaded program once on `packet` with BPF_PROG_TEST_RUN, as if it arrived on the
+    /// loopback interface, and returns the return value and the packet as the program left it.
+    /// Redirects only set the return value; nothing is sent.
+    #[cfg(test)]
+    pub(crate) fn test_run(&self, packet: &[u8]) -> Result<(u32, Vec<u8>), BpfError> {
+        use aya::programs::{TestRun, TestRunOptions};
+        let name = self.name;
+        let failed = |e: &dyn std::error::Error| BpfError::TestRun { name, error: error_chain(e) };
+        let program: &SchedClassifier =
+            self.ebpf.program(name).ok_or(BpfError::NoProgram(name))?.try_into().map_err(|e| failed(&e))?;
+        let mut out = vec![0u8; packet.len() + 256];
+        let opts = TestRunOptions {
+            data_in: Some(packet),
+            data_out: Some(&mut out),
+            ..TestRunOptions::new()
+        };
+        let result = program.test_run(opts).map_err(|e| failed(&e))?;
+        out.truncate(result.data_size_out as usize);
+        Ok((result.return_value, out))
     }
 
     pub fn per_cpu_sum(&self, map: &'static str, index: u32) -> Result<u64, BpfError> {
