@@ -36,3 +36,5 @@ gw-common = { path = "gw-common", features = ["user"] }
 
 [dev-dependencies]
 netlink-packet-netfilter = "0.4.0"
+proptest = { version = "1.12.0", default-features = false, features = ["std"] }
+proptest-state-machine = "0.9.0"

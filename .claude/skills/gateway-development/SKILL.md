@@ -181,6 +181,9 @@ security_gateway/
   測試檔用 `use super::*;`，所以私有函式也測得到。
 - 一個模組的測試多到能分類時，用資料夾分（2026-11-22 開發者：「能分類的就用資料夾分類」）：`<模組>/tests.rs` 只放 `mod` 宣告和共用的小函式，各類測試放 `<模組>/tests/<類別>.rs`（例如 `datapath/ingress/tests/` 的 `fast_path.rs`、`control.rs`、`malformed.rs`、`routed.rs`、`keys.rs`、`packet.rs`）。
 - 要載入 eBPF 的測試標 `#[ignore = "needs CAP_BPF and CAP_NET_ADMIN"]`，用 `tests/privileged/run_docker.sh` 在只有這兩個 capability 的容器裡跑（2026-11-22）。只給測試用的 API 加 `#[cfg(test)] pub(crate)`（例如 `TcxProgram::test_run`），不進正式的介面。修 `REVIEW.md` 的問題前，先寫會失敗的測試，assert 訊息開頭寫 `REVIEW <編號>:`。
+- 有狀態、靠一連串事件決定結果的邏輯（目前是 `agent/trust.rs`）用 proptest-state-machine（dev-dependency，2026-11-22）：`<模組>/tests/machine/model.rs` 是環境的參考模型（conntrack、時間、alert、寫入是否失敗）和產生的步驟，`system.rs` 對真的程式執行步驟並在每一步後檢查不變式（SYNTHESIS §1 的編號）；`machine.rs` 用 `Scenario` 決定每個測試能用哪些步驟。不存失敗紀錄（`failure_persistence: None`），縮小後的失敗序列改寫成一般的範例測試。改步驟或權重後，要量有多少 case 真的走到 trust、到期、撤銷（目前 256 個 case 約 45%、15%、15%），並用故意改壞的程式確認測試會失敗。
+- 需要真的 eBPF object 的測試（feature 載入檢查）用 `features/check/tests/fixture/`：一個 aya-ebpf 的小 crate，`build.sh` 用和 gw-ebpf 一樣的 nightly、bpf-linker、`--btf` 編出 `fixture.o`（commit 編好的檔案，約 130 KB；GNU objcopy 不認得 BPF，去不掉 DWARF），測試用 `include_bytes!` 讀。每個 entry 是一種「該過」或「該擋」的程式。
+- 用外部工具當標準答案、或要重現 kernel 層級的失敗時，不加 unsafe、不改正式程式碼：struct layout 用 gcc 編出來的 `offsetof` 比對（`definition/tests/c_layout.rs`）；寫到一半失敗用 `sh -c "trap '' XFSZ; exec prlimit --fsize=N <測試執行檔> --exact <子測試> --ignored"` 讓子測試在檔案大小上限下寫（`runtime/tests.rs`）。上限不要剛好落在行尾（2026-11-22 第一次用 4096，剛好是 32 bytes 一行的整數倍，測試誤判成通過）。
 - 不要把測試寫在 src 檔案裡，也不要為了測試把函式改成 `pub`（那會讓外部 crate 的型別流出薄模組）。
 - `tests/` 只放黑箱測試：`tests/*.rs` 和 `tests/*/main.rs` 是 Cargo 的整合測試（獨立的 crate，只看得到 `pub`，或執行 `wnc-gw` 本身）。要 root、netns、Suricata 的測試留在 repo 根目錄 `tests/` 的 Docker／Pi 腳本。
 - 把 I/O 和邏輯分開，讓邏輯可以餵假資料測：例如 `ModuleIndex::load()` 讀檔，`from_parts()` 只解析字串；`config::load()` 讀檔，`parse()`、`merge()` 是純函式。

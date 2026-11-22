@@ -144,3 +144,17 @@ fn bucket_enum_and_percentile() {
     assert_eq!(label(out[1][1]), "other");
     assert_eq!(out[1][2..], [Value::Null, Value::Null, Value::Null]);
 }
+
+#[test]
+fn delta_of_a_signed_field_that_goes_down_is_negative() {
+    let def = definition(r#"[{"name": "d", "op": "delta", "of": "level"}]"#);
+    let mut plan = plan(&def);
+    let t0 = Instant::now();
+    derived(&mut plan, vec![entry(1, 1, 0, 0, 6, 5, [0; 4])], t0);
+    let down = derived(&mut plan, vec![entry(1, 2, 0, 0, 6, -3, [0; 4])], t0 + Duration::from_secs(1));
+    assert_eq!(
+        down,
+        [[Value::Signed(-8)]],
+        "REVIEW B7: a signed field is a level that may go down, not a counter that was recreated"
+    );
+}

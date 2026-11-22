@@ -77,3 +77,52 @@ fn matches_serde_json_for_floats() {
         }
     }
 }
+
+/// Parses one JSON object and fails on a key that appears twice (serde_json keeps the last).
+struct UniqueKeys;
+
+impl<'de> serde::Deserialize<'de> for UniqueKeys {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        struct Visitor;
+        impl<'de> serde::de::Visitor<'de> for Visitor {
+            type Value = UniqueKeys;
+            fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+                f.write_str("a JSON object")
+            }
+            fn visit_map<A: serde::de::MapAccess<'de>>(self, mut map: A) -> Result<UniqueKeys, A::Error> {
+                let mut seen = std::collections::HashSet::new();
+                while let Some(key) = map.next_key::<String>()? {
+                    map.next_value::<serde::de::IgnoredAny>()?;
+                    if !seen.insert(key.clone()) {
+                        return Err(serde::de::Error::custom(format!("key {key:?} appears twice")));
+                    }
+                }
+                Ok(UniqueKeys)
+            }
+        }
+        d.deserialize_map(Visitor)
+    }
+}
+
+proptest::proptest! {
+    #![proptest_config(proptest::test_runner::Config { cases: 128, failure_persistence: None, ..Default::default() })]
+
+    #[test]
+    fn every_line_of_an_accepted_definition_is_json_with_unique_keys(
+        names in proptest::collection::vec(proptest::sample::select(&["a", "b", "packets", "ts_ms", "feature", "bytes"][..]), 1..4),
+        derived in proptest::option::of(proptest::sample::select(&["c", "ts_ms", "feature", "rate_a"][..])),
+    ) {
+        let fields: Vec<String> = names.iter().map(|n| format!(r#"{{"name": "{n}", "type": "u64"}}"#)).collect();
+        let derived = derived.map_or(String::new(), |d| format!(r#", "derived": [{{"name": "{d}", "op": "scale", "of": "{}", "by": 2}}]"#, names[0]));
+        let text = format!(r#"{{"map": "M", "value": [{}]{derived}}}"#, fields.join(", "));
+        let Ok(definition) = Definition::parse(&text) else { return Ok(()) };
+        let mut plan = Plan::new(&definition, "flows", false, false);
+        plan.round(&[vec![7u8; definition.value.size]][..], Instant::now());
+        let out = json(&plan);
+        for line in out.lines() {
+            if let Err(e) = serde_json::from_str::<UniqueKeys>(line) {
+                panic!("REVIEW B5: invariant 8: {text} was accepted, but its output {line} is not usable: {e}");
+            }
+        }
+    }
+}
