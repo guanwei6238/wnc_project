@@ -58,7 +58,7 @@
 
 #title-slide
 
-== 11/09 之後做了什麼
+== 本次進度
 
 #v(0em)
 #align(center)[
@@ -71,10 +71,12 @@
     node((2, 0), [], inset: 0pt),
     node((3, 1.5), text(size: 0.7em, fill: c-muted)[gateway], inset: 0pt),
 
-    sn((1, 1), [core eBPF program \ #inner[trust map]], color: c-stage1, width: 5.4cm, size: 0.76em, inset: 6pt, height: 1.9cm),
-    sn((2, 1), [netfilter \ #text(size: 0.85em)[ct mark（#m("ctmark") 時）]], color: c-stage2, width: 5.4cm, size: 0.76em, inset: 6pt, height: 1.9cm),
+    node(enclose: (<core>, <feat>), stroke: 0.8pt + c-stage1, corner-radius: 4pt, inset: 7pt, snap: -1),
+    node((1, 1.5), text(size: 0.7em, weight: "bold", fill: c-stage1)[eBPF], inset: 0pt),
+    sn((1, 1), [core eBPF program], color: c-stage1, width: 5.4cm, size: 0.76em, inset: 6pt, height: 1.9cm, name: <core>),
+    sn((2, 1), [netfilter], color: c-stage2, width: 5.4cm, size: 0.76em, inset: 6pt, height: 1.9cm),
     sn((3, 1), [Suricata 8], color: c-stage3, width: 3.2cm, size: 0.76em, inset: 6pt, height: 1.9cm),
-    sn((1, 2), [feature program \ #text(size: 0.85em)[使用者提供]], color: c-stage1, width: 5.4cm, size: 0.76em, inset: 6pt, height: 1.6cm),
+    sn((1, 2), [feature program], color: c-stage1, width: 5.4cm, size: 0.76em, inset: 6pt, height: 1.6cm, name: <feat>),
     sn((2, 2), [wnc-gw], color: c-stage3, width: 5.4cm, size: 0.76em, inset: 6pt, height: 1.6cm),
     sn((3, 2), [edge AI], color: c-stage3, planned: true, width: 3.2cm, size: 0.76em, inset: 6pt, height: 1.6cm),
     sn((2, 3.4), [cloud], color: c-cloud, planned: true, width: 2.4cm, size: 0.76em, inset: 6pt, height: 1.3cm),
@@ -84,12 +86,12 @@
     edge((1, 1), (1, 0), (4, 0), (4, 1.5), "-|>", stroke: 1.8pt + c-stage1, label: lbl(c: c-stage1)[*fast path*], label-pos: 50%, label-side: center, label-fill: true, label-size: 0.85em),
     edge((1, 1), (2, 1), "-|>", stroke: ln(c-stage1)),
     edge((2, 1), (3, 1), "-|>", lbl[copy／queue], label-side: left, label-size: 0.64em, stroke: ln(c-stage2)),
-    edge((3, 1), (2, 2), "-|>", lbl[alert], label-side: right, label-size: 0.7em, stroke: ln(c-stage3)),
-    edge((2, 2), (2, 1), "-|>", lbl[trust], label-side: right, label-size: 0.7em, stroke: ln(c-stage3)),
-    edge((2, 2), (1, 1), "-|>", lbl[trust], label-side: right, label-pos: 50%, label-size: 0.7em, stroke: ln(c-stage3)),
+    edge((3, 1), (2, 2), "-|>", lbl[alert], label-side: right, label-pos: 25%, label-size: 0.7em, stroke: ln(c-stage3)),
+    edge((2, 2), (2, 1), "-|>", lbl[trust（#m("ctmark")）], label-side: right, label-size: 0.7em, stroke: ln(c-stage3)),
+    edge((2, 2), (1, 1), "-|>", lbl[trust（#m("tc")）], label-side: right, label-pos: 50%, label-size: 0.7em, stroke: ln(c-stage3)),
     edge((1, 2), (2, 2), "-|>", lbl[讀 map], label-side: right, label-size: 0.7em, stroke: ln(c-stage1)),
     edge((2, 2), (3, 2), "<|-|>", lbl[特徵], label-side: left, label-size: 0.7em, stroke: dln(c-stage3)),
-    edge((2, 2), (2, 3.4), "<|-|>", stroke: dln(c-cloud)),
+    edge((2, 2), (2, 3.4), "<|-|>", lbl[特徵], label-side: right, label-size: 0.7em, stroke: dln(c-cloud)),
   )
 ]
 
@@ -101,45 +103,31 @@
 
 == fast path：packet 怎麼走
 
-#v(0.3em)
+#v(1.2em)
 #align(center)[
   #diagram(
-    spacing: (2.0cm, 1.5cm),
+    spacing: (1.4cm, 2.5cm),
     node-stroke: none,
-    sn((0, 1), [port A \ TCX ingress], color: c-muted, width: 4.2cm, size: 0.9em),
-    sn((1, 1), [core eBPF program], color: c-stage1, width: 6.4cm, size: 0.9em),
-    sn((1, 0), [trust map], color: c-stage1, width: 3.2cm, size: 0.85em, inset: 6pt),
-    sn((3, 1), [port B], color: c-muted, width: 2.8cm, size: 0.9em),
+    sn((0, 1), [port A \ TCX ingress], color: c-muted, width: 4.6cm, size: 1em),
+    sn((1, 1), [core eBPF program], color: c-stage1, width: 7.0cm, size: 1em),
+    sn((1, 0), [trust map], color: c-stage1, width: 3.6cm, size: 0.95em, inset: 7pt),
+    sn((3, 1), [port B], color: c-muted, width: 3.2cm, size: 1em),
 
-    sn((1, 2), [bridge／routing], color: c-stage2.lighten(40%), width: 6.4cm, size: 0.9em),
-    sn((2, 2), [netfilter], color: c-stage2.lighten(40%), width: 5.6cm, size: 0.9em),
-    sn((3, 2), [Suricata], color: c-stage3.lighten(40%), width: 3.2cm, size: 0.9em),
-    node((2, 2.7), text(size: 0.78em, fill: c-muted)[11/09 的路徑], inset: 0pt),
+    sn((1, 2), [bridge／routing], color: c-stage2.lighten(40%), width: 7.0cm, size: 1em),
+    sn((2, 2), [netfilter], color: c-stage2.lighten(40%), width: 4.4cm, size: 1em),
+    sn((3, 2), [Suricata], color: c-stage3.lighten(40%), width: 3.2cm, size: 1em),
+    node((2.45, 1.24), text(size: 0.8em, fill: c-muted)[#m("routed")：TTL −1、修 checksum], inset: 0pt),
 
     edge((0, 1), (1, 1), "-|>", stroke: ln(c-stage1)),
-    edge((1, 1), (1, 0), "<|-|>", stroke: ln(c-stage1)),
-    edge((1, 1), (3, 1), "-|>", stroke: 1.8pt + c-stage1, label: lbl(c: c-stage1)[*fast path*：#m("redirect") \ #text(size: 0.78em, weight: "regular", fill: c-muted)[查到 trust map，而且不是 SYN／FIN／RST]], label-side: left, label-size: 0.95em),
-    edge((1, 1), (1, 2), "-|>", lbl[其他：#m("TCX_NEXT")], label-side: right, label-size: 0.82em, stroke: ln(c-muted)),
+    edge((1, 1), (1, 0), "<|-|>", lbl[查詢／純 SYN 刪除], label-side: right, label-size: 0.85em, stroke: ln(c-stage1)),
+    edge((1, 1), (3, 1), "-|>", stroke: 1.8pt + c-stage1, label: lbl(c: c-stage1)[*fast path*：#m("redirect")], label-side: left, label-size: 1em),
+    edge((1, 1), (1, 2), "-|>", lbl[沒 trust：#m("TCX_NEXT")], label-side: left, label-size: 0.85em, stroke: ln(c-muted)),
     edge((1, 2), (2, 2), "-|>", stroke: ln(c-muted)),
     edge((2, 2), (3, 2), "-|>", stroke: ln(c-muted)),
   )
 ]
 
-#v(0.3em)
-#align(center)[
-  #small-tbl(size: 1.0em)[
-    #set table(inset: (x: 14pt, y: 8pt))
-    #tbl(
-      columns: (auto, auto),
-      align: (left + horizon, left + horizon),
-      [#m("mode")], [packet 的改動],
-      [#m("bridge")], [不改],
-      [#m("routed")], [TTL −1、修 checksum],
-    )
-  ]
-]
-
-== 每個 trusted packet 省多少（Pi）
+== 每個 trusted packet 省多少
 
 #v(0.1em)
 #align(center)[#text(size: 0.65em, fill: c-muted)[Pi 4、1000 MHz、實體網卡、#m("ips")、50 kpps；整台 Pi 的 CPU 時間 ÷ packet 數（µs／packet）；2 輪平均]]
@@ -151,87 +139,19 @@
     #tbl(
       columns: (auto, auto, auto),
       align: (left + horizon, center + horizon, center + horizon),
-      [切片], [#m("bridge")：ct mark → TC], [#m("routed")：ct mark → TC],
-      [IoT-23 60-1 (Gafgyt)], [14.2 → 8.8（−5.4）], [11.1 → 9.2（−1.9）],
-      [IoT-23 Honeypot-5-1 (Amazon Echo)], [30.5 → 24.7（−5.7）], [29.4 → 25.2（−4.2）],
-      [CIC-IDS2017 Benign], [30.8 → 26.4（−4.5）], [28.6 → 26.9（−1.7）],
-      [CIC-IDS2017 FTP-Patator], [30.1 → 22.6（−7.5）], [27.2 → 23.2（−4.0）],
-      [CIC-DDoS2019 Benign], [29.5 → 26.6（−2.9）], [27.3 → 25.3（−1.9）],
-      [CICIoT2023 Benign], [29.6 → 25.7（−3.9）], [27.3 → 29.5（#bad[+2.3]）],
-      [CICIoT2023 DNS Spoofing], [28.3 → 25.7（−2.6）], [26.4 → 25.8（−0.6）],
+      [slice], [#m("bridge")：ct mark → TC], [#m("routed")：ct mark → TC],
+      [IoT-23 60-1 (Gafgyt)], [14.2 → 8.8（−38%）], [11.1 → 9.2（−17%）],
+      [IoT-23 Honeypot-5-1 (Amazon Echo)], [30.5 → 24.7（−19%）], [29.4 → 25.2（−14%）],
+      [CIC-IDS2017 Benign], [30.8 → 26.4（−15%）], [28.6 → 26.9（−6%）],
+      [CIC-IDS2017 FTP-Patator], [30.1 → 22.6（−25%）], [27.2 → 23.2（−15%）],
+      [CIC-DDoS2019 Benign], [29.5 → 26.6（−10%）], [27.3 → 25.3（−7%）],
+      [CICIoT2023 Benign], [29.6 → 25.7（−13%）], [27.3 → 29.5（#bad[+8%]）],
     )
   ]
 ]
 
 #v(0.3em)
-#align(center)[#text(size: 0.9em)[容量（#m("bridge")，kpps）：ct mark 50–80 → TC 50–197]]
-
-== 套到 dataset
-
-#v(0.1em)
-#align(center)[#text(size: 0.75em, fill: c-muted)[照 wnc-gw 的 auto trust 條件離線重演 4 個 dataset 的全部 pcap]]
-
-#v(0.5em)
-#align(center)[
-  #small-tbl(size: 1.0em)[
-    #set table(inset: (x: 14pt, y: 10pt))
-    #tbl(
-      columns: (auto, auto, auto, auto),
-      align: (left + horizon, right + horizon, right + horizon, right + horizon),
-      [dataset], [fast path 的 \ packet], [平均每個 packet \ （推算）], [trust 之後才出現 \ 的 alert],
-      [IoT-23], [0.14%], [< 0.03 µs], [3／14,770,158],
-      [CIC-IDS2017], [43.1%], [−1.9 µs], [5／41,861],
-      [CIC-DDoS2019], [0.07%], [< 0.03 µs], [12／39,962],
-      [CICIoT2023], [0.39%], [< 0.03 µs], [43／596,012],
-      [　其中 Benign], [55.5%], [−2.2 µs], [—],
-    )
-  ]
-]
-
-== idle sweep 與長 connection
-
-#v(0.1em)
-#grid(
-  columns: (1.15fr, 1fr), column-gutter: 1.4em, align: top,
-  [
-    #align(center)[#text(size: 0.85em, weight: "bold")[idle sweep（#m("tc") backend）]]
-    #v(0.2em)
-    #align(center)[#text(size: 0.7em)[每 10 秒看一次，packet 數沒變超過 \ UDP~120~s、TCP~600~s → 刪掉 trust]]
-    #v(0.3em)
-    #align(center)[
-      #small-tbl(size: 0.72em)[
-        #set table(inset: (x: 6pt, y: 6pt))
-        #tbl(
-          columns: (auto, auto, auto, auto),
-          align: (left + horizon, right + horizon, right + horizon, right + horizon),
-          [dataset], [idle sweep], [之後又 \ 有流量], [多送 inspection \ 的 packet],
-          [IoT-23], [1,950], [27], [0.000%],
-          [CIC-IDS2017], [100,703], [146], [0.019%],
-          [CIC-DDoS2019], [5,351], [23], [0.006%],
-          [CICIoT2023], [76,844], [7,541], [0.020%],
-        )
-      ]
-    ]
-  ],
-  [
-    #align(center)[#text(size: 0.85em, weight: "bold")[TLS 長 connection 回到 Suricata 會不會斷]]
-    #v(0.2em)
-    #align(center)[#text(size: 0.7em)[Docker、Pi；#m("tc")、#m("ctmark") 結果相同]]
-    #v(0.3em)
-    #align(center)[
-      #small-tbl(size: 0.72em)[
-        #set table(inset: (x: 6pt, y: 6pt))
-        #tbl(
-          columns: (auto, auto, auto, auto),
-          align: (left + horizon, center + horizon, center + horizon, center + horizon),
-          [], [#m("ids")], [#m("ips")＋#m("accept")], [#m("ips")＋#m("drop")],
-          [idle：閒置 \ 640 s 後恢復], [不斷], [不斷], [不斷],
-          [gap：#m("trust del") \ 後繼續傳], [不斷], [不斷], [#bad[斷]],
-        )
-      ]
-    ]
-  ],
-)
+#align(center)[#text(size: 0.9em)[throughput（全部 trusted、丟包 ≤ 0.1%，#m("bridge")）：ct mark 50–80 → TC 50–197 kpps]]
 
 // =====================================================================
 = #m("[trust] backend")
@@ -239,20 +159,19 @@
 == #m("tc") 與 #m("ctmark")
 
 #v(0.1em)
-#align(center)[#text(size: 1.0em)[#m("[trust] backend = \"tc\"")（default）／#m("\"ctmark\"")：二選一，不自動切換]]
+#align(center)[#text(size: 1.1em)[#m("[trust] backend = \"tc\"")（default）／#m("\"ctmark\"")]]
 
-#v(0.6em)
+#v(0.8em)
 #align(center)[
   #small-tbl(size: 0.85em)[
-    #set table(inset: (x: 10pt, y: 10pt))
+    #set table(inset: (x: 10pt, y: 15pt))
     #tbl(
       columns: (auto, auto, auto),
       align: (left + horizon, left + horizon, left + horizon),
       [], [#m("tc")（default）], [#m("ctmark")],
       [trust 存在], [trust map（5-tuple，每個方向一筆）], [conntrack entry 的 ct mark],
       [port 重用], [純 SYN 刪 trust], [純 SYN 清 mark],
-      [偽造同 5-tuple 的 packet], [沒有 TCP 序號檢查], [conntrack 的序號檢查],
-      [TCX 不能用], [沒有 trust（全部 inspection）], [不影響],
+      [TCX 不能用], [沒有 trust], [不影響],
     )
   ]
 ]
@@ -265,23 +184,22 @@
 #v(0.2em)
 #align(center)[
   #diagram(
-    spacing: (0.75cm, 1.5cm),
+    spacing: (1.0cm, 1.5cm),
     node-stroke: none,
     frame((0, 0.5), [], enclose: ((0, 0), (0, 1), (0, -0.55)), inset: 6pt),
     node((0, -0.55), text(size: 0.62em, fill: c-muted)[使用者提供], inset: 0pt),
-    frame((3.5, 0.5), [], enclose: ((1, 0.5), (2, 0.5), (3, 0.5), (4, 0.5), (5, 0.5), (6, 0.5), (3.5, -0.55)), inset: 6pt),
-    node((3.5, -0.55), text(size: 0.62em, fill: c-muted)[wnc-gw], inset: 0pt),
+    frame((3.5, 0.5), [], enclose: ((1, 0.5), (2, 0.5), (3, 0.5), (4, 0.5), (5, 0.5), (3, -0.55)), inset: 6pt),
+    node((3, -0.55), text(size: 0.62em, fill: c-muted)[wnc-gw], inset: 0pt),
 
     sn((0, 0), [#m("flows.o") \ feature program], color: c-stage1, size: 0.72em, inset: 6pt),
     sn((0, 1), [#m("flows.json") \ definition], color: c-stage3, size: 0.72em, inset: 6pt),
     sn((1, 0.5), [檢查格式], color: c-stage3, size: 0.72em, inset: 6pt),
-    sn((2, 0.5), [掛到 \ hook], color: c-stage1, size: 0.72em, inset: 6pt),
-    sn((3, 0.5), [每 #m("interval") 秒讀 map], color: c-stage3, size: 0.72em, inset: 6pt),
-    sn((4, 0.5), [解碼], color: c-stage3, size: 0.72em, inset: 6pt),
-    sn((5, 0.5), [derived], color: c-stage3, size: 0.72em, inset: 6pt),
-    sn((6, 0.5), [#m("features/") \ #m("<name>.jsonl")], color: c-stage3, size: 0.72em, inset: 6pt),
-    sn((5.5, 2.4), [edge AI], color: c-stage3, planned: true, size: 0.72em, inset: 6pt),
-    sn((6.5, 2.4), [cloud], color: c-cloud, planned: true, size: 0.72em, inset: 6pt),
+    sn((2, 0.5), [載入、 \ 掛到 hook], color: c-stage1, size: 0.72em, inset: 6pt),
+    sn((3, 0.5), [讀 map \ 或 ring buffer], color: c-stage3, size: 0.72em, inset: 6pt),
+    sn((4, 0.5), [照 definition \ 解碼], color: c-stage3, size: 0.72em, inset: 6pt),
+    sn((5, 0.5), [#m("features/") \ #m("<name>.jsonl")], color: c-stage3, size: 0.72em, inset: 6pt),
+    sn((3.5, 2.2), [edge AI], color: c-stage3, planned: true, size: 0.72em, inset: 6pt),
+    sn((4.5, 2.2), [cloud], color: c-cloud, planned: true, size: 0.72em, inset: 6pt),
 
     edge((0, 0), (1, 0.5), "-|>", stroke: ln(c-stage1)),
     edge((0, 1), (1, 0.5), "-|>", stroke: ln(c-stage3)),
@@ -289,9 +207,8 @@
     edge((2, 0.5), (3, 0.5), "-|>", stroke: ln(c-stage3)),
     edge((3, 0.5), (4, 0.5), "-|>", stroke: ln(c-stage3)),
     edge((4, 0.5), (5, 0.5), "-|>", stroke: ln(c-stage3)),
-    edge((5, 0.5), (6, 0.5), "-|>", stroke: ln(c-stage3)),
-    edge((6, 0.5), (5.5, 2.4), "-|>", stroke: dln(c-stage3)),
-    edge((6, 0.5), (6.5, 2.4), "-|>", stroke: dln(c-cloud)),
+    edge((4, 0.5), (3.5, 2.2), "-|>", stroke: dln(c-stage3)),
+    edge((4, 0.5), (4.5, 2.2), "-|>", stroke: dln(c-cloud)),
   )
 ]
 
@@ -301,17 +218,76 @@
     #set align(left)
     #set text(size: 1.0em)
     #set list(spacing: 0.9em)
-    - 不提供 feature program
-    - 不預先定義特徵，只提供運算
+    - definition 描述 map 的格式
   ]
 ]
 
-== definition
+== eBPF 和 user space 怎麼溝通
+
+#align(center)[
+  #diagram(
+    spacing: (3.9cm, 0.8cm),
+    node-stroke: none,
+    node(enclose: (<fp>, <map>, <rb>), stroke: 0.8pt + c-line, corner-radius: 4pt, inset: 8pt, snap: -1),
+    node((0.5, -0.75), text(size: 0.62em, fill: c-muted)[kernel], inset: 0pt),
+    node((2, 0.98), text(size: 0.62em, fill: c-muted)[user space], inset: 0pt),
+
+    sn((0, 0.5), [feature program \ #text(size: 0.85em)[（每個 packet 跑一次）]], color: c-stage1, size: 0.72em, inset: 6pt, name: <fp>),
+    sn((1, 0), [map \ #text(size: 0.85em)[累計狀態]], color: c-stage1, size: 0.72em, inset: 6pt, width: 3.9cm, name: <map>),
+    sn((1, 1), [ring buffer \ #text(size: 0.85em)[一筆一筆的事件]], color: c-stage1, size: 0.72em, inset: 6pt, width: 3.9cm, name: <rb>),
+    sn((2, 0.5), [wnc-gw \ #text(size: 0.85em)[照 definition 解碼]], color: c-stage3, size: 0.72em, inset: 6pt, name: <gw>),
+
+    edge((0, 0.5), (1, 0), "-|>", lbl[更新（累加）], label-side: left, label-size: 0.62em, stroke: ln(c-stage1)),
+    edge((0, 0.5), (1, 1), "-|>", lbl[送一筆], label-side: right, label-size: 0.62em, stroke: ln(c-stage1)),
+    edge((1, 0), (2, 0.5), "-|>", lbl[每 #m("interval") 秒讀快照], label-side: left, label-pos: 62%, label-size: 0.62em, stroke: ln(c-stage3)),
+    edge((1, 1), (2, 0.5), "-|>", lbl[kernel 通知就取走], label-side: right, label-pos: 62%, label-size: 0.62em, stroke: ln(c-stage3)),
+  )
+]
+
+#v(0.2em)
+#align(center)[
+  #small-tbl(size: 0.7em)[
+    #set table(inset: (x: 8pt, y: 5pt))
+    #tbl(
+      columns: (auto, auto, auto, auto),
+      align: (left + horizon, left + horizon, left + horizon, left + horizon),
+      [#m("op")], [user space 怎麼算], [#m("op")], [user space 怎麼算],
+      [#m("add")、#m("sub")、#m("mul")、#m("div")], [兩個欄位加減乘除], [#m("delta")], [這次 − 上次（同一個 key）],
+      [#m("scale")], [欄位 × 常數（例如 ns → s）], [#m("rate")], [（這次 − 上次）÷ 兩次讀的間隔],
+      [#m("mean")], [sum ÷ count], [#m("bucket")], [落在第幾個 bin],
+      [#m("var")、#m("std")], [sumsq ÷ n − mean²；std 再開根號], [#m("percentile")], [histogram 累加到 p%，取那個 bin 的上界],
+      [], [], [#m("enum")], [數值換成名稱（例如 6 → tcp）],
+    )
+  ]
+]
 
 #v(0.1em)
+#align(center)[#text(size: 0.78em)[eBPF 只累加 sum、sumsq、count、histogram（verifier 不允許浮點）]]
+
+== 設定檔與 definition
+
+#v(0em)
 #grid(
-  columns: (1.12fr, 1fr), column-gutter: 1.2em, align: top,
+  columns: (0.92fr, 1.08fr), column-gutter: 1.2em, align: top,
   [
+    #text(size: 0.85em, weight: "bold")[#m("setting.toml")]
+    #v(0.15em)
+    #[
+      #show raw: set text(size: 13pt)
+      ```toml
+      [[features]]
+      name = "flows"
+      program = "/etc/wnc-gw/features/flows.o"
+      entry = "flows"
+      definition = "/etc/wnc-gw/features/flows.json"
+      hook = "tc-ingress"
+      interval = 1
+      ```
+    ]
+  ],
+  [
+    #text(size: 0.85em, weight: "bold")[#m("flows.json")（definition）]
+    #v(0.15em)
     #[
       #show raw: set text(size: 12pt)
       ```json
@@ -326,79 +302,95 @@
         "value": [
           {"name": "packets",   "type": "u64"},
           {"name": "bytes",     "type": "u64"},
-          {"name": "len_sumsq", "type": "u64"}, …],
+          {"name": "len_sumsq", "type": "u64"},
+          {"name": "first_ns",  "type": "u64"},
+          {"name": "last_ns",   "type": "u64"},
+          {"name": "hist", "type": "u32", "len": 4}],
         "derived": [
-          {"name": "pps", "op": "rate",
-           "of": "packets"},
           {"name": "len_mean", "op": "mean",
            "sum": "bytes", "count": "packets"},
-          {"name": "len_std", "op": "std",
-           "sum": "bytes", "sumsq": "len_sumsq",
-           "count": "packets"}]
+          {"name": "pps", "op": "rate", "of": "packets"}]
       }
       ```
     ]
   ],
-  [
-    #text(size: 1.0em, weight: "bold")[運算：13 種]
-    #v(1.2em)
-    #text(size: 1.0em, weight: "bold")[載入前的檢查]
-    #v(0.4em)
-    #small-tbl(size: 0.74em)[
-      #set table(inset: (x: 7pt, y: 9pt))
-      #tbl(
-        columns: (auto, auto),
-        align: (left + horizon, left + horizon),
-        [檢查], [抓得到],
-        [ELF 有這個 map、種類支援], [名稱打錯],
-        [key／value 的長度], [漏欄位、型別寫錯],
-        [BTF 逐欄比對 offset], [長度一樣但順序寫反],
-        [derived 的引用], [欄位不存在、循環],
-      )
-    ]
-  ],
 )
 
-== hook：看得到哪些 packet
+== 載入前的檢查
 
-#v(0.2em)
 #align(center)[
-  #small-tbl(size: 1.2em)[
-    #set table(inset: (x: 16pt, y: 13pt))
+  #small-tbl(size: 0.7em)[
+    #set table(inset: (x: 8pt, y: 4.6pt))
     #tbl(
       columns: (auto, auto, auto),
-      align: (left + horizon, center + horizon, center + horizon),
-      [#m("hook")], [trusted packet（#m("tc")）], [被丟掉的 packet],
-      [#m("xdp")], [看得到], [看得到],
-      [#m("tc-ingress")], [#bad[看不到]], [看得到],
-      [#m("tc-egress")], [看得到], [#bad[看不到]],
+      align: (left + horizon, left + horizon, left + horizon),
+      [], [檢查], [不合的情況],
+      table.cell(rowspan: 9)[definition],
+      [檔案], [不存在、超過 64 KiB、不是合法 JSON],
+      [欄位的 #m("type")], [不是 #m("u8")–#m("u64")、#m("i8")–#m("i64")、#m("ipv4")、#m("ipv6")],
+      [欄位的設定], [#m("len") 不在 1–1024；位址寫了 #m("endian") 或做成陣列；#m("merge") 寫在 key],
+      [名稱], [不是小寫英文、數字、底線或超過 64 字；key、value、derived 之間重複],
+      [數量], [#m("key")／#m("value") 是空的；欄位、derived 超過 128 個],
+      [#m("op")], [不在 13 種裡；這種 #m("op") 要寫的 key 多寫或少寫],
+      [derived 的引用], [不是 key、value 或前面的 derived；型別不合；互相引用],
+      [參數], [#m("p") 不是大於 0、最多 100；#m("bounds") 個數和陣列長度不同；#m("by") 不是有限的數],
+      [#m("delta")、#m("rate")], [definition 沒有 key（ring buffer）],
+      table.cell(rowspan: 6)[和 #m(".o") 對照],
+      [程式], [不存在、不是 eBPF 的 ELF],
+      [entry], [沒有這個函式，或和 hook 不合（#m("xdp") 要 XDP 程式，#m("tc-*") 要 TC 程式）],
+      [map], [ELF 裡沒有這個 map，或不是支援的種類],
+      [長度], [key／value 長度和 map 不同；ring buffer 寫了 key；per-CPU 沒寫 #m("merge")],
+      [BTF], [欄位名稱、offset、大小、有無號和程式的 struct 不同（例如順序寫反）],
+      [沒有 BTF], [只能比長度（warning）],
     )
   ]
 ]
 
-== 待決與下一步
+== 主流 AI 要的特徵
 
 #v(0.4em)
-#grid(
-  columns: (1fr, 1fr), column-gutter: 1.4em, align: top,
-  [
-    #text(size: 1.15em, weight: "bold")[待決]
-    #v(0.4em)
-    #set text(size: 0.95em)
-    #set list(spacing: 1em)
-    - trust 之後的 alert Suricata 看不到
-    - #m("tc") 沒有 TCP 序號檢查
-    - #m("ips") 從中途接手後 FIN 可能被丟
-    - 特徵的成本（Pi）
-  ],
-  [
-    #text(size: 1.15em, weight: "bold")[下一步]
-    #v(0.4em)
-    #set text(size: 0.95em)
-    #set list(spacing: 1em)
-    - 特徵送 edge AI、cloud（先做模擬的 cloud）
-    - timer 對齊：Suricata 的 #box(m("flow-timeouts"))、TTL、idle sweep、conntrack
-  ],
-)
+#align(center)[
+  #small-tbl(size: 0.8em)[
+    #set table(inset: (x: 9pt, y: 7pt))
+    #tbl(
+      columns: (auto, auto, auto, auto),
+      align: (left + horizon, left + horizon, left + horizon, left + horizon),
+      [granularity], [代表], [特徵], [user space 讀],
+      [per packet], [Whisper], [length、protocol、IAT], [ring buffer],
+      [first N packets], [nPrint], [前 5 個 packet 的 header bytes], [ring buffer],
+      [2#super[k]-th packet], [NetBeacon], [length mean／variance、histogram], [ring buffer],
+      [every N packets], [CICIoT2023], [flag count、protocol ratio 等 39 個], [ring buffer],
+      [flow end], [CIC-IDS2017、\ CIC-DDoS2019、IoT-23], [CICFlowMeter 76 個 \ Zeek #m("conn.log")], [ring buffer＋map],
+      [every T seconds], [host aggregation], [每個 host 的 IP、port、length count], [map（每 T 秒讀）],
+    )
+  ]
+]
+
+== 特徵要多花多久
+
+#v(0.1em)
+#align(center)[#text(size: 0.65em, fill: c-muted)[Pi 4、1000 MHz、#m("bridge")、#m("ids")、20 kpps、全部 trusted；整台 Pi 的 CPU 時間 ÷ packet 數（µs／packet）；2 輪平均]]
+
+#v(0.2em)
+#align(center)[
+  #small-tbl(size: 0.85em)[
+    #set table(inset: (x: 12pt, y: 6pt))
+    #tbl(
+      columns: (auto, auto, auto),
+      align: (left + horizon, center + horizon, center + horizon),
+      [], [CIC-IDS2017 Benign \ #text(size: 0.8em)[5,079 條 connection]], [IoT-23 60-1 (Gafgyt) \ #text(size: 0.8em)[59 條 connection]],
+      [只有 trust 轉送], [36.5], [15.4],
+      [＋per packet], [+31.3（+86%）], [+12.3（+80%）],
+      [＋first N packets], [+1.2（+3%）], [+0.9（+6%）],
+      [＋2#super[k]-th packet], [+0.9（+2%）], [≈ 0],
+      [＋every N packets], [+9.0（+25%）], [+7.3（+47%）],
+      [＋flow end], [+14.5（+40%）], [+2.5（+16%）],
+      [＋every T seconds], [+3.7（+10%）], [+1.3（+9%）],
+    )
+  ]
+]
+
+#v(0.3em)
+#align(center)[#text(size: 0.62em, fill: c-muted)[括號：比只有 trust 轉送多幾 %]]
 
 #focus-slide[Q&A]
