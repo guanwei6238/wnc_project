@@ -1,0 +1,11 @@
+{
+  "map": "LD_EVENTS",
+  "value": [{"name": "a_addr", "type": "ipv4"}, {"name": "b_addr", "type": "ipv4"},
+    {"name": "a_port", "type": "u16", "endian": "big"}, {"name": "b_port", "type": "u16", "endian": "big"},
+    {"name": "proto", "type": "u8"}, {"name": "pkts", "type": "u64"}, {"name": "sum", "type": "u64"},
+    {"name": "sumsq", "type": "u64"}, {"name": "ipd_min_ns", "type": "u64"}, {"name": "size_max", "type": "u32"},
+    {"name": "size_min", "type": "u32"}, {"name": "bins", "type": "u32", "len": 8}, {"name": "drops", "type": "u32"}],
+  "derived": [{"name": "size_mean", "op": "mean", "sum": "sum", "count": "pkts"},
+    {"name": "size_var", "op": "var", "sum": "sum", "sumsq": "sumsq", "count": "pkts"},
+    {"name": "ipd_min_us", "op": "scale", "of": "ipd_min_ns", "by": 1e-3}]
+}

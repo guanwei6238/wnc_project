@@ -1,0 +1,9 @@
+{
+  "map": "PP_EVENTS_SMALL",
+  "value": [{"name": "saddr", "type": "ipv4"}, {"name": "total_len", "type": "u16"}, {"name": "proto", "type": "u8"},
+    {"name": "tcp_flags", "type": "u8"}, {"name": "proto_code", "type": "u16"}, {"name": "seq", "type": "u64"},
+    {"name": "ts_ns", "type": "u64"}, {"name": "ipd_ns", "type": "u64"}, {"name": "skb_tstamp", "type": "u64"},
+    {"name": "drops", "type": "u64"}],
+  "derived": [{"name": "ipd_s", "op": "scale", "of": "ipd_ns", "by": 1e-9},
+    {"name": "proto_name", "op": "enum", "of": "proto", "values": {"1": "icmp", "6": "tcp", "17": "udp"}, "other": "other"}]
+}

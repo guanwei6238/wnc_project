@@ -1,0 +1,6 @@
+#!/bin/bash
+# wnc-gw-feat — deployed on the Pi as /tmp/wncgw/featwrap/wnc-gw; planb_pi.sh starts it through GW=
+#   before `run`, appends the [[features]] in $FEATS to the setting.toml planb_pi.sh just wrote, then execs the real wnc-gw
+#   (after exec the process name is wnc-gw again, so planb_pi.sh stop finds it)
+if [ "$1" = -c ] && [ "$3" = run ] && [ -n "$FEATS" ]; then cat "$FEATS" >> "$2"; fi
+exec /tmp/wncgw/wnc-gw "$@"
