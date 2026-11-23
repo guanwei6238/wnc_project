@@ -332,7 +332,7 @@
       [名稱], [不是小寫英文、數字、底線或超過 64 字；key、value、derived 之間重複],
       [數量], [#m("key")／#m("value") 是空的；欄位、derived 超過 128 個],
       [#m("op")], [不在 13 種裡；這種 #m("op") 要寫的 key 多寫或少寫],
-      [derived 的引用], [不是 key、value 或前面的 derived；型別不合；互相引用],
+      [derived 的引用], [不是 key、value 或 derived；型別不合；互相引用],
       [參數], [#m("p") 不是大於 0、最多 100；#m("bounds") 個數和陣列長度不同；#m("by") 不是有限的數],
       [#m("delta")、#m("rate")], [definition 沒有 key（ring buffer）],
       table.cell(rowspan: 6)[和 #m(".o") 對照],

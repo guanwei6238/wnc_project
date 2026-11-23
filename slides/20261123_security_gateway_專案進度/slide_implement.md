@@ -101,10 +101,10 @@
 | 8 | 載入前的檢查 | ③ |
 | 9 | 主流 AI 要的特徵 | ③ |
 | 10 | 特徵要多花多久 | ③ |
-| 11 | 待決與下一步 | |
+| — | ~~待決與下一步~~（已從投影片拿掉，內容在逐字稿補充「沒有投影片：待決與下一步」） | |
 | Q&A | | |
 
-投影片共 16 頁（封面、章節頁、Q&A 不編號），編號第 1–11 頁。沒有投影片、只在講稿補充最後的五節：「idle sweep 與長 connection、`tc` 的四個問題」「現在的三個 hook」「沒有投影片的新東西」「套到 dataset」「讀取特徵的成本與優化」（見第 4 節最後）。
+投影片共 15 頁（封面、章節頁、Q&A 不編號），編號第 1–10 頁。沒有投影片、只在講稿補充的：第 10 頁之後的「待決與下一步」和最後的五節：「idle sweep 與長 connection、`tc` 的四個問題」「現在的三個 hook」「沒有投影片的新東西」「套到 dataset」「讀取特徵的成本與優化」（見第 4 節最後）。
 
 ## 4. 每頁規格
 
@@ -301,7 +301,7 @@ definition 不用 JSON Schema，因為 JSON Schema 沒有整數寬度、byte ord
   | | 名稱 | 不是小寫英文、數字、底線或超過 64 字；key、value、derived 之間重複 |
   | | 數量 | `key`／`value` 是空的；欄位、derived 超過 128 個 |
   | | `op` | 不在 13 種裡；這種 `op` 要寫的 key 多寫或少寫 |
-  | | derived 的引用 | 不是 key、value 或前面的 derived；型別不合；互相引用 |
+  | | derived 的引用 | 不是 key、value 或 derived；型別不合；互相引用 |
   | | 參數 | `p` 不是大於 0、最多 100；`bounds` 個數和陣列長度不同；`by` 不是有限的數 |
   | | `delta`、`rate` | definition 沒有 key（ring buffer） |
   | 和 `.o` 對照 | 程式（G002） | 不存在、不是 eBPF 的 ELF |
@@ -357,7 +357,9 @@ definition 不用 JSON Schema，因為 JSON Schema 沒有整數寬度、byte ord
 
 **當場講**、**補充**：見逐字稿第 10 頁。`routed`、送出的遺失、flow 結束時一筆的兩份程式與兩點估計（每秒固定 0.20 秒、每個 packet 4.5 µs）只在補充。
 
-### 第 11 頁　待決與下一步
+### （已拿掉）原第 11 頁　待決與下一步
+
+投影片已經沒有這頁（`main.typ` 第 10 頁之後直接是 Q&A）；下面保留原本的規格，內容在逐字稿補充「沒有投影片：待決與下一步」。
 
 **投影片**
 - 待決（三點，短句）：
@@ -1003,6 +1005,16 @@ gw 容器 `nf_conntrack_acct = 1`、`nf_conntrack_tcp_be_liberal = 0`、`nf_conn
 28. 「直方圖」全份換成 histogram（使用者：「全換，然後其他的數據也統一用英文」），一格改成 bin；投影片上的統計術語也換成英文：第 6 頁 `bucket`「落在第幾個 bin」、`percentile`「histogram 累加到 p%，取那個 bin 的上界」、表下「sum、sumsq、count、histogram」；第 9 頁特徵欄 length、IAT、mean／variance、min IAT、flag count、protocol ratio、length count。逐字稿第 6 頁當場講的 sum、sumsq、count、mean、std、rate、percentile 同步；本文件第 0–5 節同步，第 6 節之後的紀錄沒改。
 
 29. 第 9 頁 flow end 那列的「代表」改成 dataset（CIC-IDS2017、CIC-DDoS2019、IoT-23），特徵欄寫算特徵的工具（CICFlowMeter 76 個；Zeek `conn.log`）。使用者指出講稿說「整理了我們評估用的四個 dataset」但表上沒有全部寫出；用 AskUserQuestion 選了這個做法，四個 dataset 都出現在表上，講稿不用改。
+
+30. 逐字稿第 9 頁「一、當場講」縮短成只講 granularity：六種各一句定義（多久給 AI 一筆），代表與特徵讓聽眾看表；Whisper、nPrint 等的細節、每種 eBPF 怎麼做、對齊的數字（CICFlowMeter 73／76、CICIoT2023 37／39、Zeek ≥ 99.98%、98.57%）和上線前要補的，留在「二、補充」的「每一種怎麼做、對齊結果」與「被問到時」。使用者原話：「p9 我覺得在講的時候可以簡單帶過，可以講一下 granularity 其他的應該自己看就可以」。投影片沒改。
+
+31. 逐字稿第 10 頁「一、當場講」簡化成兩段：怎麼量（全部 trusted、feature program 掛 `tc-egress` 所以 trusted packet 也會算特徵）與結果（per packet 最貴、first N／2^k 很少送出、60-1 的 ≈ 0 是量不出來、flow end 貴在每秒讀整張 map、推論）。各列的 µs、`routed`、「列之間不是公平比較」移到「二、補充」；補充加了「為什麼全部 trusted 還要算特徵」和 ≈ 0 的原因（S_m60 的 ladder 整次掃描只送 499 筆，`feat_examples_stats.kvl`）。使用者原話：「p10 是就算trusted了還是會算特徵對嗎？不然實驗感覺有點奇怪 然後為什麼會有0 逐字搞的講解應該簡化」。投影片沒改。
+
+32. 逐字稿第 10 頁當場講加一句為什麼用這兩個 slice（一個 connection 多、一個很少，因為讀整張 map 的成本跟 connection 數走）；補充加「為什麼用這兩個 slice」：沿用實驗 15、好處與限制。查證時發現兩個 slice 不是實驗 13 裡 connection 數的兩端（31–8,362），實驗 15 沒記錄為什麼不用 8,360 條的 CICIoT2023 Benign，補充照實寫。使用者原話：「應該加一小段為什麼用這兩個slice」。投影片沒改。
+
+33. 逐字稿依使用者 11/23 改過的當場講修正（使用者：「p3,7 不用改」「其他的都改」）：第 1 頁「ct mark 的 fast path 移到 kernel」改成「從 netfilter 移到 TC」（ct mark 本來就在 kernel 的 netfilter）、錯字「實做」；第 4 頁補回「`ctmark` 就是 11/09 講的做法」、刪掉沒有下文的「表上幾個差別：」；第 6 頁「整數運算（加法或乘法）」改成「（加減乘除）」（eBPF 的整數加減乘除、取餘數、位元運算都可以）；第 10 頁開頭改成「上一頁的六種，我們各寫了一個範例程式放到 Pi 上量，量法和第 3 頁一樣」（第 9 頁的當場講已經沒提範例程式；第 3、10 頁只有量法一樣）、句尾句號。投影片第 11 頁已經不在 `main.typ` 裡（PDF 15 頁），使用者也刪了當場講的第 11 頁：補充的「第 11 頁　待決與下一步」改成「沒有投影片：待決與下一步（被問到再講）」，其他 10 處「第 11 頁」改指向它，檔頭頁數改成 15 頁、編號 1–10。第 3、7 頁沒動。
+
+34. 第 8 頁「derived 的引用」那格拿掉「前面的」，改成「不是 key、value 或 derived；型別不合；互相引用」：wnc-gw 載入時依依賴關係排序（`definition.rs` 的 `resolve`，測試 `derived_fields_are_ordered_by_what_they_use`），寫在後面的 derived 也能引用，只有不存在或循環才報錯。逐字稿第 8 頁補充的「不存在或寫在後面的欄位」同步改成「不存在的欄位」；補充引用的 doctor 錯誤訊息（`which is not a field or an earlier derived field`）是程式實際的輸出，照原文保留。使用者原話：「那改一下p8的投引片，應該只要移除前面的就好對嗎」。
 
 ## 14. 11/22：審稿建議（只判斷刪減，**等使用者決定，沒有改**）
 
