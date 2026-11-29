@@ -263,6 +263,8 @@ wnc-gw 從 suricata.yaml 設定的 eve-log 檔讀 alert，每 `eve_interval` 秒
 | `tc-egress`（另一個 port 的出口） | TC | 看得到 | 看不到 |
 
 - 定義檔的排列照 C 的自然對齊自動補 padding（`"packed": true` 時不補）；doctor 印出每個欄位的 offset，讓使用者對照自己的 struct。
+- 名稱：小寫字母開頭、只有小寫字母、數字和 `_`，最多 64 個字元，key、value、derived 之間不能重複；`ts_ms`、`feature` 是保留名稱（每行輸出的開頭）。`enum` 的 `values` 的 key 要寫成標準的整數（`0`、`-5`，不能有前導 0、`+`、`-0`），不能重複，`of` 是 key 或 value 欄位時要在它的型別範圍內。
+- 定義檔的 JSON Schema 是 `feature_schema.json`（給編輯器自動完成、標錯，或在自己的流程裡先檢查）。定義檔可以寫 `"$schema": "<schema 的路徑>"`，wnc-gw 讀到會略過。schema 只檢查格式和單一值的範圍（欄位名稱、型別、名稱格式、`len`、個數上限、`p` 的範圍等），欄位之間的關係（引用的欄位存不存在、名稱重複、循環、型別能不能做這個運算、`edges` 遞增）只有 wnc-gw 會檢查，所以 schema 通過不代表 wnc-gw 接受。
 - doctor 載入前檢查（G001–G010、G015）：定義檔本身（名稱、型別、`derived` 引用的欄位、循環）、程式裡有沒有 `entry` 和它的型別合不合 `hook`、map 存不存在和種類、key／value 長度、per-CPU map 每個欄位都要有 `merge`；map 用 BTF 宣告（libbpf 的 `.maps`、aya-ebpf 的 `#[btf_map]`）時再逐欄比對名稱、offset、大小、有號無號，沒有 BTF 時只比長度並給 warning。`xdp` native 時 port 沒有 native XDP 是 error，generic 是 warning（整張網卡不做 GRO）；一張網卡只能掛一個 XDP 程式，所以兩個以上 `hook = "xdp"`、或 port 上已經有別的 XDP 程式時是 error（G015）。
 - 支援的 map：hash、lru_hash、array 和它們的 per-CPU 版本（每 `interval` 秒讀一次）、ringbuf（逐筆）。
 - run：每個 feature 的程式掛到兩個 port（TC 排在最後；XDP 用 native，或明寫的 generic），每 `interval` 秒讀一次 map（ringbuf 有記錄就讀；hash／array 用 `BPF_MAP_LOOKUP_BATCH` 一次 256 筆，kernel 不支援時改成一次一個 key，記一行 INFO），解碼、合併 per-CPU 副本、算 `derived`，每筆寫一行 JSON 到 `/var/log/wnc-gw/features/<name>.jsonl`（`ts_ms`、`feature`，再依定義檔的順序是 key、value、derived 欄位；64 MiB 時改名成 `.jsonl.1`）。掛不上記 ERROR G011、照常執行（轉送、檢查、信任不受影響）；讀不到 G012、記錄長度不合 G013、寫不進去 G014。run 停止時卸下。
@@ -349,7 +351,7 @@ flowchart LR
 | Suricata 版本 | 8.0.7；最低 8.0，低於時 doctor 報 error | — | 〔已決定，未實作〕（版本檢查） | 7.0 已 EOL（2026-10-30） |
 | alert 怎麼到 wnc-gw | 讀 suricata.yaml 設定的 **eve-log 檔**，只讀新增的部分；每 `eve_interval` 秒（預設 0.5）讀一次 | unix_stream、wnc-gw 強制 Suricata 另外輸出、inotify | 〔已實作〕 | unix_stream 在 live 模式讀取端跟不上時默默丟事件、沒有計數；inotify 在 Pi 上每筆 alert 51 µs（poll 16 µs）（O22，2026-11-04） |
 | log | stderr，用 tracing；`--log-format json`、`--log-level`。只放重要資訊和出事時能定位的資訊：alert 細節是 DEBUG、每 60 秒一行摘要，講到連線的都帶五元組和 `flow_id` | 自己寫檔 | 〔已實作〕；Debian 的 systemd `LogNamespace` 〔已決定，未實作〕 | O15，2026-10-26；O22，2026-11-04 |
-| 特徵 | 使用者提供 eBPF 和 JSON 定義檔（排列＋衍生運算），wnc-gw 載入前比對格式；`hook` 可選 xdp、tc-ingress、tc-egress | 預先定義特徵、JSON Schema、運算式語言（CEL） | 〔已實作〕 | JSON Schema 沒有整數寬度、byte order、欄位順序；運算寫成 JSON 物件不需要 parser（§23，2026-11-18） |
+| 特徵 | 使用者提供 eBPF 和 JSON 定義檔（排列＋衍生運算），wnc-gw 載入前比對格式；`hook` 可選 xdp、tc-ingress、tc-egress | 預先定義特徵、用 JSON Schema 描述 map 的排列、運算式語言（CEL） | 〔已實作〕 | JSON Schema 沒有整數寬度、byte order、欄位順序；運算寫成 JSON 物件不需要 parser（§23，2026-11-18）。定義檔本身的格式另外附 `feature_schema.json`（2026-11-29） |
 
 **還沒決定的**
 

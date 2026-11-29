@@ -85,3 +85,24 @@ fn enum_keys_fit_the_field() {
     assert!(Definition::parse(&enum_on("u8", r#"{"255": "max"}"#)).is_ok());
     assert!(Definition::parse(&enum_on("i8", r#"{"-128": "min"}"#)).is_ok());
 }
+
+#[test]
+fn an_enum_value_listed_twice_is_an_error() {
+    assert!(Definition::parse(&enum_on("u8", r#"{"1": "one", "1": "uno"}"#)).is_err());
+}
+
+#[test]
+fn enum_keys_in_the_usual_form_are_accepted() {
+    let def = Definition::parse(&enum_on("i8", r#"{"0": "zero", "-5": "low", "10": "high"}"#)).unwrap();
+    let Op::Enum { values, .. } = &def.derived[0].op else { panic!("expected an enum") };
+    assert_eq!(values.len(), 3);
+    assert_eq!(values[&-5], "low");
+}
+
+#[test]
+fn enum_keys_on_a_derived_integer_are_not_range_checked() {
+    let text = r#"{"map": "M", "key": [{"name": "k", "type": "u32"}], "value": [{"name": "p", "type": "u8"}],
+                   "derived": [{"name": "b", "op": "bucket", "of": "p", "edges": [10]},
+                               {"name": "x", "op": "enum", "of": "b", "values": {"300": "never"}}]}"#;
+    assert!(Definition::parse(text).is_ok());
+}

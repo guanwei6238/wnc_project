@@ -1,0 +1,515 @@
+{
+  "$defs": {
+    "Derived": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "args": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "name": {
+              "$ref": "#/$defs/Name"
+            },
+            "op": {
+              "const": "add",
+              "type": "string"
+            }
+          },
+          "required": [
+            "op",
+            "name",
+            "args"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "args": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "name": {
+              "$ref": "#/$defs/Name"
+            },
+            "op": {
+              "const": "sub",
+              "type": "string"
+            }
+          },
+          "required": [
+            "op",
+            "name",
+            "args"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "args": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "name": {
+              "$ref": "#/$defs/Name"
+            },
+            "op": {
+              "const": "mul",
+              "type": "string"
+            }
+          },
+          "required": [
+            "op",
+            "name",
+            "args"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "args": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "name": {
+              "$ref": "#/$defs/Name"
+            },
+            "op": {
+              "const": "div",
+              "type": "string"
+            }
+          },
+          "required": [
+            "op",
+            "name",
+            "args"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "count": {
+              "type": "string"
+            },
+            "name": {
+              "$ref": "#/$defs/Name"
+            },
+            "op": {
+              "const": "mean",
+              "type": "string"
+            },
+            "sum": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "op",
+            "name",
+            "sum",
+            "count"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "count": {
+              "type": "string"
+            },
+            "name": {
+              "$ref": "#/$defs/Name"
+            },
+            "op": {
+              "const": "var",
+              "type": "string"
+            },
+            "sum": {
+              "type": "string"
+            },
+            "sumsq": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "op",
+            "name",
+            "sum",
+            "sumsq",
+            "count"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "count": {
+              "type": "string"
+            },
+            "name": {
+              "$ref": "#/$defs/Name"
+            },
+            "op": {
+              "const": "std",
+              "type": "string"
+            },
+            "sum": {
+              "type": "string"
+            },
+            "sumsq": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "op",
+            "name",
+            "sum",
+            "sumsq",
+            "count"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "$ref": "#/$defs/Name"
+            },
+            "of": {
+              "type": "string"
+            },
+            "op": {
+              "const": "delta",
+              "type": "string"
+            }
+          },
+          "required": [
+            "op",
+            "name",
+            "of"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "$ref": "#/$defs/Name"
+            },
+            "of": {
+              "type": "string"
+            },
+            "op": {
+              "const": "rate",
+              "type": "string"
+            }
+          },
+          "required": [
+            "op",
+            "name",
+            "of"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "by": {
+              "format": "double",
+              "type": "number"
+            },
+            "name": {
+              "$ref": "#/$defs/Name"
+            },
+            "of": {
+              "type": "string"
+            },
+            "op": {
+              "const": "scale",
+              "type": "string"
+            }
+          },
+          "required": [
+            "op",
+            "name",
+            "of",
+            "by"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "edges": {
+              "items": {
+                "format": "double",
+                "type": "number"
+              },
+              "maxItems": 256,
+              "minItems": 1,
+              "type": "array"
+            },
+            "name": {
+              "$ref": "#/$defs/Name"
+            },
+            "of": {
+              "type": "string"
+            },
+            "op": {
+              "const": "bucket",
+              "type": "string"
+            }
+          },
+          "required": [
+            "op",
+            "name",
+            "of",
+            "edges"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "bounds": {
+              "items": {
+                "format": "double",
+                "type": "number"
+              },
+              "maxItems": 256,
+              "minItems": 1,
+              "type": "array"
+            },
+            "name": {
+              "$ref": "#/$defs/Name"
+            },
+            "of": {
+              "type": "string"
+            },
+            "op": {
+              "const": "percentile",
+              "type": "string"
+            },
+            "p": {
+              "exclusiveMinimum": 0,
+              "format": "double",
+              "maximum": 100,
+              "type": "number"
+            }
+          },
+          "required": [
+            "op",
+            "name",
+            "of",
+            "p",
+            "bounds"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "$ref": "#/$defs/Name"
+            },
+            "of": {
+              "type": "string"
+            },
+            "op": {
+              "const": "enum",
+              "type": "string"
+            },
+            "other": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Label"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "values": {
+              "additionalProperties": {
+                "$ref": "#/$defs/Label"
+              },
+              "maxProperties": 256,
+              "minProperties": 1,
+              "propertyNames": {
+                "pattern": "^(0|-?[1-9][0-9]*)$"
+              },
+              "type": "object"
+            }
+          },
+          "required": [
+            "op",
+            "name",
+            "of",
+            "values"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Endian": {
+      "enum": [
+        "little",
+        "big"
+      ],
+      "type": "string"
+    },
+    "Field": {
+      "additionalProperties": false,
+      "properties": {
+        "endian": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Endian"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "len": {
+          "format": "uint32",
+          "maximum": 1024,
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "merge": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Merge"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "$ref": "#/$defs/Name"
+        },
+        "type": {
+          "$ref": "#/$defs/Scalar"
+        }
+      },
+      "required": [
+        "name",
+        "type"
+      ],
+      "type": "object"
+    },
+    "Label": {
+      "pattern": "^[A-Za-z0-9_.-]{1,64}$",
+      "type": "string"
+    },
+    "Merge": {
+      "enum": [
+        "sum",
+        "min",
+        "max",
+        "or",
+        "first"
+      ],
+      "type": "string"
+    },
+    "Name": {
+      "not": {
+        "enum": [
+          "ts_ms",
+          "feature"
+        ]
+      },
+      "pattern": "^[a-z][a-z0-9_]{0,63}$",
+      "type": "string"
+    },
+    "Scalar": {
+      "enum": [
+        "u8",
+        "u16",
+        "u32",
+        "u64",
+        "i8",
+        "i16",
+        "i32",
+        "i64",
+        "ipv4",
+        "ipv6"
+      ],
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "derived": {
+      "items": {
+        "$ref": "#/$defs/Derived"
+      },
+      "maxItems": 128,
+      "type": "array"
+    },
+    "key": {
+      "items": {
+        "$ref": "#/$defs/Field"
+      },
+      "maxItems": 128,
+      "minItems": 1,
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "map": {
+      "type": "string"
+    },
+    "packed": {
+      "default": false,
+      "type": "boolean"
+    },
+    "value": {
+      "items": {
+        "$ref": "#/$defs/Field"
+      },
+      "maxItems": 128,
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "map",
+    "value"
+  ],
+  "title": "FeatureDefinition",
+  "type": "object"
+}

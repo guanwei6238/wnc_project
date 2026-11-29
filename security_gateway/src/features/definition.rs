@@ -2,6 +2,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::io;
 use std::path::{Path, PathBuf};
 
+use schemars::JsonSchema;
 use serde::Deserialize;
 
 pub const MAX_DEFINITION_BYTES: u64 = 64 * 1024;
@@ -10,6 +11,10 @@ pub const MAX_DERIVED: usize = 128;
 pub const MAX_ARRAY_LEN: u32 = 1024;
 pub const MAX_TABLE: usize = 256;
 const MAX_NAME: usize = 64;
+pub const RESERVED_NAMES: [&str; 2] = ["ts_ms", "feature"];
+const NAME_PATTERN: &str = "^[a-z][a-z0-9_]{0,63}$";
+const LABEL_PATTERN: &str = "^[A-Za-z0-9_.-]{1,64}$";
+const INTEGER_PATTERN: &str = "^(0|-?[1-9][0-9]*)$";
 
 #[derive(Debug, thiserror::Error)]
 pub enum DefinitionError {
@@ -21,6 +26,8 @@ pub enum DefinitionError {
     Json(#[from] serde_json::Error),
     #[error("invalid name {0:?}: use 1 to {MAX_NAME} lowercase letters, digits or _, starting with a letter")]
     BadName(String),
+    #[error("name {0:?} is reserved: every output line starts with it")]
+    Reserved(String),
     #[error("name {0:?} is used more than once")]
     Duplicate(String),
     #[error("{0} has no fields")]
@@ -41,7 +48,7 @@ pub enum DefinitionError {
     Param(String, &'static str),
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
 pub enum Scalar {
     U8,
@@ -81,9 +88,23 @@ impl Scalar {
     pub const fn is_signed(self) -> bool {
         matches!(self, Self::I8 | Self::I16 | Self::I32 | Self::I64)
     }
+
+    const fn int_range(self) -> Option<(i128, i128)> {
+        match self {
+            Self::U8 => Some((0, u8::MAX as i128)),
+            Self::U16 => Some((0, u16::MAX as i128)),
+            Self::U32 => Some((0, u32::MAX as i128)),
+            Self::U64 => Some((0, u64::MAX as i128)),
+            Self::I8 => Some((i8::MIN as i128, i8::MAX as i128)),
+            Self::I16 => Some((i16::MIN as i128, i16::MAX as i128)),
+            Self::I32 => Some((i32::MIN as i128, i32::MAX as i128)),
+            Self::I64 => Some((i64::MIN as i128, i64::MAX as i128)),
+            Self::Ipv4 | Self::Ipv6 => None,
+        }
+    }
 }
 
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
 pub enum Endian {
     #[default]
@@ -91,7 +112,7 @@ pub enum Endian {
     Big,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
 pub enum Merge {
     Sum,
@@ -204,6 +225,11 @@ impl Definition {
         Ok(Self { map: file.map, packed, key, value, derived })
     }
 
+    #[cfg(test)]
+    fn schema() -> serde_json::Value {
+        schemars::schema_for!(FileDefinition).to_value()
+    }
+
     pub fn names(&self) -> impl Iterator<Item = &str> {
         let key = self.key.iter().flat_map(|k| &k.fields).map(|f| f.name.as_str());
         let value = self.value.fields.iter().map(|f| f.name.as_str());
@@ -211,45 +237,137 @@ impl Definition {
     }
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
+#[schemars(rename = "FeatureDefinition")]
 struct FileDefinition {
+    #[serde(rename = "$schema")]
+    _schema: Option<String>,
     map: String,
     #[serde(default)]
     packed: bool,
+    #[schemars(length(min = 1, max = MAX_FIELDS))]
     key: Option<Vec<FileField>>,
+    #[schemars(length(min = 1, max = MAX_FIELDS))]
     value: Vec<FileField>,
     #[serde(default)]
+    #[schemars(length(max = MAX_DERIVED))]
     derived: Vec<FileDerived>,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
+#[schemars(rename = "Field")]
 struct FileField {
+    #[schemars(with = "Name")]
     name: String,
     #[serde(rename = "type")]
     scalar: Scalar,
+    #[schemars(range(min = 1, max = MAX_ARRAY_LEN))]
     len: Option<u32>,
     endian: Option<Endian>,
     merge: Option<Merge>,
 }
 
-#[derive(Deserialize)]
+#[derive(JsonSchema)]
+#[schemars(extend("not" = {"enum": RESERVED_NAMES}))]
+#[allow(dead_code)]
+struct Name(#[schemars(pattern(NAME_PATTERN))] String);
+
+#[derive(JsonSchema)]
+#[allow(dead_code)]
+struct Label(#[schemars(pattern(LABEL_PATTERN))] String);
+
+#[derive(Deserialize, JsonSchema)]
 #[serde(tag = "op", rename_all = "lowercase", deny_unknown_fields)]
+#[schemars(rename = "Derived")]
 enum FileDerived {
-    Add { name: String, args: [String; 2] },
-    Sub { name: String, args: [String; 2] },
-    Mul { name: String, args: [String; 2] },
-    Div { name: String, args: [String; 2] },
-    Mean { name: String, sum: String, count: String },
-    Var { name: String, sum: String, sumsq: String, count: String },
-    Std { name: String, sum: String, sumsq: String, count: String },
-    Delta { name: String, of: String },
-    Rate { name: String, of: String },
-    Scale { name: String, of: String, by: f64 },
-    Bucket { name: String, of: String, edges: Vec<f64> },
-    Percentile { name: String, of: String, p: f64, bounds: Vec<f64> },
-    Enum { name: String, of: String, values: BTreeMap<String, String>, other: Option<String> },
+    Add {
+        #[schemars(with = "Name")]
+        name: String,
+        args: [String; 2],
+    },
+    Sub {
+        #[schemars(with = "Name")]
+        name: String,
+        args: [String; 2],
+    },
+    Mul {
+        #[schemars(with = "Name")]
+        name: String,
+        args: [String; 2],
+    },
+    Div {
+        #[schemars(with = "Name")]
+        name: String,
+        args: [String; 2],
+    },
+    Mean {
+        #[schemars(with = "Name")]
+        name: String,
+        sum: String,
+        count: String,
+    },
+    Var {
+        #[schemars(with = "Name")]
+        name: String,
+        sum: String,
+        sumsq: String,
+        count: String,
+    },
+    Std {
+        #[schemars(with = "Name")]
+        name: String,
+        sum: String,
+        sumsq: String,
+        count: String,
+    },
+    Delta {
+        #[schemars(with = "Name")]
+        name: String,
+        of: String,
+    },
+    Rate {
+        #[schemars(with = "Name")]
+        name: String,
+        of: String,
+    },
+    Scale {
+        #[schemars(with = "Name")]
+        name: String,
+        of: String,
+        by: f64,
+    },
+    Bucket {
+        #[schemars(with = "Name")]
+        name: String,
+        of: String,
+        #[schemars(length(min = 1, max = MAX_TABLE))]
+        edges: Vec<f64>,
+    },
+    Percentile {
+        #[schemars(with = "Name")]
+        name: String,
+        of: String,
+        #[schemars(range(max = 100), extend("exclusiveMinimum" = 0))]
+        p: f64,
+        #[schemars(length(min = 1, max = MAX_TABLE))]
+        bounds: Vec<f64>,
+    },
+    Enum {
+        #[schemars(with = "Name")]
+        name: String,
+        of: String,
+        #[serde(deserialize_with = "labels")]
+        #[schemars(with = "BTreeMap<String, Label>", extend(
+            "minProperties" = 1,
+            "maxProperties" = MAX_TABLE,
+            "propertyNames" = {"pattern": INTEGER_PATTERN},
+        ))]
+        values: BTreeMap<String, String>,
+        #[schemars(with = "Option<Label>")]
+        other: Option<String>,
+    },
 }
 
 impl FileDerived {
@@ -296,7 +414,42 @@ pub fn valid_name(name: &str) -> bool {
 }
 
 fn check_name(name: &str) -> Result<(), DefinitionError> {
-    if valid_name(name) { Ok(()) } else { Err(DefinitionError::BadName(name.to_string())) }
+    if !valid_name(name) {
+        return Err(DefinitionError::BadName(name.to_string()));
+    }
+    if RESERVED_NAMES.contains(&name) {
+        return Err(DefinitionError::Reserved(name.to_string()));
+    }
+    Ok(())
+}
+
+fn labels<'de, D: serde::Deserializer<'de>>(d: D) -> Result<BTreeMap<String, String>, D::Error> {
+    struct Visitor;
+    impl<'de> serde::de::Visitor<'de> for Visitor {
+        type Value = BTreeMap<String, String>;
+        fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+            f.write_str("an object of labels")
+        }
+        fn visit_map<A: serde::de::MapAccess<'de>>(self, mut map: A) -> Result<Self::Value, A::Error> {
+            let mut out = BTreeMap::new();
+            while let Some((key, label)) = map.next_entry::<String, String>()? {
+                if out.contains_key(&key) {
+                    return Err(serde::de::Error::custom(format_args!("enum value {key:?} is listed twice")));
+                }
+                out.insert(key, label);
+            }
+            Ok(out)
+        }
+    }
+    d.deserialize_map(Visitor)
+}
+
+fn canonical_integer(text: &str) -> Option<i128> {
+    let digits = text.strip_prefix('-').unwrap_or(text);
+    let canonical = text == "0"
+        || (digits.as_bytes().first().is_some_and(|b| (b'1'..=b'9').contains(b))
+            && digits.bytes().all(|b| b.is_ascii_digit()));
+    if canonical { text.parse().ok() } else { None }
 }
 
 fn layout(fields: Vec<FileField>, packed: bool, is_key: bool, what: &'static str) -> Result<Layout, DefinitionError> {
@@ -378,14 +531,19 @@ fn resolve(specs: Vec<FileDerived>, base: &[&Field], has_key: bool) -> Result<Ve
             return Err(DefinitionError::Cycle(pending.iter().map(|s| s.name().to_string()).collect()));
         };
         let spec = pending.remove(i);
-        let derived = build(spec, &slots, has_key)?;
+        let derived = build(spec, &slots, base, has_key)?;
         slots.insert(derived.name.clone(), (base.len() + out.len(), derived.kind));
         out.push(derived);
     }
     Ok(out)
 }
 
-fn build(spec: FileDerived, slots: &HashMap<String, (usize, Kind)>, has_key: bool) -> Result<Derived, DefinitionError> {
+fn build(
+    spec: FileDerived,
+    slots: &HashMap<String, (usize, Kind)>,
+    base: &[&Field],
+    has_key: bool,
+) -> Result<Derived, DefinitionError> {
     let name = spec.name().to_string();
     let get = |target: &str, op: &'static str, accepts: fn(Kind) -> bool, expected: &'static str| {
         let (index, kind) = slots[target];
@@ -446,9 +604,14 @@ fn build(spec: FileDerived, slots: &HashMap<String, (usize, Kind)>, has_key: boo
             if values.is_empty() || values.len() > MAX_TABLE {
                 return Err(bad("values must have 1 to 256 entries"));
             }
+            let range = base.get(i).and_then(|f| f.scalar.int_range());
             let mut table = HashMap::with_capacity(values.len());
             for (number, label) in values {
-                let number = number.parse::<i128>().map_err(|_| bad("values must be keyed by integers"))?;
+                let number = canonical_integer(number)
+                    .ok_or_else(|| bad("values must be keyed by integers written without leading zeros, + or -0"))?;
+                if range.is_some_and(|(min, max)| number < min || number > max) {
+                    return Err(bad("values must be keyed by numbers the field can hold"));
+                }
                 check_label(label).map_err(bad)?;
                 table.insert(number, label.clone());
             }

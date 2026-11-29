@@ -624,6 +624,18 @@ rp_filter 不另外檢查：路由設對時 strict 模式不會擋正常流量�
 
 欄位的意思對不對（eBPF 是不是真的把封包數寫進 `packets`）無法自動驗證；另外提供試跑命令：用 `BPF_PROG_TEST_RUN` 把 pcap 的封包餵給使用者的程式，印出解碼和運算後的結果。aya 有沒有對應的 API、需要什麼權限〔待查證〕。
 
+**定義檔的 JSON Schema**（2026-11-29，開發者）〔已實作〕：上面「不用 JSON Schema」指的是不拿它描述 map 的排列；定義檔本身的格式另外附一份 schema，給編輯器和使用者自己的流程用。
+- 檢查分三類：A 單一值的範圍（名稱格式、`len` 1–1024、個數上限、`p`、enum 的 key 和 label）；B 同一個欄位裡的組合（位址不能設 `endian`／`len`、位址只能 `merge: first`、key 欄位不能 `merge`）；C 要看整份定義檔（引用的欄位存在、名稱不重複、循環、型別能做這個運算、`bounds` 個數、delta／rate 要有 key、`edges` 嚴格遞增）。schema 只放 serde 那一層（欄位名稱、必填、型別、op）和 A；B 要手寫 `if/then`，C 是 JSON Schema 表達不了的，都只由 wnc-gw 檢查（開發者：「其他的我們都會檢查並報錯所以應該還好」）。所以 schema 比 wnc-gw 寬鬆。
+- 用 schemars 1.2.3 從 `definition.rs` 的 `File*` 型別產生（`derive(JsonSchema)`，A 寫成 `#[schemars(...)]` 標註），不手寫 schema，也不在執行時用 `jsonschema` 驗證（開發者：「那好像用schemars就好了避免太肥」）。schemars 原本就由 `nftables` 帶進來，`Cargo.lock` 沒有新的 crate。
+- 只附檔案 `feature_schema.json`，不加子命令（開發者提議、確認）。原本的 `wnc-gw features schema` 在執行時產生，x86_64 musl release strip 後多 200 KiB（6,476,320 → 6,681,120 bytes）；改成只在測試產生之後是 6,472,224 bytes，和改之前一樣。之後真的只給執行檔時再加子命令（可以用 `include_str!` 印這個檔，約 10 KB）。
+- 測試比對 `feature_schema.json` 和程式產生的逐字相同；改了型別或 A 的限制後用 `WNC_GW_WRITE_SCHEMA=1 cargo test --target x86_64-unknown-linux-musl features::definition::tests::schema` 重新產生。A 的限制在標註和程式裡各寫一次，沒有測試比對兩邊（只檢查名稱 pattern 的長度、保留名稱、enum key 的寫法和程式一致）：schema 比程式寬鬆時 wnc-gw 照樣報錯，比程式嚴格時編輯器會把 wnc-gw 接受的定義檔標成錯的，所以兩處要一起改。
+- 定義檔可以寫選填的 `"$schema"`（開發者選 (a)），wnc-gw 略過；另一個做法是格式不變、由使用者在編輯器設定（VS Code 的 `json.schemas`）。
+
+**名稱和 enum 的 key**（2026-11-29，開發者，REVIEW B5、B6）〔已實作〕：
+- `ts_ms`、`feature` 是保留名稱，key、value、derived 用到就報錯：JSONL 每一行開頭就是這兩個 key，同名時一行裡有重複的 key，多數 parser 取後面那個，wnc-gw 寫的時間和名稱會被蓋掉。schema 的 `Name` 也加了 `not`。另一個做法是把使用者的欄位放進巢狀物件，輸出格式會變，沒有選。
+- enum 的 key 只接受標準的整數寫法（`0`、`-5`；不能有前導 0、`+`、`-0`），寫法和數字一對一，所以不會有兩種寫法對到同一個數字（開發者選 (i)；(ii) 是照樣接受、解析後發現重複才報錯）。schema 的 pattern 是 `^(0|-?[1-9][0-9]*)$`。同一個 key 寫兩次（`{"1": "a", "1": "b"}`）在讀檔時報錯：serde_json 讀 map 時預設留後面那個，schema 也看不出來。
+- `of` 是 key 或 value 欄位時，key 要在欄位型別的範圍內（u8 配 `256`、`-1` 報錯）。`of` 是另一個 derived（例如 `bucket` 的輸出）時不檢查範圍。
+
 **掛點**（2026-11-18，開發者：「在開發的時候不要先考慮 pi 我要做的就是把所有可能都處理了」）〔設定和 doctor 已實作〕：`hook` 必填、沒有預設（三個位置看到的封包不同，沒有一個涵蓋全部）：
 
 | hook | 程式型別 | 信任的封包 | 被丟掉的封包 | GRO |

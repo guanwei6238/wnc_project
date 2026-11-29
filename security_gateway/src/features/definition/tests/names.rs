@@ -33,3 +33,30 @@ fn the_names_every_line_starts_with_are_reserved() {
         );
     }
 }
+
+#[test]
+fn a_derived_name_cannot_repeat_a_field_or_another_derived() {
+    let same_as_field = with_derived(r#"[{"name": "a", "op": "scale", "of": "b", "by": 2}]"#);
+    assert!(matches!(Definition::parse(&same_as_field).unwrap_err(), DefinitionError::Duplicate(n) if n == "a"));
+    let twice = with_derived(
+        r#"[{"name": "x", "op": "scale", "of": "a", "by": 2}, {"name": "x", "op": "scale", "of": "b", "by": 2}]"#,
+    );
+    assert!(matches!(Definition::parse(&twice).unwrap_err(), DefinitionError::Duplicate(n) if n == "x"));
+}
+
+#[test]
+fn fields_and_derived_have_a_limit() {
+    let fields: Vec<String> = (0..=MAX_FIELDS).map(|i| format!(r#"{{"name": "f{i}", "type": "u8"}}"#)).collect();
+    let too_many = with_value(&format!("[{}]", fields.join(", ")));
+    assert!(matches!(Definition::parse(&too_many).unwrap_err(), DefinitionError::TooMany { what: "value", .. }));
+    let derived: Vec<String> =
+        (0..=MAX_DERIVED).map(|i| format!(r#"{{"name": "d{i}", "op": "scale", "of": "a", "by": 2}}"#)).collect();
+    let too_many = with_derived(&format!("[{}]", derived.join(", ")));
+    assert!(matches!(Definition::parse(&too_many).unwrap_err(), DefinitionError::TooMany { what: "derived", .. }));
+}
+
+#[test]
+fn an_empty_key_is_an_error() {
+    let text = r#"{"map": "M", "key": [], "value": [{"name": "a", "type": "u8"}]}"#;
+    assert!(matches!(Definition::parse(text).unwrap_err(), DefinitionError::Empty("key")));
+}

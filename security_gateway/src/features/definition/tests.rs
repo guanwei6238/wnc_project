@@ -5,6 +5,7 @@ mod derived;
 mod files;
 mod layout;
 mod names;
+mod schema;
 
 const FLOWS: &str = r#"{
   "map": "FLOWS",
