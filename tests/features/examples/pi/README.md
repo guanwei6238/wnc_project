@@ -16,13 +16,15 @@
 | Ld | `ladder`（第 2^k 個送快照） |
 | Tw | `timewindow`（`interval = 10`） |
 | Wn | `window`（`window10_tc`，CICIoT2023 N＝10） |
-| Fl | `flowend` 兩份：ring buffer（結束的 flow）＋hash map（還沒結束的，`interval = 1`）；同一個 ELF 載入兩次，每個 packet 跑兩個程式 |
+| Fl | `flowend` 兩份：ring buffer（結束的 flow）＋hash map（還沒結束的，`interval = 1`）；同一個 ELF 載入兩次，每個 packet 跑兩個程式（11-21 時；2026-11-30 起 wnc-gw 讓它們共用一份，DECISIONS.md §23） |
 | Ce | `connend` 兩份，同上 |
 
 - 切片：C17_Benign（CIC-IDS2017，5,079 條 connection）、S_m60（IoT-23 60-1 Gafgyt，59 條，一條 UDP 為主）；`bridge`、`routed` 各 2 輪；`bash feat_run.sh deploy` 之後 `bash feat_run.sh all`（筆電上用 `systemd-run --user` 跑，約 5 小時）。
 - 彙整：`python3 -I summary.py ~/datasets/throughput/cpu_alloc/feat_examples.kvl ~/datasets/throughput/cpu_alloc/feat_examples_stats.kvl`。
 
 ## 結果：每個 packet 多的 CPU（µs，(T＋特徵) − T，兩輪各自相減再平均）
+
+**routed 的數字受 harness 的 bug 影響**：`mountpoint -q` 用 wnc 帳號執行，看不進 root 0750 的 `/var/log/wnc-gw`，每個 sweep 都在 `/var/log/wnc-gw/features` 疊一層新的 tmpfs（2026-11-30 改成 sudo）。routed 209 點裡 191 點有用到 swap（`swap_kb` 最多 1,364,616），bridge 223 點都是 0。bridge 的數字可以用，routed 不要拿來比。同一行的 `rm -f $FO/*` 也因為同樣的原因沒有刪掉舊檔（改成 sudo find -delete）。
 
 **20 kpps**（括號是一顆 core 的 %：Δ × 20,000 ÷ 10^6）
 

@@ -68,3 +68,42 @@ fn write_past_a_file_size_limit() {
     sink.write(&LINE.repeat(10)).unwrap();
     assert!(sink.write(&LINE.repeat(300)).is_err());
 }
+
+fn share<'a>(bytes: &'a [u8], entry: &'a str, hook: Hook, map: &'a str) -> Share<'a> {
+    Share { bytes, entry, hook, map }
+}
+
+#[test]
+fn features_on_the_same_program_share_one_load() {
+    let flowend: &[u8] = b"flowend.o";
+    let groups = shared(&[
+        share(flowend, "flowend_tc", Hook::TcEgress, "ENDED"),
+        share(flowend, "flowend_tc", Hook::TcEgress, "FLOWS"),
+        share(flowend, "flowend_tc", Hook::TcEgress, "LOST"),
+    ]);
+    assert_eq!(groups, [vec![0, 1, 2]]);
+}
+
+#[test]
+fn a_different_program_entry_or_hook_is_loaded_on_its_own() {
+    let (a, b): (&[u8], &[u8]) = (b"a.o", b"b.o");
+    let groups = shared(&[
+        share(a, "tc", Hook::TcEgress, "M"),
+        share(b, "tc", Hook::TcEgress, "N"),
+        share(a, "other", Hook::TcEgress, "N"),
+        share(a, "tc", Hook::TcIngress, "N"),
+        share(a, "tc", Hook::TcEgress, "N"),
+    ]);
+    assert_eq!(groups, [vec![0, 4], vec![1], vec![2], vec![3]]);
+}
+
+#[test]
+fn a_map_read_twice_gets_its_own_copy_of_the_program() {
+    let a: &[u8] = b"a.o";
+    let groups = shared(&[
+        share(a, "tc", Hook::TcEgress, "M"),
+        share(a, "tc", Hook::TcEgress, "M"),
+        share(a, "tc", Hook::TcEgress, "N"),
+    ]);
+    assert_eq!(groups, [vec![0, 2], vec![1]]);
+}

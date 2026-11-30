@@ -134,7 +134,7 @@ bash run_docker.sh <raw.pcap> <stamped.pcap> 192.168.10.0/24   # wnc-gw run＋tc
 |---|---|---|
 | 1 | `var`／`std` 加樣本版（n−1），例如 `"sample": true` | CICFlowMeter 用樣本版；88.9% 的 DDoS flow 至少有一個 std 不是 0，母體版會全部不同。這次是比對腳本換算的 |
 | 2 | `var`／`std` 的輸入是整數時用整數算（`n·sumsq − sum²` 用 i128）再轉 f64 | 現在是 f64 的 `sumsq/n − mean²`，相減時失去精度：DDoS 的 26 個 Idle Std 不同（相對誤差最大 6.1×10⁻⁶），用整數公式重算 26／26 相同 |
-| 3 | 一個 `[[features]]` 讀同一支程式的多個 map（或每個 map 一個輸出），而不是一個 feature 載入一次程式 | 要拿到「結束的 flow」和「還沒結束的 flow」只能寫兩個 `[[features]]`，`run` 時兩份程式都掛在 port 上（每個 packet 跑兩次、兩份 1M 筆的 hash map）；`ENDED` 那一份的 `LOST` 計數讀不到（`lost.json` 讀到的是另一份程式自己的，ring buffer 沒人讀，數字沒有意義） |
+| 3 | ~~一個 `[[features]]` 讀同一支程式的多個 map（或每個 map 一個輸出），而不是一個 feature 載入一次程式~~ 2026-11-30 改成同一支程式的幾個 `[[features]]` 共用一次載入（DECISIONS.md §23），`lost.json` 加成第三個 feature 就讀得到 `ENDED` 那一份的計數 | 要拿到「結束的 flow」和「還沒結束的 flow」只能寫兩個 `[[features]]`，`run` 時兩份程式都掛在 port 上（每個 packet 跑兩次、兩份 1M 筆的 hash map）；`ENDED` 那一份的 `LOST` 計數讀不到（`lost.json` 讀到的是另一份程式自己的，ring buffer 沒人讀，數字沒有意義） |
 | 4 | hash map 的「讀完刪除」或「last 時間超過 T 的讀出後刪除」 | 沒有 FIN、也沒有下一個 packet 觸發逾時的 flow 永遠留在 map 裡（eBPF 自己清要 `bpf_timer`），滿了之後新 flow 插不進去；每次讀都把整張表寫出來：60 s 的 replay 讀了 32 次，最後一次 1,604 筆，`flowend_open.jsonl` 共 27,915 筆、58 MB。「flow 結束送一筆」的用法需要 wnc-gw 端的閒置結束 |
 | 5 | `features test` 把 pcap 的時間傳給程式 | `BPF_PROG_TEST_RUN` 不帶時間，`bpf_ktime_get_ns` 是試跑當下的時間，duration、IAT、逾時都測不了；這次用「時間戳寫進 MAC」繞過。TC 可以在 `ctx_in`（`struct __sk_buff`）放 `tstamp`〔推論，沒試；XDP 沒有對應欄位〕 |
 | 6 | （小）兩個欄位取 min／max、n＝0 時的預設值、整數除法 | 全方向 min／max 改在 kernel 多記兩個欄位；整數除法用 `bucket` 當 floor（只到 256）；n＝0 的 0 由比對腳本補 |

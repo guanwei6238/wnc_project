@@ -4,7 +4,7 @@
 #   T = current wnc-gw, tc backend, every connection of <slice>.fp trusted, no feature program
 #   Pp perpacket, Fn firstn, Ld ladder, Tw timewindow (interval 10), Wn window (window10_tc): T plus that one [[features]]
 #   Fl flowend, Ce connend: T plus two [[features]] (ring buffer of ended records + hash map of open ones, interval 1);
-#     each [[features]] loads its own copy of the program, so every packet runs two programs
+#     on 2026-11-21 each [[features]] loaded its own copy of the program, so every packet ran two; since 2026-11-30 they share one
 #   all on hook tc-egress; the Pi's planb_pi.sh is started with GW=/tmp/wncgw/featwrap/wnc-gw (wnc-gw-feat), which appends
 #   /tmp/wncgw/feat/<workload>.toml to setting.toml before exec'ing the real wnc-gw
 # Prerequisites: same as trust_run.sh (Pi: pi_lab_mode.sh up 1000, suricata.service stopped, /tmp/wncgw/wnc-gw, make_configs.sh,
@@ -47,7 +47,7 @@ unwarm() { $G pkill -x tcpreplay; wait 2> /dev/null; sleep 2; }
 pi_start() {  # pi_start <workload> <slice>
   local e="MODE=${MODE:-bridge} PROTECTION=ids" r
   [ $1 = T ] || e="$e GW=/tmp/wncgw/featwrap/wnc-gw FEATS=$FD/$1.toml"
-  $SSH "sudo mkdir -p $FO; mountpoint -q $FO || sudo mount -t tmpfs -o size=512m,mode=0750 wncgw-features $FO; sudo rm -f $FO/*"
+  $SSH "sudo mkdir -p $FO; sudo mountpoint -q $FO || sudo mount -t tmpfs -o size=512m,mode=0750 wncgw-features $FO; sudo find $FO -mindepth 1 -delete"
   r=$($SSH "sudo $e bash ~/ids_inline/planb_pi.sh start full 1 0" | tail -1)
   echo "  $r"; case "$r" in ready*) ;; *) return 1 ;; esac
   $SSH "sudo grep -c '^\[\[features\]\]' /tmp/wncgw/planb/setting.toml; sudo grep -E 'feature program' /tmp/wncgw/planb/run.log | cut -c1-200" | sed 's/^/  /'

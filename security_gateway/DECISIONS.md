@@ -679,6 +679,12 @@ interval = 1                  # 讀 hash／array map 的間隔，1–3600 秒，
 
 - Pi 的功能確認（2026-11-19，`tests/features/features_pi.sh`，bridge，veth）：bridge 的 `bpf_redirect` 出去的封包經過另一個 port 的 egress（tc-egress 40、tc-ingress 20）；BTF 宣告的 map 在沒有 vmlinux BTF 的 Pi kernel 上照樣載入；試跑一樣。一張網卡只能掛一個 XDP 程式（native 和 generic 也不能同時），第二個回 `EEXIST`，所以 doctor 加了 G015：兩個以上 `hook = "xdp"`，或 port 上已經有別的 XDP 程式，都是 error。
 
+**同一支程式的幾個 feature 共用一次載入**（2026-11-30，開發者）〔已實作〕：一個 `[[features]]` 只讀一個 map，要讀同一支程式的兩個 map（例如 flowend 的 `ENDED` 和 `FLOWS`）就要寫兩個 `[[features]]`。之前每個都各自載入、掛上一份程式，每個封包跑兩支一樣的程式，各自維護一份 map，沒人讀的那一份白做（`tests/features/examples/flowend/README.md`「需要改 wnc-gw 的地方」3）。in-core 評估（branch `incore-features`，`tests/features/incore/results_traffic.md`）量到 flowend、connend 在 in-core 每個封包省 0.6–2.0 µs，主要就是少跑這一份。
+- 現在 `Features::start` 先檢查每個 feature，再把 ELF 內容相同、`entry` 和 `hook` 相同、讀不同 map 的分成一組（`shared()`，純函式、有單元測試），一組只呼叫一次 `UserProgram::load` 和 `attach`，各 feature 從同一份程式取自己的 map；程式用 `Arc` 共用，最後一個 feature 停止時才卸下。設定格式不變。
+- 兩個 feature 讀同一個 map 時各自載入一份（`take_table`／`take_ring` 會把 map 拿走），和之前的行為一樣。一組載入或掛不上時，組裡每個 feature 都記 G011；取 map 或開輸出檔失敗只影響那一個 feature。
+- 比較過的做法：讓一個 `[[features]]` 讀多個 map 要改設定和定義檔的格式；這個做法不改格式。
+- Docker（flowend，`run_docker.sh`，CIC-IDS2017 Wednesday 60 秒）：兩個 feature 同一個 prog_id，1,808 條 flow 全部配對、所有計數欄位相同，時間差中位數 148 µs（之前 169 µs），結束後 tc 上沒有留下程式〔已驗證〕。Pi（2026-11-30，branch 的 `results_traffic.md`「共用載入之後」，4 種組合 × 2 輪）：50 kpps 分開掛的 flowend、connend、兩個一起每個封包少 0.20–2.23 µs，和 in-core 的差從 −0.56…−2.89 變成大多 −0.1…−0.3 µs〔已量〕。
+
 **讀取的成本**（2026-11-19）〔已實作〕：
 - 實驗 15（`tests/cpu_alloc/README.md`）：C17（每秒讀一次 9,741 筆）掛特徵程式時每個封包多 40 µs 以上，幾乎都是每秒固定的 user space 成本（約 0.75 秒／秒）。改了之後降到 0.07–0.10 秒／秒，Fe−T 在 20 kpps 從 +42.8 降到 +6.8 µs。
 - 拆開量（`tests/features/bench/`；Pi 1000 MHz、hash map 5,079 筆、20 輪中位數，ns／筆）：

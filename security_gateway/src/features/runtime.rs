@@ -2,6 +2,7 @@ use std::fs::{self, File, OpenOptions};
 use std::io::{self, BufWriter, Write};
 use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use futures::future::{FutureExt, select_all};
@@ -39,7 +40,7 @@ struct Running {
     plan: Plan,
     buffer: Vec<u8>,
     sink: Sink,
-    _program: UserProgram,
+    _program: Arc<UserProgram>,
     written: u64,
     bad: u64,
     bad_reported: u64,
@@ -54,7 +55,18 @@ pub struct Features {
 
 impl Features {
     pub fn start(specs: &[Spec<'_>], ifindexes: &[u32], out_dir: &Path) -> Self {
-        let running = specs.iter().filter_map(|spec| start_one(spec, ifindexes, out_dir)).collect();
+        let checked: Vec<(&Spec<'_>, load::Loaded)> = specs.iter().filter_map(|spec| check(spec).map(|loaded| (spec, loaded))).collect();
+        let groups = shared(
+            &checked
+                .iter()
+                .map(|(spec, loaded)| Share { bytes: &loaded.bytes, entry: spec.entry, hook: spec.hook, map: &loaded.definition.map })
+                .collect::<Vec<_>>(),
+        );
+        let mut checked: Vec<Option<_>> = checked.into_iter().map(Some).collect();
+        let running = groups
+            .into_iter()
+            .flat_map(|group| start_group(group.iter().filter_map(|&i| checked[i].take()).collect(), ifindexes, out_dir))
+            .collect();
         Self { running }
     }
 
@@ -89,47 +101,99 @@ pub fn attach_of(hook: Hook) -> Attach {
     }
 }
 
-fn start_one(spec: &Spec<'_>, ifindexes: &[u32], out_dir: &Path) -> Option<Running> {
-    let name = spec.name;
-    let failed = |e: &dyn std::fmt::Display| {
-        error!(
-            code = %Issue::FeatureLoadFailed,
-            feature = name,
-            error = %e,
-            "cannot start the feature program; running without it (forwarding and inspection are not affected)"
-        );
-    };
+fn failed(name: &str, e: &dyn std::fmt::Display) {
+    error!(
+        code = %Issue::FeatureLoadFailed,
+        feature = name,
+        error = %e,
+        "cannot start the feature program; running without it (forwarding and inspection are not affected)"
+    );
+}
+
+fn check(spec: &Spec<'_>) -> Option<load::Loaded> {
     let loaded = match load::load(spec.program, spec.definition, spec.entry, spec.hook) {
         Ok(loaded) => loaded,
         Err(e) => {
-            failed(&e);
+            failed(spec.name, &e);
             return None;
         }
     };
     if let Some(problem) = loaded.problems.iter().find(|p| p.blocks_loading()) {
-        failed(problem);
+        failed(spec.name, problem);
         return None;
     }
-    let info = loaded.elf.maps[&loaded.definition.map];
-    let mut program = match UserProgram::load(&loaded.bytes, spec.entry, attach_of(spec.hook)) {
+    Some(loaded)
+}
+
+struct Share<'a> {
+    bytes: &'a [u8],
+    entry: &'a str,
+    hook: Hook,
+    map: &'a str,
+}
+
+/// Groups the features that can run on one loaded copy of their program: the same object file,
+/// entry and hook, each reading a different map. Returns indexes into `features`, in their order.
+fn shared(features: &[Share<'_>]) -> Vec<Vec<usize>> {
+    let mut groups: Vec<Vec<usize>> = Vec::new();
+    for (i, f) in features.iter().enumerate() {
+        let fits = |group: &Vec<usize>| {
+            let first = &features[group[0]];
+            first.bytes == f.bytes && first.entry == f.entry && first.hook == f.hook && group.iter().all(|&j| features[j].map != f.map)
+        };
+        match groups.iter_mut().find(|group| fits(group)) {
+            Some(group) => group.push(i),
+            None => groups.push(vec![i]),
+        }
+    }
+    groups
+}
+
+fn start_group(members: Vec<(&Spec<'_>, load::Loaded)>, ifindexes: &[u32], out_dir: &Path) -> Vec<Running> {
+    let Some((first, loaded)) = members.first() else { return Vec::new() };
+    let all_failed = |e: &dyn std::fmt::Display| members.iter().for_each(|(spec, _)| failed(spec.name, e));
+    let mut program = match UserProgram::load(&loaded.bytes, first.entry, attach_of(first.hook)) {
         Ok(program) => program,
         Err(e) => {
-            failed(&e);
-            return None;
+            all_failed(&e);
+            return Vec::new();
         }
     };
     for &ifindex in ifindexes {
         if let Err(e) = program.attach(ifindex) {
-            failed(&e);
-            return None;
+            all_failed(&e);
+            return Vec::new();
         }
     }
-    let definition = loaded.definition;
+    let opened: Vec<_> = members.iter().filter_map(|(spec, loaded)| open(spec, loaded, &mut program, out_dir)).collect();
+    let program = Arc::new(program);
+    opened
+        .into_iter()
+        .map(|(name, plan, source, sink)| Running {
+            name,
+            plan,
+            source,
+            buffer: Vec::new(),
+            sink,
+            _program: Arc::clone(&program),
+            written: 0,
+            bad: 0,
+            bad_reported: 0,
+            read_failing: false,
+            last_report: Instant::now(),
+        })
+        .collect()
+}
+
+fn open(spec: &Spec<'_>, loaded: &load::Loaded, program: &mut UserProgram, out_dir: &Path) -> Option<(String, Plan, Source, Sink)> {
+    let name = spec.name;
+    let definition = &loaded.definition;
+    let info = loaded.elf.maps[&definition.map];
     let source = if info.kind.is_events() {
         match program.take_ring(&definition.map).map_err(|e| e.to_string()).and_then(|ring| ring.into_async().map_err(|e| e.to_string())) {
             Ok(fd) => Source::Ring(fd),
             Err(e) => {
-                failed(&e);
+                failed(name, &e);
                 return None;
             }
         }
@@ -142,7 +206,7 @@ fn start_one(spec: &Spec<'_>, ifindexes: &[u32], out_dir: &Path) -> Option<Runni
                 Source::Table { table, tick, limit: info.max_entries as usize }
             }
             Err(e) => {
-                failed(&e);
+                failed(name, &e);
                 return None;
             }
         }
@@ -150,7 +214,7 @@ fn start_one(spec: &Spec<'_>, ifindexes: &[u32], out_dir: &Path) -> Option<Runni
     let sink = match Sink::open(out_dir, name) {
         Ok(sink) => sink,
         Err(e) => {
-            failed(&format_args!("cannot open the output file in {}: {e}", out_dir.display()));
+            failed(name, &format_args!("cannot open the output file in {}: {e}", out_dir.display()));
             return None;
         }
     };
@@ -162,19 +226,7 @@ fn start_one(spec: &Spec<'_>, ifindexes: &[u32], out_dir: &Path) -> Option<Runni
         output = %sink.path.display(),
         "feature program attached"
     );
-    Some(Running {
-        name: name.to_string(),
-        plan: Plan::new(&definition, name, info.kind.per_cpu(), info.kind.is_array()),
-        source,
-        buffer: Vec::new(),
-        sink,
-        _program: program,
-        written: 0,
-        bad: 0,
-        bad_reported: 0,
-        read_failing: false,
-        last_report: Instant::now(),
-    })
+    Some((name.to_string(), Plan::new(definition, name, info.kind.per_cpu(), info.kind.is_array()), source, sink))
 }
 
 impl Running {
