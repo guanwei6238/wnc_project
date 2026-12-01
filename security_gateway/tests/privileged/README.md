@@ -3,13 +3,13 @@
 wnc-gw 裡標了 `#[ignore = "needs CAP_BPF and CAP_NET_ADMIN"]` 的單元測試，要把 eBPF 程式載入 kernel，一般的 `cargo test` 會跳過。`run_docker.sh` 編出 lib 的測試執行檔，放進只有 `CAP_BPF`、`CAP_NET_ADMIN` 的容器裡跑（和之後的 privd 一樣沒有 `CAP_PERFMON`，verifier 比較嚴）。
 
 ```sh
-bash tests/privileged/run_docker.sh                    # 全部
+bash tests/privileged/run_docker.sh                    # 全部（在 security_gateway/ 裡執行）
 bash tests/privileged/run_docker.sh datapath::ingress  # 只跑 core eBPF 程式的
 ```
 
 容器共用筆電的 kernel（7.0），Pi 是 6.18：verifier 和 `BPF_PROG_TEST_RUN` 的行為可能不同（例如 7.1 起 L3 header 不完整的封包會直接 EINVAL），發布前要把 aarch64 的測試執行檔拿到 Pi 上用 sudo 跑一次（還沒做）。
 
-## core eBPF 程式（`security_gateway/src/datapath/ingress/tests/`）
+## core eBPF 程式（`src/datapath/ingress/tests/`）
 
 用 `BPF_PROG_TEST_RUN` 對只載入、沒掛上的 core 程式送造好的封包，檢查回傳值、TRUST map 和 COUNTERS 的變化、程式改過的封包（TTL、checksum）。做法照 Katran 的 fixture（封包＋預期回傳值＋預期輸出封包）；依據見 `research/literature/testing/SYNTHESIS.md` §2.1。
 

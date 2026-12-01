@@ -1,0 +1,6 @@
+%YAML 1.1
+---
+include: /etc/suricata/suricata.yaml
+default-rule-path: /it
+rule-files:
+  - canary.rules

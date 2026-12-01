@@ -1,0 +1,3 @@
+{"map": "FLOWS",
+ "key": [{"name": "saddr", "type": "ipv4"}, {"name": "sport", "type": "u16"}, {"name": "pad", "type": "u16"}],
+ "value": [{"name": "packets", "type": "u64"}, {"name": "bytes", "type": "u64"}]}

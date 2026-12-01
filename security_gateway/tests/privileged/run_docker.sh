@@ -4,7 +4,7 @@
 # Usage: bash run_docker.sh [test name filter, e.g. datapath::ingress]
 # Exit code is the test binary's: 0 when every test passed.
 set -euo pipefail
-ROOT=$(cd "$(dirname "$0")/../../security_gateway" && pwd)
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 TARGET=x86_64-unknown-linux-musl
 IMAGE=${IMAGE:-wnc-lab-gw:latest}
 
