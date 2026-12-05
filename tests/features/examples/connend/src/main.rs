@@ -474,18 +474,31 @@ fn count_packet<const ORIG: bool>(c: &mut Conn, p: &Pkt) {
     ep.payload += u64::from(p.len);
 }
 
-#[inline(never)]
-fn tcp_packet<const ORIG: bool, const V: u8>(c: &mut Conn, p: &Pkt, t: u64) -> bool {
-    count_packet::<ORIG>(c, p);
+struct Seg {
+    syn: bool,
+    fin: bool,
+    rst: bool,
+    ack: bool,
+    len: u32,
+    base: u32,
+    past: u32,
+}
+
+#[inline(always)]
+fn seg(p: &Pkt) -> Seg {
     let (syn, fin, rst, ack) = (p.flags & 0x02 != 0, p.flags & 0x01 != 0, p.flags & 0x04 != 0, p.flags & 0x10 != 0);
     let len = p.len;
     let mut seg_len = len + u32::from(syn) + u32::from(fin);
     if rst {
         seg_len -= len;
     }
-    let base = p.seq;
-    let past = base.wrapping_add(seg_len);
+    Seg { syn, fin, rst, ack, len, base: p.seq, past: p.seq.wrapping_add(seg_len) }
+}
 
+#[inline(never)]
+#[allow(unused_variables)]
+fn tcp_init_endpoint<const ORIG: bool>(c: &mut Conn, p: &Pkt) {
+    let Seg { syn, fin, rst, ack, len, base, past } = seg(p);
     // init_endpoint
     {
         let ep = if ORIG { &mut c.orig } else { &mut c.resp };
@@ -527,6 +540,12 @@ fn tcp_packet<const ORIG: bool, const V: u8>(c: &mut Conn, p: &Pkt, t: u64) -> b
         }
     }
 
+}
+
+#[inline(never)]
+#[allow(unused_variables)]
+fn tcp_history<const ORIG: bool, const V: u8>(c: &mut Conn, p: &Pkt) {
+    let Seg { syn, fin, rst, ack, len, base, past } = seg(p);
     // get_relative_seq (only used to de-duplicate S/H/F/R in the history)
     let rel_seq = {
         let ep = if ORIG { &c.orig } else { &c.resp };
@@ -597,6 +616,12 @@ fn tcp_packet<const ORIG: bool, const V: u8>(c: &mut Conn, p: &Pkt, t: u64) -> b
         }
     }
 
+}
+
+#[inline(never)]
+#[allow(unused_variables)]
+fn tcp_acks<const ORIG: bool>(c: &mut Conn, p: &Pkt, t: u64) {
+    let Seg { syn, fin, rst, ack, len, base, past } = seg(p);
     if c.orig.did_close == 0 || c.resp.did_close == 0 {
         c.last_ns = t;
     }
@@ -637,6 +662,12 @@ fn tcp_packet<const ORIG: bool, const V: u8>(c: &mut Conn, p: &Pkt, t: u64) -> b
         }
     }
 
+}
+
+#[inline(never)]
+#[allow(unused_variables)]
+fn tcp_last_seq<const ORIG: bool, const V: u8>(c: &mut Conn, p: &Pkt) {
+    let Seg { syn, fin, rst, ack, len, base, past } = seg(p);
     // update_last_seq
     let delta_last = {
         let ep = if ORIG { &mut c.orig } else { &mut c.resp };
@@ -669,6 +700,12 @@ fn tcp_packet<const ORIG: bool, const V: u8>(c: &mut Conn, p: &Pkt, t: u64) -> b
         ep.rxmt_thresh = thr;
     }
 
+}
+
+#[inline(never)]
+#[allow(unused_variables)]
+fn tcp_state<const ORIG: bool>(c: &mut Conn, p: &Pkt, t: u64) -> bool {
+    let Seg { syn, fin, rst, ack, len, base, past } = seg(p);
     // UpdateStateMachine
     let (st, peer_st, peer_prev) =
         if ORIG { (c.orig.state, c.resp.state, c.resp.prev_state) } else { (c.resp.state, c.orig.state, c.orig.prev_state) };
@@ -769,12 +806,23 @@ fn tcp_packet<const ORIG: bool, const V: u8>(c: &mut Conn, p: &Pkt, t: u64) -> b
         }
         _ => {}
     }
-    let _ = delta_last;
     let mut complete = false;
     if do_close {
         complete = connection_closed(c, ORIG, gen_event);
     }
     complete
+}
+
+/// Split into subprograms so the verifier does not multiply the branches of one step by those of the next:
+/// each step leaves its result in the map value, which the verifier does not track.
+#[inline(always)]
+fn tcp_packet<const ORIG: bool, const V: u8>(c: &mut Conn, p: &Pkt, t: u64) -> bool {
+    count_packet::<ORIG>(c, p);
+    tcp_init_endpoint::<ORIG>(c, p);
+    tcp_history::<ORIG, V>(c, p);
+    tcp_acks::<ORIG>(c, p, t);
+    tcp_last_seq::<ORIG, V>(c, p);
+    tcp_state::<ORIG>(c, p, t)
 }
 
 #[inline(always)]

@@ -31,13 +31,14 @@
 
 ## verifier（容器只有 `CAP_BPF`、`CAP_NET_ADMIN`，沒有 `CAP_PERFMON`）
 
-`../README.md` 列過的四種之外，這次又遇到三種：
+`../README.md` 列過的四種之外，這次又遇到三種（2026-12-05 加第四種）：
 
 | 錯誤 | 原因 | 改成 |
 |---|---|---|
 | `attempt to corrupt spilled pointer on stack` | LLVM 把 u32 存進原本放指標的 stack slot（沒有 `CAP_PERFMON` 不准部分覆寫） | 記錄直接寫進 ring buffer 的 reserve，不先在 stack 組；長度用 u64；統計 map 的指標用到才查（少留幾個指標在 stack） |
 | `R5 pointer arithmetic with it prohibited for !root` | 30 個清 0 的 store 被 LLVM 合成 memset 迴圈（ringbuf 指標加變數） | `write_volatile` |
 | `R4 invalid zero-sized read: u64=[0,252]` | LLVM 知道長度 ≥ 20 就把檢查拿掉，verifier 看不到下界 | 複製前用 `core::hint::black_box` 再檢查一次範圍 |
+| `BPF program is too large. Processed 1000001 insn`（只在 Pi kernel 6.18 的 cap 出現；筆電 7.0 沒有） | 一個函式裡互相獨立的分支太多，verifier 合併不了狀態、組合數相乘，沒有 `CAP_PERFMON` 時還要驗推測執行的路徑（connend 的 `tcp_packet`） | 拆成幾個 `#[inline(never)]` 的子程式，每段把結果寫進 map value 再回傳（`connend/README.md`「verifier：Pi 只有 `CAP_BPF` 時」）；要在 Pi 上用 cap 試載，Docker 測不出來 |
 
 ## Docker testbed 的注意事項
 

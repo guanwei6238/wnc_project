@@ -42,6 +42,23 @@
 - 方向只在編譯期決定：`tcp_packet::<ORIG, V>` 對 originator／responder 各產生一份，`V` 是 Zeek 版本（25、26、30）。執行時才決定要改哪一端的話，編譯器會產生 verifier 不接受的指標運算（gw 容器沒有 `CAP_PERFMON`）；需要在執行時二選一的地方先 `read_volatile` 兩個值再選。第一次載入就通過 verifier。
 - `history` 存成兩個 u64（`hist_lo`、`hist_hi`，每 byte 一個字母，最多 16 個；這 6 個 scenario 沒有超過 16 個字母的）＋`hist_len`。
 
+## verifier：Pi 只有 `CAP_BPF` 時（2026-12-05）
+
+〔實測〕原本的程式在 Pi（kernel 6.18）只有 `CAP_BPF`＋`CAP_NET_ADMIN` 時載不進去：`processed 1000001 insns (limit 1000000)`（E2BIG），一次載入牆上 106 秒；root 可以過（97,139 條）。筆電 kernel 7.0（Docker）沒有這個問題，所以 11-21 沒發現。log 顯示爆在 `tcp_packet` 裡（`frame1`，同一條指令最多 118 種狀態）：Zeek 的 TCP 狀態機有很多互相獨立的分支（端點狀態、SYN／FIN／RST 的 history、序號繞回、零視窗），每段的區域變數在不同路徑上值域不同，verifier 合併不了，組合數相乘；沒有 `CAP_PERFMON` 時還要再驗推測執行的路徑。
+
+改法：`tcp_packet` 拆成五個 `#[inline(never)]` 的子程式，照原本的順序呼叫（`tcp_init_endpoint`、`tcp_history`、`tcp_acks`、`tcp_last_seq`、`tcp_state`），每段需要的 SYN／FIN、長度、序號由 `seg()` 從 packet 重算。每段的結果寫在 map value（`Conn`）裡，verifier 不追蹤 map 內容，子程式回傳後這段的分支就不會和下一段相乘。邏輯沒改。
+
+| | 改前 | 改後 |
+|---|---|---|
+| Pi cap，`connend_tc`（verified_insns） | 被拒絕（到上限 1,000,001） | 72,382（verify 0.36 s） |
+| Pi cap，三個 `_pcapts` entry | （沒試） | 71,103–72,189 |
+| Pi root，`connend_tc` | 97,139（verify 1.03 s） | 18,900（0.07 s） |
+| Docker `run_docker.sh` 的 54 個輸出檔 | | 去掉 `ts_ms`、排序後（hash map 的讀取順序每次不同）逐行和改前相同 |
+| Pi，connend 本身每個封包的 eBPF 時間（`bpf_stats`，bridge、20k／50k，各 2 輪） | C17_Benign 1,590–1,688 ns、S_m60 655–693 ns | 1,730–1,801、698–719 ns |
+
+- 〔實測〕每個 TCP 封包多 4 次子程式呼叫，C17_Benign（大多 TCP）每個封包多約 0.11–0.14 µs（7–8%），S_m60（大多 UDP，不進 `tcp_packet`）多約 0.03–0.04 µs；整台 CPU（µs/pkt：C17 50k 33.25／33.66 對 33.73／33.62）在雜訊內。
+- 原始資料（不在 repo）：`~/datasets/throughput/incore/connend_split/`（`ce.kvl` 載入、`ce_split.kvl` 流量；`run.sh`、`pi_ce.sh`、`main.rs.before`；sha256 在 `SHA256SUMS`）；Docker 輸出 `~/datasets/feature_align/connend_split/{before,after}/out/`。流量量測用 `incore-features` branch 的 `tests/features/incore/pi/feat_run.sh`（工作負載 Ce、Ce2，`BPFSTATS=1`）。
+
 ## definition
 
 `ended.json`、`conns.json` 的 value 是 `ConnFlat` 的 66 個欄位（兩端的欄位前綴 `o_`、`r_`），derived：
