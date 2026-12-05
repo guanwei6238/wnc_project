@@ -118,3 +118,27 @@ fn an_array_entry_never_written_is_skipped() {
     assert_eq!(decode_one(&def, true, true, KEY.to_vec(), vec![vec![0; 32], vec![0; 32]]).unwrap(), None);
     assert!(decode_one(&def, true, true, KEY.to_vec(), vec![vec![0; 32], value(1, 0, 0, 0, [0, 0])]).unwrap().is_some());
 }
+
+#[test]
+fn expired_merges_the_deadline_like_decode_and_zero_means_none() {
+    let def = |merge: &str| {
+        Definition::parse(&format!(
+            r#"{{"map": "M", "key": [{{"name": "k", "type": "u8"}}], "expire": "until",
+                "value": [{{"name": "until", "type": "u64", "merge": "{merge}"}}]}}"#
+        ))
+        .unwrap()
+    };
+    let expired = |merge: &str, copies: &[u64], now: u64| {
+        let d = def(merge);
+        let decoder = Decoder::new(&d, &Columns::new(&d), true, false);
+        let entries = Entries(vec![(vec![1], copies.iter().map(|c| c.to_le_bytes().to_vec()).collect())]);
+        decoder.expired(&entries, 0, now)
+    };
+    assert!(expired("max", &[100, 0, 90], 100));
+    assert!(!expired("max", &[100, 0, 120], 100), "the latest copy has not expired");
+    assert!(expired("min", &[100, 0, 120], 100), "a CPU that never wrote the entry is not 0 for min");
+    assert!(!expired("max", &[0, 0, 0], 100), "0 is no deadline");
+    let plain = Definition::parse(r#"{"map": "M", "key": [{"name": "k", "type": "u8"}], "value": [{"name": "until", "type": "u64"}]}"#).unwrap();
+    let decoder = Decoder::new(&plain, &Columns::new(&plain), false, false);
+    assert!(!decoder.expired(&Entries(vec![(vec![1], vec![1u64.to_le_bytes().to_vec()])]), 0, 100), "no expire field");
+}

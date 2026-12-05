@@ -1464,7 +1464,8 @@ impl Issue {
                 cause: "The key or value size computed from the definition (C alignment, or none with packed) \
                         differs from the map's key_size or value_size; or the definition has a key for a \
                         ringbuf, or none for a map that has keys; or a percpu map has value fields without \
-                        merge, or a map that is not percpu has fields with merge. doctor prints the offsets it \
+                        merge, or a map that is not percpu has fields with merge; or the definition has expire \
+                        for an array or a ringbuf, which have no entries to delete. doctor prints the offsets it \
                         computed.",
                 action: "Compare doctor's offsets with the struct in the program and fix the definition (field \
                          order, types, packed) or the program.",

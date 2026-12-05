@@ -235,7 +235,15 @@ impl Running {
             Source::Table { table, tick, limit } => {
                 tick.tick().await;
                 let batched = table.reads_in_batches();
-                match table.read(*limit) {
+                let plan = &self.plan;
+                let read = table.read(*limit).and_then(|()| {
+                    if !plan.expires() {
+                        return Ok(());
+                    }
+                    let now = monotonic_ns();
+                    table.take_expired(|t, i| plan.expired(t, i, now))
+                });
+                match read {
                     Ok(()) => {
                         if self.read_failing {
                             self.read_failing = false;
@@ -290,6 +298,14 @@ impl Running {
             self.last_report = now;
         }
     }
+}
+
+/// The clock bpf_ktime_get_ns() reads.
+fn monotonic_ns() -> u64 {
+    let mut ts = libc::timespec { tv_sec: 0, tv_nsec: 0 };
+    // SAFETY: ts is a valid timespec for clock_gettime to fill.
+    unsafe { libc::clock_gettime(libc::CLOCK_MONOTONIC, &mut ts) };
+    ts.tv_sec as u64 * 1_000_000_000 + ts.tv_nsec as u64
 }
 
 struct Sink {

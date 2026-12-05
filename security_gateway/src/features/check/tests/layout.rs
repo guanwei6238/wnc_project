@@ -27,6 +27,13 @@ fn sizes_and_map_kinds() {
     assert!(matches!(&per_cpu[..], [Problem::Shape(m)] if m.contains("missing on: flags, packets, hist")), "{per_cpu:?}");
     let other = run(&elf(MapKind::Other(12), 24, None), "flows", Hook::TcEgress);
     assert!(matches!(&other[..], [Problem::MapUnsupported { .. }]));
+    let expiring = Definition::parse(&DEFINITION.replace(r#""map": "FLOWS","#, r#""map": "FLOWS", "expire": "packets","#)).unwrap();
+    for kind in [MapKind::Hash, MapKind::LruHash] {
+        let hash = check(&expiring, &elf(kind, 24, None), "flows", Hook::TcEgress);
+        assert!(hash.iter().all(|p| !p.blocks_loading()), "{hash:?}");
+    }
+    let array = check(&expiring, &elf(MapKind::Array, 24, None), "flows", Hook::TcEgress);
+    assert!(array.iter().any(|p| matches!(p, Problem::Shape(m) if m.contains("expire") && m.contains("array"))), "{array:?}");
     let mut no_map = elf(MapKind::Hash, 24, None);
     no_map.maps.clear();
     assert!(matches!(&run(&no_map, "flows", Hook::TcEgress)[..], [Problem::MapMissing { .. }]));

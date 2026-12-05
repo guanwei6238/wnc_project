@@ -631,6 +631,26 @@ rp_filter 不另外檢查：路由設對時 strict 模式不會擋正常流量�
 - 測試比對 `feature_schema.json` 和程式產生的逐字相同；改了型別或 A 的限制後用 `WNC_GW_WRITE_SCHEMA=1 cargo test --target x86_64-unknown-linux-musl features::definition::tests::schema` 重新產生。A 的限制在標註和程式裡各寫一次，沒有測試比對兩邊（只檢查名稱 pattern 的長度、保留名稱、enum key 的寫法和程式一致）：schema 比程式寬鬆時 wnc-gw 照樣報錯，比程式嚴格時編輯器會把 wnc-gw 接受的定義檔標成錯的，所以兩處要一起改。
 - 定義檔可以寫選填的 `"$schema"`（開發者選 (a)），wnc-gw 略過；另一個做法是格式不變、由使用者在編輯器設定（VS Code 的 `json.schemas`）。
 
+**到期刪除 `expire`**（2026-12-05，開發者）〔已實作〕：
+- 問題：hash map 每次讀都整張輸出。「連線結束時一筆」的特徵（connend、flowend）裡，還沒結束的連線每秒送一次、數字一直變大，讀的一方要自己去重；沒有 FIN 的連線（UDP、S0、閒置的 TCP）沒有人刪，map 會滿（ladder 範例 84,196 條 flow 超過 65,536，少了 22%）。eBPF 沒有計時器可以用（`bpf_timer` 是 GPL-only）。
+- 做法：定義檔加 `"expire": "<value 欄位>"`。程式在每個封包寫這個欄位（到期時間，`bpf_ktime_get_ns()` 的時鐘），wnc-gw 讀 map 時只輸出到期的、並刪掉。到期時間由程式算（開發者同意）：Zeek 的 timer 依狀態不同（SYN 沒回應 5 秒、關閉後 5 秒、UDP 閒置 60 秒、port 21／22／23／513 閒置 1 小時），只有程式知道；另一個做法是 wnc-gw 用固定的閒置秒數判斷，表達不了這些規則。
+- 放在定義檔、不放 `[[features]]`（開發者選 A）：哪個欄位是到期時間是程式和 map 的語意，程式改了欄位，定義檔本來就要跟著改。用頂層的關鍵字指向使用者取名的欄位，不保留一個欄位名稱（例如叫 `expire_ns` 就自動刪）：會刪資料的行為要明寫，保留名稱越多越容易踩到。`ts_ms`、`feature` 的保留和輸出共用同一份常數（`definition.rs` 的 `TS_MS`、`FEATURE`）。
+- 「只輸出有變的」（上次讀之後更新過的 entry）這次不做（開發者同意）：現在的範例用不到，之後要再加一個選項。
+- 檢查：欄位要在 value、`u64`、不是陣列（G001）；map 要是 hash 類（array、ringbuf 沒有 entry 可刪，G005）。
+- 競爭：讀到到期之後、刪掉之前，封包可能更新它。用 `BPF_MAP_LOOKUP_AND_DELETE_ELEM` 一次取出並刪掉，取出的值再判斷一次：已經不到期就用 `BPF_NOEXIST` 放回去；放不回去表示程式已經建了同 key 的新 entry，就照樣輸出（同一條連線分成兩筆）。程式在下一個封包到時也可能自己判斷到期並送出（connend 會），兩邊在同一個微秒處理同一筆時可能各送一筆。
+- `features test` 不套用：pcap 的時間和現在的時鐘不能比，而且它只在最後讀一次。
+- 驗證（Docker，kernel 7.0）：`Table::take_expired` 的權限測試 2 個（只刪到期的、讀後被更新的放回去或照樣輸出）；`tests/features/examples/connend/expire_docker.sh` 用 run 送 IoT-23 8-1（23,623 個封包、2,000 pps）：有 `expire` 時 CONNS 從 940 筆（重送中）降到 8（10 秒後）、2（60 秒後，剩下兩條建立中的 TCP），`ce_conns` 2,062 行、每條連線一次；沒有時一直是 2,064 筆，每秒全部輸出（41,280 行以上）。`features test` 的 IoT-23 比對 54 個輸出和加 `expire` 之前相同。
+- Pi 成本（2026-12-05，Pi 4、1000 MHz、bridge、tc-egress，拆開後的 connend，`incore-features` branch 的 `pi/feat_run.sh`，工作負載 T、Ce2（`conns` 每秒整張輸出）、CeX（`conns` 加 `expire`），各 2 輪，全部 throttled 0x0、沒有 swap、沒有丟包）〔已量〕：
+
+| | Ce2 − T | CeX − T | CeX − Ce2 | 其中 wnc-gw | `conns` 每個 sweep 的行數（Ce2／CeX） |
+|---|---|---|---|---|---|
+| C17_Benign（5,079 條）20 kpps | +7.88／+9.51 | +1.91／+4.06 | **−5.97／−5.45** | −5.28／−5.00 | 71,120／259–294 |
+| C17_Benign 50 kpps | +5.79／+5.60 | +2.99／+2.29 | **−2.80／−3.31** | −1.90／−2.26 | |
+| S_m60（59 條）20 kpps | +1.41／+0.56 | +1.36／+0.46 | −0.05／−0.10 | | 3,304–3,352／0 |
+| S_m60 50 kpps | +1.21／+0.91 | +1.06／+0.86 | −0.15／−0.05 | | |
+
+  （µs／封包，兩輪。）省下的幾乎都在 wnc-gw：每秒不再把 5,079 筆寫成 JSON，約每秒 0.11–0.17 秒 CPU（20k × 5.7 µs、50k × 3.1 µs）。每秒還是整張讀進來檢查到期，剩下的 CeX − T 是 eBPF 本身（connend 每個封包約 1.7 µs，`tests/features/examples/connend/README.md`）加上讀表。這個實驗是同一段 pcap 重複送，連線一直有封包，建立中的 TCP 不會到期（CeX 輸出的 259–294 行是只有 SYN、5 秒到期的）；真的流量裡連線會結束，輸出的筆數是「每秒結束的連線」。原始資料 `~/datasets/throughput/incore/connend_expire/`（sha256 在 `SHA256SUMS`）。
+
 **名稱和 enum 的 key**（2026-11-29，開發者，REVIEW B5、B6）〔已實作〕：
 - `ts_ms`、`feature` 是保留名稱，key、value、derived 用到就報錯：JSONL 每一行開頭就是這兩個 key，同名時一行裡有重複的 key，多數 parser 取後面那個，wnc-gw 寫的時間和名稱會被蓋掉。schema 的 `Name` 也加了 `not`。另一個做法是把使用者的欄位放進巢狀物件，輸出格式會變，沒有選。
 - enum 的 key 只接受標準的整數寫法（`0`、`-5`；不能有前導 0、`+`、`-0`），寫法和數字一對一，所以不會有兩種寫法對到同一個數字（開發者選 (i)；(ii) 是照樣接受、解析後發現重複才報錯）。schema 的 pattern 是 `^(0|-?[1-9][0-9]*)$`。同一個 key 寫兩次（`{"1": "a", "1": "b"}`）在讀檔時報錯：serde_json 讀 map 時預設留後面那個，schema 也看不出來。

@@ -1,5 +1,6 @@
 {
   "map": "CONNS",
+  "expire": "deadline_ns",
   "key": [{"name": "k_orig_h", "type": "ipv4"}, {"name": "k_resp_h", "type": "ipv4"}, {"name": "k_orig_p", "type": "u16"}, {"name": "k_resp_p", "type": "u16"}, {"name": "k_proto", "type": "u8"}],
   "value": [
     {"name": "first_ns", "type": "u64"},

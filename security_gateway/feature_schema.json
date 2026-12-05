@@ -479,6 +479,16 @@
       "maxItems": 128,
       "type": "array"
     },
+    "expire": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Name"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "key": {
       "items": {
         "$ref": "#/$defs/Field"

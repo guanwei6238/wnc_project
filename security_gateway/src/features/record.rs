@@ -116,6 +116,7 @@ pub struct Decoder {
     value_size: usize,
     per_cpu: bool,
     skip_zero: bool,
+    expire: Option<usize>,
 }
 
 impl Decoder {
@@ -132,7 +133,36 @@ impl Decoder {
             value_size: definition.value.size,
             per_cpu,
             skip_zero,
+            expire: definition.expire,
         }
+    }
+
+    pub fn expires(&self) -> bool {
+        self.expire.is_some()
+    }
+
+    /// Whether record `n` has expired at `now_ns`: its expire field, merged across copies the way
+    /// `decode` merges it, is not 0 (no deadline) and is at most `now_ns`.
+    pub fn expired<R: Records + ?Sized>(&self, records: &R, n: usize, now_ns: u64) -> bool {
+        let Some(s) = self.expire.map(|i| &self.value[i]) else { return false };
+        let copies = records.copies(n);
+        let at = |c| records.copy(n, c).get(s.offset..s.offset + 8).map(|b| scalar(s, b));
+        let mut merged = None;
+        for c in 0..copies {
+            let Some(Value::Unsigned(v)) = at(c) else { return false };
+            if self.per_cpu && copies > 1 && records.copy(n, c).iter().all(|&b| b == 0) {
+                continue;
+            }
+            merged = Some(match (merged, s.merge) {
+                (None, _) => v,
+                (Some(x), Merge::Sum) => v.wrapping_add(x),
+                (Some(x), Merge::Min) => x.min(v),
+                (Some(x), Merge::Max) => x.max(v),
+                (Some(x), Merge::Or) => x | v,
+                (Some(x), Merge::First) => x,
+            });
+        }
+        merged.is_some_and(|d| d != 0 && d <= now_ns)
     }
 
     /// Fills the key and value columns of `row` from record `n`. Ok(false) is an array entry

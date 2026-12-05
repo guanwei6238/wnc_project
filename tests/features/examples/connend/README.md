@@ -10,7 +10,7 @@
 - 能做到這麼一致，是因為 eBPF 裡照 Zeek 的原始碼寫了 TCP 兩端的狀態機、sequence number 推算 payload、history 字母規則和各種 timer，不是只累加。最簡單的做法（payload 長度直接加總）`orig_bytes` 只有 99.66%。
 - 〔實測〕沒做的：IPv6（Somfy-01 的 100 列）、`service`（Zeek 看 payload 判斷，這 6 個 scenario 有 8,741 列有值）、`missed_bytes`（要重組，13 列非 0）、TCP checksum 驗證和 content gap（`C`、`G`，造成 14–28 列不同）。
 - 〔實測〕IoT-23 的 `conn.log` 是不同版本的 Bro／Zeek 產生的（`#open` 從 2018-05 到 2019-12），`history` 的 `T`、`W` 規則在 Bro 2.5、2.6、Zeek 3.0 不同；照日期選版本後 `history` 從 99.58% 升到 99.99%（3-1 這個 scenario：100% vs 99.58%）。
-- 部署要補的：connection 結束主要靠 timer（S0 等 5 秒、UDP 閒置 60 秒），eBPF 沒有觸發點；這次一半的記錄（86,475／173,483）只能在 pcap 讀完時從 map 讀出來。**需要 wnc-gw 定期掃 map、把到期的輸出並刪掉**（見「需要改 wnc-gw 的地方」1）。
+- 部署要補的：connection 結束主要靠 timer（S0 等 5 秒、UDP 閒置 60 秒），eBPF 沒有觸發點；這次一半的記錄（86,475／173,483）只能在 pcap 讀完時從 map 讀出來。**需要 wnc-gw 定期掃 map、把到期的輸出並刪掉**（見「需要改 wnc-gw 的地方」1；2026-12-05 做了，定義檔的 `"expire"`）。
 
 ## 檔案
 
@@ -22,6 +22,7 @@
 | `stats.json` | array `STATS`（packet 數、跳過的 packet、insert 失敗） |
 | `run_docker.sh` | 編譯、複製到 wnc-gw 容器的 `/tmp/feat-connend/`、蓋時間戳（`../window/pcap_stamp.py`）、每個 scenario 每個版本跑 3 次 `features test`（ring、map、stats 各一次） |
 | `compare.py` | 和 `conn.log.labeled` 比對 |
+| `expire_docker.sh` | `run` 時用 `"expire"` 讀 `CONNS`：wnc-rep 重送一個 scenario，bpftool 每 10 秒數 map 的筆數，和不用 `expire` 比（2026-12-05：8-1 有 `expire` 時 940 → 8 → 2 筆、每條連線輸出一次；沒有時一直 2,064 筆、每秒全部輸出）。Pi 上的成本在 `security_gateway/DECISIONS.md` §23「到期刪除」：C17_Benign 每個封包少 2.8–6.0 µs |
 
 中間產物：`~/datasets/feature_align/connend/`（`out/<scenario>.<版本>.{ring,map,stats}.jsonl`、`compare.md` 比對結果全文、`zeek_src/` 對照用的 Zeek／Bro 原始碼）。
 
@@ -156,8 +157,8 @@ systemd-run --user --wait --pipe --collect -p MemoryMax=6G -p MemorySwapMax=0 \
 
 ## 需要改 wnc-gw 的地方
 
-1. **掃 map、輸出到期的 connection 並刪除**：`run` 時 hash map 是每個 interval 整個讀出來、每筆都寫一行、不刪（`src/features/runtime.rs` 的 `Source::Table`：`table.read` → `plan.round` → `json`）。connection 結束時一筆的用法需要：每次讀時只輸出「到期」的 entry，輸出後刪掉。建議 definition 加一個欄位指定到期時間（例如 `"expire": "deadline_ns"`，和 `bpf_ktime_get_ns()` 同一個時鐘 `CLOCK_MONOTONIC`），wnc-gw 讀到 `deadline_ns ≤ now` 的就輸出並刪除。刪除和 eBPF 更新之間有 race（讀完到刪掉之間進來的 packet 會不見），要用 `BPF_MAP_LOOKUP_AND_DELETE_ELEM` 或刪除前再比一次；`deadline_ns` = 0 表示沒有 timer。這次的數字：一半的記錄（86,475／173,483）只能這樣拿到。
-2. **一支程式、多個輸出**：同一支程式要同時讀 ring buffer（`ENDED`）和掃 map（`CONNS`）。現在每個 `[[features]]` 只有一個 map，而且各自載入、各自掛一份程式（`runtime.rs` 的 `start_one` 每個 spec 呼叫一次 `UserProgram::load`）；設兩個 feature 等於每個 packet 跑兩份、兩份 map。`features test` 也一次只讀一個 map，這次每個 pcap 要跑 3 次（ring、map、stats）。建議一個 feature 可以列多個 map 各自的 definition。另外，`features test` 只會讀那個 feature 的 map：跑 `ce_stats` 時沒人讀 ring buffer，`STATS` 的 ring buffer 滿的計數（3-1 有 69,981 次）是這個原因，不是 ring run 漏資料（ring run 收到的 `reason` = 2 筆數和 `STATS` 的結束次數都是 74,699）。
+1. ~~**掃 map、輸出到期的 connection 並刪除**~~（2026-12-05 做了：定義檔的 `"expire"`，`conns.json` 已加 `"expire": "deadline_ns"`；`security_gateway/README.md`、DECISIONS §23「到期刪除」；Docker 驗證 `expire_docker.sh`）：`run` 時 hash map 是每個 interval 整個讀出來、每筆都寫一行、不刪（`src/features/runtime.rs` 的 `Source::Table`：`table.read` → `plan.round` → `json`）。connection 結束時一筆的用法需要：每次讀時只輸出「到期」的 entry，輸出後刪掉。建議 definition 加一個欄位指定到期時間（例如 `"expire": "deadline_ns"`，和 `bpf_ktime_get_ns()` 同一個時鐘 `CLOCK_MONOTONIC`），wnc-gw 讀到 `deadline_ns ≤ now` 的就輸出並刪除。刪除和 eBPF 更新之間有 race（讀完到刪掉之間進來的 packet 會不見），要用 `BPF_MAP_LOOKUP_AND_DELETE_ELEM` 或刪除前再比一次；`deadline_ns` = 0 表示沒有 timer。這次的數字：一半的記錄（86,475／173,483）只能這樣拿到。
+2. **一支程式、多個輸出**（2026-11-30 起同一個 ELF、entry、hook 的幾個 `[[features]]` 共用一份載入的程式，只剩 `features test` 一次讀一個 map、要跑 3 次）：同一支程式要同時讀 ring buffer（`ENDED`）和掃 map（`CONNS`）。現在每個 `[[features]]` 只有一個 map，而且各自載入、各自掛一份程式（`runtime.rs` 的 `start_one` 每個 spec 呼叫一次 `UserProgram::load`）；設兩個 feature 等於每個 packet 跑兩份、兩份 map。`features test` 也一次只讀一個 map，這次每個 pcap 要跑 3 次（ring、map、stats）。建議一個 feature 可以列多個 map 各自的 definition。另外，`features test` 只會讀那個 feature 的 map：跑 `ce_stats` 時沒人讀 ring buffer，`STATS` 的 ring buffer 滿的計數（3-1 有 69,981 次）是這個原因，不是 ring run 漏資料（ring run 收到的 `reason` = 2 筆數和 `STATS` 的結束次數都是 74,699）。
 3. **`features test` 沒有 pcap 時間戳**：同 `../window/README.md`「需要改 wnc-gw 的地方」1。這裡的 duration、所有 timer 都靠時間，沒有 `*_pcapts` 的做法就無法驗證。
 4. **definition 不能描述巢狀 struct**：BTF 比對只看 struct 第一層的成員名稱（`src/features/check.rs` 的 `compare()`），程式裡兩端的 `Ep` 必須攤平成 `ConnFlat` 給 map 用（程式內部用同 layout 的 `Conn`，編譯期檢查 offset 相同）。可以接受，但文件要寫。
 5. **沒有字串型別**：`history` 只能輸出成兩個 u64＋長度，要讀取端自己解碼。建議 `u8` 陣列加 `"as": "text"` 之類的選項。

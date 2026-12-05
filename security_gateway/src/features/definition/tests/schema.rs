@@ -24,7 +24,7 @@ fn schema_describes_the_top_level_fields() {
     let properties = schema["properties"].as_object().expect("top level has properties");
     let mut names: Vec<&str> = properties.keys().map(String::as_str).collect();
     names.sort_unstable();
-    assert_eq!(names, ["$schema", "derived", "key", "map", "packed", "value"]);
+    assert_eq!(names, ["$schema", "derived", "expire", "key", "map", "packed", "value"]);
     assert_eq!(schema["required"], serde_json::json!(["map", "value"]));
     assert_eq!(schema["additionalProperties"], false);
 }

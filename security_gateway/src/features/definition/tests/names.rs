@@ -60,3 +60,18 @@ fn an_empty_key_is_an_error() {
     let text = r#"{"map": "M", "key": [], "value": [{"name": "a", "type": "u8"}]}"#;
     assert!(matches!(Definition::parse(text).unwrap_err(), DefinitionError::Empty("key")));
 }
+
+#[test]
+fn expire_names_a_u64_value_field() {
+    let expire = |name: &str| format!(r#"{{"map": "M", "key": [{{"name": "k", "type": "u32"}}], "expire": "{name}",
+        "value": [{{"name": "a", "type": "u64"}}, {{"name": "b", "type": "u32"}}, {{"name": "h", "type": "u64", "len": 2}}],
+        "derived": [{{"name": "d", "op": "scale", "of": "a", "by": 2}}]}}"#);
+    assert_eq!(Definition::parse(&expire("a")).unwrap().expire, Some(0));
+    for (name, why) in [("k", "is not a value field"), ("d", "is not a value field"), ("x", "is not a value field"),
+        ("b", "must be a u64"), ("h", "must be a u64")]
+    {
+        let err = Definition::parse(&expire(name)).unwrap_err();
+        assert!(matches!(&err, DefinitionError::Expire(n, w) if n == name && w.starts_with(why)), "{name}: {err}");
+    }
+    assert_eq!(Definition::parse(&with_value(r#"[{"name": "a", "type": "u64"}]"#)).unwrap().expire, None);
+}

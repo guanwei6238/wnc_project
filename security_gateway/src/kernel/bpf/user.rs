@@ -10,9 +10,12 @@ use tokio::io::unix::AsyncFd;
 use super::error_chain;
 
 const BPF_MAP_LOOKUP_ELEM: libc::c_long = 1;
+const BPF_MAP_UPDATE_ELEM: libc::c_long = 2;
 const BPF_MAP_GET_NEXT_KEY: libc::c_long = 4;
 const BPF_PROG_TEST_RUN: libc::c_long = 10;
+const BPF_MAP_LOOKUP_AND_DELETE_ELEM: libc::c_long = 21;
 const BPF_MAP_LOOKUP_BATCH: libc::c_long = 24;
+const BPF_NOEXIST: u64 = 1;
 const BATCH: usize = 256;
 /// The kernel's ENOTSUPP, which libc does not export: the map type has no batch operations.
 const ENOTSUPP: i32 = 524;
@@ -250,6 +253,35 @@ impl Table {
         &self.values[at..at + self.value_size]
     }
 
+    /// Keeps only the entries `expired` says have expired, deleting them from the map. Each is
+    /// taken out with BPF_MAP_LOOKUP_AND_DELETE_ELEM, so what is kept is what the map held when it
+    /// was deleted. An entry a packet updated after the read so that it no longer expires is put
+    /// back, unless the program has already made a new entry for that key; then it is kept.
+    pub fn take_expired(&mut self, expired: impl Fn(&Self, usize) -> bool) -> io::Result<()> {
+        let fd = self.data.fd().as_fd().as_raw_fd();
+        let row = self.cpus * self.slot;
+        let mut kept = 0;
+        for i in 0..self.len {
+            if !expired(self, i) {
+                continue;
+            }
+            let key = self.keys[i * self.key_size..(i + 1) * self.key_size].to_vec();
+            if !lookup_and_delete(fd, &key, &mut self.values[i * row..(i + 1) * row])? {
+                continue;
+            }
+            if !expired(self, i) && update(fd, &key, &self.values[i * row..(i + 1) * row], BPF_NOEXIST)? {
+                continue;
+            }
+            if kept != i {
+                self.keys.copy_within(i * self.key_size..(i + 1) * self.key_size, kept * self.key_size);
+                self.values.copy_within(i * row..(i + 1) * row, kept * row);
+            }
+            kept += 1;
+        }
+        self.len = kept;
+        Ok(())
+    }
+
     fn grow(&mut self, entries: usize) {
         if self.keys.len() < entries * self.key_size {
             self.keys.resize(entries * self.key_size, 0);
@@ -410,6 +442,36 @@ fn lookup(fd: RawFd, key: &[u8], value: &mut [u8]) -> io::Result<bool> {
     }
 }
 
+fn lookup_and_delete(fd: RawFd, key: &[u8], value: &mut [u8]) -> io::Result<bool> {
+    let mut attr = ElemAttr {
+        map_fd: fd as u32,
+        key: key.as_ptr() as u64,
+        value_or_next_key: value.as_mut_ptr() as u64,
+        ..Default::default()
+    };
+    match bpf_syscall(BPF_MAP_LOOKUP_AND_DELETE_ELEM, &mut attr) {
+        Ok(()) => Ok(true),
+        Err(e) if e.raw_os_error() == Some(libc::ENOENT) => Ok(false),
+        Err(e) => Err(e),
+    }
+}
+
+/// False when `flags` is BPF_NOEXIST and the key is already there.
+fn update(fd: RawFd, key: &[u8], value: &[u8], flags: u64) -> io::Result<bool> {
+    let mut attr = ElemAttr {
+        map_fd: fd as u32,
+        key: key.as_ptr() as u64,
+        value_or_next_key: value.as_ptr() as u64,
+        flags,
+        ..Default::default()
+    };
+    match bpf_syscall(BPF_MAP_UPDATE_ELEM, &mut attr) {
+        Ok(()) => Ok(true),
+        Err(e) if e.raw_os_error() == Some(libc::EEXIST) => Ok(false),
+        Err(e) => Err(e),
+    }
+}
+
 #[repr(C)]
 #[derive(Default)]
 struct TestRunAttr {
@@ -440,3 +502,6 @@ fn bpf_syscall<T>(cmd: libc::c_long, attr: &mut T) -> io::Result<()> {
     let ret = unsafe { libc::syscall(libc::SYS_bpf, cmd, attr as *mut T, size_of::<T>() as libc::c_uint) };
     if ret < 0 { Err(io::Error::last_os_error()) } else { Ok(()) }
 }
+
+#[cfg(test)]
+mod tests;

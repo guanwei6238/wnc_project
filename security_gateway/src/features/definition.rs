@@ -11,7 +11,9 @@ pub const MAX_DERIVED: usize = 128;
 pub const MAX_ARRAY_LEN: u32 = 1024;
 pub const MAX_TABLE: usize = 256;
 const MAX_NAME: usize = 64;
-pub const RESERVED_NAMES: [&str; 2] = ["ts_ms", "feature"];
+pub const TS_MS: &str = "ts_ms";
+pub const FEATURE: &str = "feature";
+pub const RESERVED_NAMES: [&str; 2] = [TS_MS, FEATURE];
 const NAME_PATTERN: &str = "^[a-z][a-z0-9_]{0,63}$";
 const LABEL_PATTERN: &str = "^[A-Za-z0-9_.-]{1,64}$";
 const INTEGER_PATTERN: &str = "^(0|-?[1-9][0-9]*)$";
@@ -46,6 +48,8 @@ pub enum DefinitionError {
     NeedsKey(String),
     #[error("derived field {0:?}: {1}")]
     Param(String, &'static str),
+    #[error("expire {0:?}: {1}")]
+    Expire(String, &'static str),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, JsonSchema)]
@@ -204,6 +208,8 @@ pub struct Definition {
     pub key: Option<Layout>,
     pub value: Layout,
     pub derived: Vec<Derived>,
+    /// Index in `value.fields` of the u64 that holds when an entry expires.
+    pub expire: Option<usize>,
 }
 
 impl Definition {
@@ -222,7 +228,8 @@ impl Definition {
         let value = layout(file.value, packed, false, "value")?;
         let base: Vec<&Field> = key.iter().flat_map(|k| &k.fields).chain(&value.fields).collect();
         let derived = resolve(file.derived, &base, key.is_some())?;
-        Ok(Self { map: file.map, packed, key, value, derived })
+        let expire = file.expire.map(|name| expire_field(&name, &value)).transpose()?;
+        Ok(Self { map: file.map, packed, key, value, derived, expire })
     }
 
     #[cfg(test)]
@@ -253,6 +260,8 @@ struct FileDefinition {
     #[serde(default)]
     #[schemars(length(max = MAX_DERIVED))]
     derived: Vec<FileDerived>,
+    #[schemars(with = "Option<Name>")]
+    expire: Option<String>,
 }
 
 #[derive(Deserialize, JsonSchema)]
@@ -404,6 +413,16 @@ impl FileDerived {
             | Self::Enum { of, .. } => vec![of],
         }
     }
+}
+
+fn expire_field(name: &str, value: &Layout) -> Result<usize, DefinitionError> {
+    let err = |why| DefinitionError::Expire(name.to_string(), why);
+    let i = value.fields.iter().position(|f| f.name == name).ok_or_else(|| err("is not a value field"))?;
+    let field = &value.fields[i];
+    if field.scalar != Scalar::U64 || field.len.is_some() {
+        return Err(err("must be a u64 that is not an array"));
+    }
+    Ok(i)
 }
 
 pub fn valid_name(name: &str) -> bool {

@@ -2,7 +2,7 @@ use std::io::Write;
 use std::net::Ipv6Addr;
 use std::time::Instant;
 
-use super::definition::Definition;
+use super::definition::{Definition, FEATURE, TS_MS};
 use super::derive::Deriver;
 use super::record::{Columns, Decoder, Records, Value};
 
@@ -20,6 +20,8 @@ pub struct Plan {
     decoder: Decoder,
     deriver: Deriver,
     outputs: Vec<Output>,
+    /// `{"ts_ms":` and `,"feature":"<name>"`, the start of every line.
+    ts_ms: Vec<u8>,
     feature: Vec<u8>,
     labels: Vec<Vec<u8>>,
     rows: Vec<Value>,
@@ -38,7 +40,18 @@ impl Plan {
             .collect();
         let json = |text: &str| serde_json::to_string(text).unwrap_or_default().into_bytes();
         let labels = deriver.labels().iter().map(|l| json(l)).collect();
-        Self { columns, decoder, deriver, outputs, feature: json(feature), labels, rows: Vec::new(), from: Vec::new() }
+        let ts_ms = format!("{{\"{TS_MS}\":").into_bytes();
+        let feature = [format!(",\"{FEATURE}\":").into_bytes(), json(feature)].concat();
+        Self { columns, decoder, deriver, outputs, ts_ms, feature, labels, rows: Vec::new(), from: Vec::new() }
+    }
+
+    pub fn expires(&self) -> bool {
+        self.decoder.expires()
+    }
+
+    /// Whether record `n` has passed the definition's expire field at `now_ns` (CLOCK_MONOTONIC).
+    pub fn expired<R: Records + ?Sized>(&self, records: &R, n: usize, now_ns: u64) -> bool {
+        self.decoder.expired(records, n, now_ns)
     }
 
     /// Decodes and derives one read. Returns how many records did not match the definition's
@@ -90,9 +103,8 @@ impl Plan {
         let mut int = itoa::Buffer::new();
         for i in 0..self.len() {
             let row = self.row(i);
-            out.extend_from_slice(b"{\"ts_ms\":");
+            out.extend_from_slice(&self.ts_ms);
             out.extend_from_slice(int.format(ts_ms).as_bytes());
-            out.extend_from_slice(b",\"feature\":");
             out.extend_from_slice(&self.feature);
             for o in &self.outputs {
                 out.extend_from_slice(&o.prefix);

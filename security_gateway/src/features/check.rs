@@ -133,6 +133,12 @@ fn shape(definition: &Definition, info: &MapInfo) -> Vec<String> {
             merged.join(", ")
         ));
     }
+    if definition.expire.is_some() && (info.kind.is_events() || info.kind.is_array()) {
+        out.push(format!(
+            "expire deletes the entries that have expired, but map {map:?} is a {}, which has none to delete (use a hash kind)",
+            info.kind
+        ));
+    }
     out
 }
 
