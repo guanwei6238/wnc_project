@@ -1,5 +1,6 @@
 #!/bin/bash
 # Checks shared by the routed and bridge baselines; traffic goes from cli ($CLI_IP) to srv ($SRV_IP).
+# A closed TCP connection leaves the trust map (FIN, RST), so TCP checks read the log, not `trust list`.
 # Every check takes its own ports: conntrack entries outlive a wnc-gw restart, so a reused 5-tuple
 # carries its history over.
 
@@ -22,12 +23,11 @@ conservation() { # conservation LABEL SPORT DPORT; stops wnc-gw
 }
 
 tcp_stream() { # tcp_stream LABEL SPORT DPORT
-	local label=$1 sport=$2 dport=$3 sent server trusted
+	local label=$1 sport=$2 dport=$3 sent server
 	serve tcp "$dport"
-	sent=$(send tcp "$sport" "$dport" 300 0.01)
-	trusted=$(trusted_packets tcp "$CLI_IP:$sport" "$SRV_IP:$dport")
+	sent=$(send tcp "$sport" "$dport" 500 0.01)
 	server=$(server_report tcp "$dport")
-	check "$label: tcp stream was trusted" '[ -n "$trusted" ]'
+	check "$label: tcp stream was trusted" 'was_trusted "$sport"'
 	check "$label: tcp stream arrived intact" \
 		'[ "$(json_field "d[\"sha256\"]" "$sent")" = "$(json_field "d[\"$CLI_IP:$sport\"][\"sha256\"]" "$server")" ]'
 }

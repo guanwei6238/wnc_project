@@ -4,7 +4,7 @@
 #   C = wnc-gw at 16137e0 (/tmp/wncgw/ctmark/wnc-gw; the file must be named wnc-gw for planb_pi.sh stop to find it); after warm-up, conntrack marks all connections trusted (ct mark 0x80000000), sends <slice>.fp
 #   T = current wnc-gw; after warm-up, wnc-gw trust add trusts every connection in <slice>.fp.flows, sends <slice>.fp
 #   K = current wnc-gw with [trust] backend = "ctmark" (exp 14), trusted the same way as T (wnc-gw trust add writes ct mark), sends <slice>.fp
-#   O = wnc-gw before the backend option was added (/tmp/wncgw/old/wnc-gw, 46a96d2), trusted the same way as T; compared with T to see whether the option slowed it down
+#   O = an older wnc-gw (/tmp/wncgw/old/wnc-gw: exp 14 46a96d2, before the backend option; exp 16 91e2126, before REVIEW A1–A9), trusted the same way as T; compared with T to see whether the change slowed it down
 #   Fe/Fi/Fx = T plus one feature program (exp 15, FEATURE in planb_pi.sh): tc-egress, tc-ingress, xdp generic; compared with T to see the added cost per trusted packet
 #   .fp has only packets that take the fast path after trust (gw_pcap.py: TCP without SYN/FIN/RST, UDP, unicast, not fragmented); both versions always inspect control packets,
 #   so the C vs T difference is the per-trusted-packet difference

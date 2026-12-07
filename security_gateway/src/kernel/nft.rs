@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use crate::system::command::{self, CommandError};
 use nftables::batch::Batch;
 use nftables::expr::{
-    BinaryOperation, CT, Expression, NamedExpression, Payload, PayloadField, SetItem, SymHash, Verdict,
+    BinaryOperation, CT, Expression, Meta, MetaKey, NamedExpression, Payload, PayloadField, SetItem, SymHash, Verdict,
 };
 use nftables::schema::{self, FlushObject, NfCmd, NfListObject};
 use nftables::stmt::{self, Counter, JumpTarget, Log, Operator, QueueFlag, VerdictMap};
@@ -58,6 +58,8 @@ pub enum Statement {
     JumpBySymhash(Vec<String>),
     Drop,
     Accept,
+    InputName(String),
+    OutputName(String),
     CtMarkHas(u32),
     CtMarkLacks(u32),
     CtMarkSet(u32),
@@ -287,6 +289,8 @@ fn statement(statement: &Statement) -> stmt::Statement<'_> {
         }),
         Statement::Drop => stmt::Statement::Drop(None),
         Statement::Accept => stmt::Statement::Accept(None),
+        Statement::InputName(name) => interface_is(MetaKey::Iifname, name),
+        Statement::OutputName(name) => interface_is(MetaKey::Oifname, name),
         Statement::CtMarkHas(bits) => stmt::Statement::Match(stmt::Match {
             left: Expression::BinaryOperation(Box::new(BinaryOperation::AND(ct_mark(), Expression::Number(*bits)))),
             right: Expression::Number(*bits),
@@ -316,6 +320,14 @@ fn statement(statement: &Statement) -> stmt::Statement<'_> {
             op: Operator::EQ,
         }),
     }
+}
+
+fn interface_is(key: MetaKey, name: &str) -> stmt::Statement<'static> {
+    stmt::Statement::Match(stmt::Match {
+        left: Expression::Named(NamedExpression::Meta(Meta { key })),
+        right: Expression::String(name.to_owned().into()),
+        op: Operator::EQ,
+    })
 }
 
 fn ct_mark() -> Expression<'static> {

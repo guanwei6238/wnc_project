@@ -220,6 +220,7 @@ pub struct AlertWatch {
     poll: Interval,
     summary: Interval,
     monitor: AlertMonitor,
+    read_started: Option<std::time::Instant>,
 }
 
 impl AlertWatch {
@@ -242,6 +243,7 @@ impl AlertWatch {
             file: EveFile::open_at_end(path),
             poll,
             summary,
+            read_started: None,
         }
     }
 
@@ -265,12 +267,18 @@ impl AlertWatch {
         self.monitor.is_current()
     }
 
+    /// When the last read of the EVE file started.
+    pub fn read_started(&self) -> Option<std::time::Instant> {
+        self.read_started
+    }
+
     pub fn finish(&mut self) {
         self.read();
         self.monitor.summarize();
     }
 
     fn read(&mut self) -> Vec<Alert> {
+        self.read_started = Some(std::time::Instant::now());
         let monitor = &mut self.monitor;
         let mut alerts = Vec::new();
         let result = self.file.read(|line| match eve::parse_alert(line) {

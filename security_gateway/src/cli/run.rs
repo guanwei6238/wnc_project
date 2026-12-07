@@ -8,9 +8,9 @@ use security_gateway::agent::{
     LocalPrivd, Privd, PrivdError, control::{self, ControlServer, Flow, Incoming, Request, Response, Tuple},
     idle::IdleSweep, nexthop::NextHops, trust::{TrustAgent, TrustPolicy},
 };
-use security_gateway::config::{self, Config, Overrides, TrustSettings, ports::{self, Port}};
+use security_gateway::config::{self, Config, Overrides, TrustSettings, ports::{self, Port, Role}};
 use security_gateway::datapath::{
-    CoreProgram, TrustBackend, firewall::{self, FAMILY, FORWARDED_MARK, Inspection, TABLE, WhenUnavailable},
+    CoreProgram, TrustBackend, firewall::{self, Crossing, FAMILY, FORWARDED_MARK, Inspection, TABLE, WhenUnavailable},
 };
 use security_gateway::ids::{
     delivery::Delivery, lifecycle::{Event, Lifecycle}, spawned::{self, Options, SpawnedSuricata}, suricata::Suricata,
@@ -88,7 +88,14 @@ pub async fn run(
     if backend == TrustBackend::CtMark {
         clear_earlier_trust();
     }
-    if let Err(e) = firewall::install(&nft, inspection, backend).await {
+    let crossings = match crossings(&config).await {
+        Ok(crossings) => crossings,
+        Err(e) => {
+            error!(code = %Issue::TableInstallFailed, table = table.as_str(), error = %e, "cannot find the interfaces between LAN and WAN");
+            return ExitCode::FAILURE;
+        }
+    };
+    if let Err(e) = firewall::install(&nft, inspection, backend, &crossings).await {
         error!(code = %Issue::TableInstallFailed, table = table.as_str(), error = %e, "failed to install table");
         return ExitCode::FAILURE;
     }
@@ -183,6 +190,29 @@ async fn resolve_ports(config: &Config) -> Result<Vec<Port>, String> {
         .into_iter()
         .map(|port| port.map_err(|e| e.to_string()))
         .collect()
+}
+
+/// The interfaces the forward hook sees on a connection between LAN and WAN (firewall::Crossing).
+async fn crossings(config: &Config) -> Result<Vec<Crossing>, String> {
+    let netlink = Netlink::connect().map_err(|e| e.to_string())?;
+    let interfaces = netlink.interfaces().await.map_err(|e| e.to_string())?;
+    let ports: Vec<Port> = ports::resolve(&config.port_specs(), &interfaces)
+        .into_iter()
+        .collect::<Result<_, _>>()
+        .map_err(|e| e.to_string())?;
+    let port = |role| ports.iter().find(|p| p.role == role).map(|p| &p.interface).ok_or(format!("no {role} port"));
+    let (lan, wan) = (port(Role::Lan)?, port(Role::Wan)?);
+    let crossing = |input: &str, output: &str| Crossing { input: input.to_owned(), output: output.to_owned() };
+    match config.mode.value {
+        Mode::Routed => Ok(vec![crossing(&lan.name, &wan.name), crossing(&wan.name, &lan.name)]),
+        Mode::Bridge => {
+            let bridge = lan
+                .master
+                .and_then(|index| interfaces.iter().find(|i| i.index == index))
+                .ok_or(format!("{} is not in a bridge", lan.name))?;
+            Ok(vec![crossing(&bridge.name, &bridge.name)])
+        }
+    }
 }
 
 fn clear_earlier_trust() {
@@ -352,6 +382,9 @@ async fn serve(
                         agent.on_alert(alert, privd, std::time::Instant::now());
                     }
                     agent.set_alerts_current(alerts.as_ref().is_none_or(AlertWatch::is_current));
+                    if let Some(read_started) = alerts.as_ref().and_then(AlertWatch::read_started) {
+                        agent.alerts_read(privd, read_started);
+                    }
                 }
             }
             _ = tick(&mut trust_tick) => {
@@ -586,6 +619,12 @@ fn answer(request: Request, privd: &mut LocalPrivd, uid: i64) -> Response {
                 Err(e) => return error(e),
             };
             match privd.connection(&tuple) {
+                Ok(c) if c.mark & FORWARDED_MARK != 0 && c.translated() && !privd.keeps_nat() => {
+                    return error(format!(
+                        "{tuple} is translated by NAT, which trusted packets would skip with the tc backend; \
+                         use [trust] backend = \"ctmark\" to trust translated connections"
+                    ));
+                }
                 Ok(c) if c.mark & FORWARDED_MARK != 0 => {}
                 Ok(_) => return error(format!("{tuple} is not forwarded by the gateway")),
                 Err(ConntrackError::NotFound) => return error(format!("{tuple}: connection not found")),

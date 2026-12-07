@@ -381,3 +381,21 @@ fn parses_per_cpu_stats_and_ignores_other_counters() {
 fn rejects_truncated_cpu_stats() {
     assert!(matches!(parse_replies(&raw(MSG_GET_STATS_CPU, 1, &[0, 0]), 1), Err(ConntrackError::Malformed(_))));
 }
+
+#[test]
+fn liberal_request_sets_be_liberal_on_both_directions() {
+    for t in [v4(), v6()] {
+        let mut expected = reference(
+            reference_family(&t),
+            NLM_F_REQUEST | NLM_F_ACK,
+            7,
+            ConntrackMessage::New(vec![A::CtaTupleOrig(reference_tuple(&t))]),
+        );
+        let flags = [6, 0, 4, 0, 0x08, 0x08, 0, 0, 6, 0, 5, 0, 0x08, 0x08, 0, 0];
+        let tcp = [&[20, 0, 1, 0x80][..], &flags].concat();
+        expected.extend([&[24, 0, 4, 0x80][..], &tcp].concat());
+        let len = expected.len() as u32;
+        expected[..4].copy_from_slice(&len.to_ne_bytes());
+        assert_eq!(liberal_request(7, &t), expected);
+    }
+}

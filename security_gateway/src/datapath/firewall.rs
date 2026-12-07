@@ -62,8 +62,17 @@ pub struct Inspection {
     pub when_unavailable: WhenUnavailable,
 }
 
-pub async fn install(nft: &Nft, inspection: Inspection, backend: TrustBackend) -> Result<(), NftError> {
-    nft.replace_table(&table(inspection, backend)).await
+/// A forwarded packet's input and output interface as the forward hook sees them. Only connections
+/// between LAN and WAN can be trusted: in routed mode (lan, wan) and (wan, lan); in bridge mode
+/// br_netfilter gives the bridge as both.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Crossing {
+    pub input: String,
+    pub output: String,
+}
+
+pub async fn install(nft: &Nft, inspection: Inspection, backend: TrustBackend, crossings: &[Crossing]) -> Result<(), NftError> {
+    nft.replace_table(&table(inspection, backend, crossings)).await
 }
 
 pub async fn start_inspection(nft: &Nft, inspection: Inspection) -> Result<(), NftError> {
@@ -155,7 +164,7 @@ fn untrusted(total: usize, failures: Vec<(FiveTuple, ConntrackError)>) -> Untrus
     }
 }
 
-fn table(inspection: Inspection, backend: TrustBackend) -> Table {
+fn table(inspection: Inspection, backend: TrustBackend, crossings: &[Crossing]) -> Table {
     Table {
         family: FAMILY,
         name: TABLE.to_owned(),
@@ -164,7 +173,7 @@ fn table(inspection: Inspection, backend: TrustBackend) -> Table {
             hook: Hook::Forward,
             priority: PRIORITY_FILTER,
             policy: Policy::Accept,
-            rules: forward_rules(backend),
+            rules: forward_rules(backend, crossings),
         }],
         regular_chains: [RegularChain {
             name: IDS_CHAIN.to_owned(),
@@ -176,12 +185,19 @@ fn table(inspection: Inspection, backend: TrustBackend) -> Table {
     }
 }
 
-fn forward_rules(backend: TrustBackend) -> Vec<Vec<Statement>> {
-    let forwarded = vec![Statement::CtMarkLacks(FORWARDED_MARK), Statement::CtMarkSet(FORWARDED_MARK)];
+fn forward_rules(backend: TrustBackend, crossings: &[Crossing]) -> Vec<Vec<Statement>> {
+    let forwarded = crossings.iter().map(|c| {
+        vec![
+            Statement::InputName(c.input.clone()),
+            Statement::OutputName(c.output.clone()),
+            Statement::CtMarkLacks(FORWARDED_MARK),
+            Statement::CtMarkSet(FORWARDED_MARK),
+        ]
+    });
     let ids = vec![Statement::Jump(IDS_CHAIN.to_owned())];
     match backend {
-        TrustBackend::Tc => vec![vec![Statement::Counter], forwarded, ids],
-        TrustBackend::CtMark => vec![
+        TrustBackend::Tc => [vec![Statement::Counter]].into_iter().chain(forwarded).chain([ids]).collect(),
+        TrustBackend::CtMark => [
             vec![Statement::Counter],
             vec![
                 Statement::TcpFlagsEq {
@@ -192,14 +208,18 @@ fn forward_rules(backend: TrustBackend) -> Vec<Vec<Statement>> {
                 Statement::Counter,
                 Statement::CtMarkClear(TRUSTED_MARK),
             ],
-            forwarded,
+        ]
+        .into_iter()
+        .chain(forwarded)
+        .chain([
             vec![
                 Statement::TcpFlagsAny(vec![TcpFlag::Fin, TcpFlag::Syn, TcpFlag::Rst]),
                 Statement::Jump(IDS_CHAIN.to_owned()),
             ],
             vec![Statement::CtMarkHas(TRUSTED_MARK), Statement::Counter, Statement::Accept],
             ids,
-        ],
+        ])
+        .collect(),
     }
 }
 

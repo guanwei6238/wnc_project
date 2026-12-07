@@ -67,25 +67,37 @@ fn fast_path(ctx: &TcContext) -> Option<i32> {
     if read::<u8>(ctx, 0)? & 1 != 0 {
         return None;
     }
-    let (proto, saddr, daddr, l4, ipv4): (u8, [u32; 4], [u32; 4], L4, bool) = match ethertype {
+    let (proto, saddr, daddr, l4, ipv4, l4_len): (u8, [u32; 4], [u32; 4], L4, bool, u32) = match ethertype {
         0x0800 => {
             let vhl = read::<u8>(ctx, 14)?;
+            let header = u32::from(vhl & 0x0f) * 4;
+            let total = u32::from(u16::from_be(read::<u16>(ctx, 16)?));
+            if vhl >> 4 != 4 || header < 20 || total < header || 14 + total > ctx.len() {
+                return None;
+            }
             if u16::from_be(read::<u16>(ctx, 20)?) & 0x3fff != 0 {
                 return None;
             }
-            let l4 = if vhl == 0x45 { L4::At34 } else { L4::At(14 + (vhl & 0x0f) as usize * 4) };
-            (read(ctx, 23)?, [read(ctx, 26)?, 0, 0, 0], [read(ctx, 30)?, 0, 0, 0], l4, true)
+            let l4 = if vhl == 0x45 { L4::At34 } else { L4::At(14 + header as usize) };
+            (read(ctx, 23)?, [read(ctx, 26)?, 0, 0, 0], [read(ctx, 30)?, 0, 0, 0], l4, true, total - header)
         }
-        0x86dd => (
-            read(ctx, 20)?,
-            [read(ctx, 22)?, read(ctx, 26)?, read(ctx, 30)?, read(ctx, 34)?],
-            [read(ctx, 38)?, read(ctx, 42)?, read(ctx, 46)?, read(ctx, 50)?],
-            L4::At54,
-            false,
-        ),
+        0x86dd => {
+            let payload = u32::from(u16::from_be(read::<u16>(ctx, 18)?));
+            if read::<u8>(ctx, 14)? >> 4 != 6 || 54 + payload > ctx.len() {
+                return None;
+            }
+            (
+                read(ctx, 20)?,
+                [read(ctx, 22)?, read(ctx, 26)?, read(ctx, 30)?, read(ctx, 34)?],
+                [read(ctx, 38)?, read(ctx, 42)?, read(ctx, 46)?, read(ctx, 50)?],
+                L4::At54,
+                false,
+                payload,
+            )
+        }
         _ => return None,
     };
-    if proto != 6 && proto != 17 {
+    if !(proto == 6 && l4_len >= 20 || proto == 17 && l4_len >= 8) {
         return None;
     }
     let (sport, dport, flags): (u16, u16, u8) = match l4 {
@@ -102,10 +114,12 @@ fn fast_path(ctx: &TcContext) -> Option<i32> {
         daddr,
         sport,
         dport,
-        proto: u32::from(proto),
+        proto,
+        family: if ipv4 { NH_INET as u8 } else { NH_INET6 as u8 },
+        pad: 0,
     };
     if flags & (TCP_SYN | TCP_FIN | TCP_RST) != 0 {
-        if flags & (TCP_SYN | TCP_ACK) == TCP_SYN {
+        if flags & (TCP_FIN | TCP_RST) != 0 || flags & (TCP_SYN | TCP_ACK) == TCP_SYN {
             let _ = TRUST.remove(&key);
             let _ = TRUST.remove(&key.reverse());
         }

@@ -144,10 +144,10 @@ gw_stop() {
 	GW_PID=""
 }
 
-serve_in() { # serve_in NS PROTO PORT: echo server; the report is written when it is stopped
+serve_in() { # serve_in NS PROTO PORT [TAIL]: echo server; the report is written when it is stopped
 	local flag=-uln i
 	[ "$2" = tcp ] && flag=-tln
-	ip netns exec "$1" python3 "$IT/traffic.py" serve "$2" "$3" "$WORK/srv-$2-$3.json" 2> "$WORK/srv-$2-$3.err" &
+	ip netns exec "$1" python3 "$IT/traffic.py" serve "$2" "$3" "$WORK/srv-$2-$3.json" ${4:+"$4"} 2> "$WORK/srv-$2-$3.err" &
 	eval "SERVER_$2_$3=$!"
 	for i in $(seq 50); do
 		ip netns exec "$1" ss -H "$flag" "sport = :$3" | grep -q . && return 0
@@ -161,7 +161,8 @@ server_report() { # server_report PROTO PORT: stops the server and prints its re
 	local pid
 	eval "pid=\$SERVER_$1_$2"
 	kill -TERM "$pid"
-	wait "$pid" 2>/dev/null
+	# Called inside $( ), where the server is not a child and `wait` returns at once.
+	while kill -0 "$pid" 2>/dev/null; do sleep 0.05; done
 	cat "$WORK/srv-$1-$2.json" 2>/dev/null || echo "no report from the $1 server on port $2: $(cat "$WORK/srv-$1-$2.err")" >&2
 }
 

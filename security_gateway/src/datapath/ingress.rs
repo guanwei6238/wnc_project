@@ -217,6 +217,8 @@ fn key_of(tuple: &FiveTuple) -> Result<FlowKey, UntrustableProtocol> {
         sport: tuple.src().port().to_be(),
         dport: tuple.dst().port().to_be(),
         proto,
+        family: if tuple.src().is_ipv4() { NH_INET as u8 } else { NH_INET6 as u8 },
+        pad: 0,
     })
 }
 
@@ -226,7 +228,11 @@ fn tuple_of(key: &FlowKey) -> Option<FiveTuple> {
         17 => Protocol::Udp,
         _ => return None,
     };
-    let ipv4 = key.saddr[1..] == [0; 3] && key.daddr[1..] == [0; 3];
+    let ipv4 = match u32::from(key.family) {
+        NH_INET => true,
+        NH_INET6 => false,
+        _ => return None,
+    };
     let ip = |words: [u32; 4]| -> IpAddr {
         if ipv4 {
             IpAddr::V4(Ipv4Addr::from(words[0].to_ne_bytes()))

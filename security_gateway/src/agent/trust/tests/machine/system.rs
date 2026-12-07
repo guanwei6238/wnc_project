@@ -38,6 +38,7 @@ impl<S: Scenario> StateMachineTest for Machine<S> {
             Step::Check => {
                 let before = sys.privd.map.clone();
                 sys.agent.check(&mut sys.privd, now);
+                sys.agent.alerts_read(&mut sys.privd, now + ALERT_LAG);
                 if !m.inspecting || !m.alerts_current {
                     let added: Vec<_> = sys.privd.map.difference(&before).collect();
                     assert!(

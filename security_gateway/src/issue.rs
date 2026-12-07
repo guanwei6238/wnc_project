@@ -126,6 +126,7 @@ issues! {
     ConntrackUnreadable,
     NoPacketCounters,
     TrustFailed,
+    TcpWindowKept,
     ExpireFailed,
     TrustRevoked,
     RevokeFailed,
@@ -1381,6 +1382,19 @@ impl Issue {
                         entry per direction). The connection simply stays inspected.",
                 action: "Nothing is needed for that connection; if it repeats, see how many are \
                          trusted with: wnc-gw trust list.",
+            },
+            Self::TcpWindowKept => &Explanation {
+                code: "T015",
+                title: "conntrack may reject a TCP connection after its trust ends",
+                reported_by: RUN,
+                severity: "warning",
+                cause: "With backend = \"tc\" a trusted connection's packets skip conntrack, so its \
+                        record of the TCP sequence numbers falls behind. wnc-gw asks conntrack to \
+                        stop checking them for each trusted TCP connection (as the kernel's \
+                        flowtable does), and that request failed. When the trust ends, conntrack \
+                        may mark the connection's packets INVALID and it is not trusted again.",
+                action: "Nothing is needed for the trust itself. If it repeats, check that run can \
+                         use ctnetlink (CAP_NET_ADMIN).",
             },
             Self::ExpireFailed => &Explanation {
                 code: "T009",

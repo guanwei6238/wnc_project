@@ -26,9 +26,10 @@ bash tests/integration/run_docker.sh nat        # 只跑一個
 
 | 情境 | 檢查 | 對應 |
 |---|---|---|
-| `routed.sh` | `checks.sh` 的全部：ping；TCP 串流被 trust 且內容完整；UDP 流被 trust、200 則完整、**封包守恆**（Suricata 的 flow 記錄 `pkts_toserver`／`pkts_toclient` ＋ core 轉送的 ＝ 實際送達的，兩個方向）；有 alert canary 的流不被 trust、每個封包 Suricata 都看過；ips 的 drop canary 不會到 server；alert 和 trust 的競賽 | 不變式 1、2、3；A9 |
+| `routed.sh` | `checks.sh` 的全部：ping；TCP 串流（500 則）被 trust（看 log：連線關閉時 FIN 會刪掉 trust，結束後的 `trust list` 已經沒有它）且內容完整；UDP 流被 trust、200 則完整、**封包守恆**（Suricata 的 flow 記錄 `pkts_toserver`／`pkts_toclient` ＋ core 轉送的 ＝ 實際送達的，兩個方向）；有 alert canary 的流不被 trust、每個封包 Suricata 都看過；ips 的 drop canary 不會到 server；alert 和 trust 的競賽 | 不變式 1、2、3；A9 |
 | `bridge.sh` | 同上，LAN、WAN 在同一個 bridge | 同上 |
-| `nat.sh` | masquerade：300 則都到、srv 只看到 10.0.2.1、沒有內網位址的封包出去；port forward（DNAT）：alert canary 有 alert、這條流不被 trust、300 則都到 | A1、A2 |
+| `nat.sh` | backend tc、ctmark 各跑 ids、ips。masquerade：tc 不 trust、ctmark 會 trust，兩種都是 300 則都到、srv 只看到 10.0.2.1、沒有內網位址的封包出去；port forward（DNAT）：alert canary 有 alert、這條流不被 trust、300 則都到 | A1、A2 |
+| `half_close.sh` | ids、ips：TCP 連線被 trust 之後，cli 先關自己這一邊（FIN），srv 再送 100 則才關：100 則和 srv 的 FIN 都要到，連線結束後不在 trust map 裡 | A6 |
 | `third_port.sh` | gw 多一個網段 dmz0：cli 到 dmz 的連線不被 trust、200 則都到 dmz、沒有封包從 wan0 出去 | A5 |
 | `trust_end.sh` | ttl 10 秒、UDP stream timeout 5 秒：trust 結束後 UDP、TCP 都要再被 trust，conntrack 沒有 INVALID，TCP 內容完整；再用 `nf_conntrack_tcp_be_liberal = 1` 跑一次當對照組 | A8 |
 | `table.sh` | 執行中 `nft delete table inet wnc_gw`：12 秒內 log 要有 WARN／ERROR，之後的 alert canary 要在 EVE | C1 |
@@ -36,6 +37,14 @@ bash tests/integration/run_docker.sh nat        # 只跑一個
 | `vlan.sh` | bridge 模式，cli 和 srv 走 VLAN 100：帶 tag 的 alert canary 要有 alert，ips 的 drop canary 不能到；最後設 `bridge-nf-filter-vlan-tagged = 1` 再跑一次當對照組 | C3 |
 
 會失敗的檢查在說明裡寫 `REVIEW <編號>`（`REVIEW.md` 只在本機，不 commit）。
+
+## 2026-12-06：A1–A9 修好之後
+
+A 類相關的情境（`nat.sh`、`routed.sh` 的 `alert_race`、`third_port.sh`、`trust_end.sh`、`half_close.sh`）全部通過；修之前每個都在對應的檢查失敗（`half_close.sh`、`nat.sh` 的 ctmark 是這次新寫的，先在修之前的程式上跑過、確認失敗）。`bridge.sh`、`vlan.sh` 要 `br_netfilter`，這次沒跑。
+
+這次改的測試本身：
+- `server_report` 是在 `$( )` 裡呼叫的，server 不是那個 subshell 的子程序，`wait` 會立刻回來，偶爾在 server 寫完報告之前就 `cat`，讀到空的（`routed.sh`、`trust_end.sh` 偶發的 JSONDecodeError）。改成等程序消失，報告先寫到 `.tmp` 再改名。
+- A9 之後信任晚 0.5–1 秒，3 秒的 TCP 串流、2 秒的半關閉有時在信任之前就結束了；串流改成 500 則、半關閉 200 則。
 
 ## 結果（2026-11-22，筆電 kernel 7.0）
 

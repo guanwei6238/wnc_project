@@ -5,6 +5,7 @@ use super::*;
 
 mod alerts;
 mod machine;
+mod nat;
 mod observe;
 mod privd;
 

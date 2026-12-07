@@ -8,7 +8,10 @@ pub struct FlowKey {
     pub daddr: [u32; 4],
     pub sport: u16,
     pub dport: u16,
-    pub proto: u32,
+    pub proto: u8,
+    /// NH_INET or NH_INET6: an IPv4 address and an IPv6 address with the same words are different keys.
+    pub family: u8,
+    pub pad: u16,
 }
 
 impl FlowKey {
@@ -19,6 +22,8 @@ impl FlowKey {
             sport: self.dport,
             dport: self.sport,
             proto: self.proto,
+            family: self.family,
+            pad: 0,
         }
     }
 }

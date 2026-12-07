@@ -77,13 +77,13 @@ bpftool map dump id <map_id>         # 每個 CPU 各一個計數（little-endia
 flowchart TD
     IN["封包從 LAN 或 WAN 的 port 進來"]
     HOOK["TCX ingress：核心 eBPF 程式排第一（不受 xdp 設定影響，一律 TC）<br/>解析 header，用五元組查 trust map"]:::done
-    FP{"已信任？<br/>（unicast、不是分片、TCP 沒有 SYN／FIN／RST）<br/>純 SYN：先刪掉這組五元組的信任"}
+    FP{"已信任？<br/>（unicast、不是分片、IP header 的長度合理、TCP 沒有 SYN／FIN／RST）<br/>純 SYN、FIN、RST：先刪掉這組五元組的信任"}
     REDIR["fast path：直接送到另一個 port<br/>bridge：bpf_redirect<br/>routed：減 TTL → bpf_redirect_neigh<br/>不進 bridge／routing、netfilter、Suricata"]:::done
     MODE{"mode"}
     BR["bridge 〔預設〕<br/>bridge 由 OS 建立，wnc-gw 只檢查<br/>經過 br_netfilter 進 netfilter"]:::done
     RT["routed"]:::done
     FWD["netfilter forward hook<br/>table inet wnc_gw → chain forward"]:::done
-    RF["連線第一次經過時設 forwarded 位元（0x40000000）<br/>自動信任只看有這個位元的連線"]:::done
+    RF["LAN 和 WAN 之間的連線第一次經過時設 forwarded 位元（0x40000000）<br/>自動信任只看有這個位元的連線"]:::done
     IDSC["chain ids"]:::done
     READY{"Suricata 已就緒？<br/>（收到 READY=1）"}
     UNAV{"when_unavailable"}
@@ -224,12 +224,13 @@ wnc-gw 從 suricata.yaml 設定的 eve-log 檔讀 alert，每 `eve_interval` 秒
 |---|---|---|
 | 信任記在哪 | 核心 eBPF 程式的 trust map（五元組，每個方向一筆） | conntrack 的 mark 位元 `0x80000000`（wnc-gw 用 ctnetlink 設、清） |
 | 信任的封包怎麼走 | TC ingress 直接 redirect 到另一個 port，不進 bridge／routing、netfilter、conntrack | 照常經過 bridge／routing、netfilter、conntrack，在 forward chain 被 `ct mark` 規則 accept，不進 Suricata |
-| SYN／FIN／RST、純 SYN | TC 交回 kernel 檢查；純 SYN 刪掉信任 | forward chain 裡先送檢查；純 SYN 清掉 mark |
+| SYN／FIN／RST、純 SYN | TC 交回 kernel 檢查；純 SYN、FIN、RST 刪掉信任（2026-12-06 起，REVIEW A6） | forward chain 裡先送檢查；純 SYN 清掉 mark |
+| NAT（masquerade、port forward） | 不信任有 NAT 的連線：TC 轉送的封包不經過 NAT，會帶著沒轉換的位址出去；`trust add` 報錯（2026-12-06，REVIEW A1） | 照常信任，kernel 照樣做 NAT |
 | 需要 | TCX（Linux 6.6 以上）、`CAP_BPF`；掛不上時沒有信任（D001、T014），log 和 doctor 建議改用 ctmark | 只要 conntrack 和 nftables（本來就要）；核心 eBPF 程式照樣掛（之後的特徵分析要用），掛不上也不影響信任 |
 | 閒置清除 | 有（UDP 120、TCP 600 秒） | 沒有，conntrack 的項目到期時 mark 跟著消失（例如沒有回應的 UDP 30 秒） |
 | routed 的下一跳 | 信任時查好，TC 直接送 | 不用（kernel 每個封包自己查） |
 | run 重啟 | map 跟著程式消失 | mark 留在 conntrack，run 啟動時先清掉（失敗是 T005） |
-| TCP 序號窗 | 沒有檢查（RQ3 第 4 項的實驗條件） | conntrack 照常檢查 |
+| TCP 序號窗 | 信任期間沒有檢查（RQ3 第 4 項的實驗條件）；信任 TCP 時用 ctnetlink 對這條連線設 conntrack 的 `BE_LIBERAL`（和 kernel flowtable 一樣），信任結束後不會被判成 INVALID、會再被信任（2026-12-06，REVIEW A8；失敗是 T015） | conntrack 照常檢查 |
 | Pi 上的成本（實驗 14，50 kpps） | 基準 | 每個信任封包多 3.7–8.5 µs（bridge）、0.8–4.4 µs（routed）；bridge 容量少一半以上（`tests/cpu_alloc/README.md`） |
 | `trust list` 的計數 | 信任之後 TC 轉送的封包 | conntrack 的計數（整條連線，含信任之前） |
 | 每個信任封包（Pi、實體網卡，實驗 13） | 少 2.6–7.5 µs（bridge）、0.6–4.2 µs（routed） | 基準 |
@@ -241,9 +242,10 @@ wnc-gw 從 suricata.yaml 設定的 eve-log 檔讀 alert，每 `eve_interval` 秒
 | | false〔預設〕 | true |
 |---|---|---|
 | 誰信任連線 | 只有管理者用 `wnc-gw trust add` | wnc-gw 自己判斷，`wnc-gw trust add` 也照樣能用 |
-| 什麼時候信任 | — | Suricata 在檢查的期間，這條連線兩個方向都已經有 `min_packets`（預設 10）個封包、觀察滿 `min_age`（預設 5）秒、沒有任何 alert；只限 TCP（已建立）和 UDP |
+| 什麼時候信任 | — | Suricata 在檢查的期間，這條連線兩個方向都已經有 `min_packets`（預設 10）個封包、觀察滿 `min_age`（預設 5）秒、沒有任何 alert；只限 TCP（已建立）和 UDP。條件達成時先不寫入，等到一次在讀 conntrack 之後 0.5 秒以上才開始的 EVE 讀取，確定這段期間沒有 alert 才寫（信任晚 0.5–1 秒；2026-12-06，REVIEW A9）。backend tc 時不信任有 NAT 的連線 |
 | 信任多久 | 到 `trust del`、同一組五元組的新 TCP 連線（純 SYN）、閒置（只有 backend tc：UDP 120 秒、TCP 600 秒沒有封包；每 10 秒檢查一次；ctmark 是 conntrack 項目到期）或 run 停止 | `ttl`（預設 900）秒，之後回到檢查，再觀察一次才會再信任 |
-| 有 alert 時 | — | 還在觀察的：之後都不信任；已經信任的：立刻撤銷，記 WARN |
+| 有 alert 時 | — | 還在觀察的：之後都不信任；已經信任的：立刻撤銷，記 WARN。有 NAT 的連線，用 NAT 之後的位址（Suricata 看到的）發的 alert 也算（REVIEW A2） |
+| 寫入失敗 | — | 信任失敗（例如 map 滿了）：下一次檢查再試，WARN 只記第一次；到期、撤銷失敗：每次檢查都再刪，直到刪掉（2026-12-06，REVIEW A4） |
 | 需要 | backend tc 時核心 eBPF 程式有掛上（D001）；ctmark 不需要 | 同左（tc 掛不上時自動信任關閉、全部檢查，T014）；`net.netfilter.nf_conntrack_acct = 1`、Suricata 把 alert 寫進 eve 檔；doctor 確定沒有就報 error（T002），讀不到 Suricata 設定而無法確認時是 warning，run 照常啟動但關掉自動信任、全部送檢查（T012）；執行中 EVE 讀不到或落後時暫停新增信任（T013） |
 | 風險 | — | 信任之後才送的攻擊，到 TTL 結束前都看不到；doctor 一律給 warning |
 | log | `trust add／del` 各一行 | 每次信任一行 INFO、撤銷一行 WARN、到期是 DEBUG；有變動時每 60 秒一行摘要 |
@@ -268,9 +270,9 @@ wnc-gw 從 suricata.yaml 設定的 eve-log 檔讀 alert，每 `eve_interval` 秒
 - doctor 載入前檢查（G001–G010、G015）：定義檔本身（名稱、型別、`derived` 引用的欄位、循環）、程式裡有沒有 `entry` 和它的型別合不合 `hook`、map 存不存在和種類、key／value 長度、per-CPU map 每個欄位都要有 `merge`；map 用 BTF 宣告（libbpf 的 `.maps`、aya-ebpf 的 `#[btf_map]`）時再逐欄比對名稱、offset、大小、有號無號，沒有 BTF 時只比長度並給 warning。`xdp` native 時 port 沒有 native XDP 是 error，generic 是 warning（整張網卡不做 GRO）；一張網卡只能掛一個 XDP 程式，所以兩個以上 `hook = "xdp"`、或 port 上已經有別的 XDP 程式時是 error（G015）。
 - 支援的 map：hash、lru_hash、array 和它們的 per-CPU 版本（每 `interval` 秒讀一次）、ringbuf（逐筆）。
 - 到期刪除（選填）：定義檔寫 `"expire": "<value 欄位>"`，這個欄位是 entry 到期的時間（`u64`、不是陣列；和 `bpf_ktime_get_ns()` 同一個時鐘 `CLOCK_MONOTONIC`，0 表示沒有到期時間；per-CPU 照欄位的 `merge` 合併）。run 每次讀 map 只輸出到期的 entry，並把它們從 map 刪掉；沒到期的不輸出。用在「連線結束時送一筆」：沒有 FIN 的連線也只送一次，map 不會滿。到期時間由程式依自己的規則寫（例如最後一個封包＋閒置時間）。只能用在 hash 類的 map（array、ringbuf 是 G005）；欄位不存在或型別不對是 G001。刪除用 `BPF_MAP_LOOKUP_AND_DELETE_ELEM`，輸出的是刪掉那一刻的值；讀到之後有封包把它更新成沒到期的，放回去（程式已經建了同 key 的新 entry 時就照樣輸出）。`features test` 不套用（它用 pcap 的時間，最後整張輸出）。
+- `var`／`std`：`sum`、`sumsq`、`count` 指向程式累加的總和、平方和、個數三個欄位，公式固定。預設是母體版（除以 n）；寫 `"sample": true` 是樣本版（除以 n−1，CICFlowMeter、pandas 用的），n ≤ 1 時是 null（母體版 n ≤ 0 時是 null）。要用哪一種看下游模型的訓練資料怎麼算。三個都是整數時先用 128 位元整數算出 n·sumsq − sum² 再除一次，大的數值差異很小時不會因為兩個大數相減失去精度；有浮點數或溢位時用 f64。
 - run：每個 feature 的程式掛到兩個 port（TC 排在最後；XDP 用 native，或明寫的 generic）。同一個 ELF（內容相同）、同一個 `entry` 和 `hook`、讀不同 map 的幾個 `[[features]]` 共用一份載入的程式（log 裡是同一個 prog_id），例如 flowend 的結束記錄和還沒結束的 flow；兩個 feature 讀同一個 map 時各自載入一份。每 `interval` 秒讀一次 map（ringbuf 有記錄就讀；hash／array 用 `BPF_MAP_LOOKUP_BATCH` 一次 256 筆，kernel 不支援時改成一次一個 key，記一行 INFO），解碼、合併 per-CPU 副本、算 `derived`，每筆寫一行 JSON 到 `/var/log/wnc-gw/features/<name>.jsonl`（`ts_ms`、`feature`，再依定義檔的順序是 key、value、derived 欄位；64 MiB 時改名成 `.jsonl.1`）。掛不上記 ERROR G011、照常執行（轉送、檢查、信任不受影響）；讀不到 G012、記錄長度不合 G013、寫不進去 G014。run 停止時卸下。
 - 定義檔在啟動時編譯成固定的處理步驟（每個欄位在 row 的哪一欄、怎麼合併、每個 `derived` 用哪幾欄），讀 map、解碼、衍生運算和寫 JSON 都用重複使用的 buffer，每筆不配置記憶體。Pi 1000 MHz、5,079 筆的 hash map，每筆從 56.4 µs 降到 5.1 µs；實驗 15 的 C17 裡，掛特徵程式每秒多的 user space 成本從約 0.75 秒降到 0.07–0.10 秒（DECISIONS.md §23「讀取的成本」）。
-- `var`／`std`：`sum`、`sumsq`、`count` 指向程式累加的總和、平方和、個數三個欄位，公式固定。預設是母體版（除以 n）；寫 `"sample": true` 是樣本版（除以 n−1，CICFlowMeter、pandas 用的），n ≤ 1 時是 null（母體版 n ≤ 0 時是 null）。要用哪一種看下游模型的訓練資料怎麼算。三個都是整數時先用 128 位元整數算出 n·sumsq − sum² 再除一次，大的數值差異很小時不會因為兩個大數相減失去精度；有浮點數或溢位時用 f64。
 - `wnc-gw features test <name> <pcap>`：用設定檔裡同名的 `[[features]]`，程式只載入、不掛到 port，用 `BPF_PROG_TEST_RUN` 把 pcap（經典格式、Ethernet）的每個封包餵給它，最後讀一次 map，印出和 run 相同格式的 JSON lines，以及每種回傳值的封包數（`TCX_NEXT ×25`）。部署前用來確認欄位的意思和數字對不對。需要 root（`CAP_BPF`）。
 - 程式要在沒有 `CAP_PERFMON` 的情況下通過 verifier（和核心程式一樣；privd 也不會有這個權限）：不能做指標相減、堆疊或 map value 上用變數當索引這類指標運算。Docker 驗證時測試程式改過三處（`tests/features/README.md`）。
 - 限制：aya 0.16 只認 section `classifier` 和 `xdp`（libbpf 的 `SEC("tc")`、`SEC("tcx/egress")` 讀不到）。
@@ -330,11 +332,11 @@ flowchart LR
 | 多核分流 | kernel 的 **symhash**（ips：`queue to symhash mod N`；ids：`symhash vmap`） | `queue num 0-N`（只看位址）、Suricata 的 autofp | 〔已實作〕 | 位址 hash 讓同一對 IP 的連線擠在同一個 queue（42-1：12.9 對 26.4 kpps）；symhash 含 port、雙向一致，每個封包只多 0.7–1.8 µs（O14，2026-10-27） |
 | Suricata runmode | 強制 **workers**（`--set runmode=workers`） | autofp | 〔已實作〕 | autofp 要在執行緒之間交接，Pi 上整台每個封包多 15–35 µs（O18，2026-10-30） |
 | 信任 | **核心 eBPF 程式的 trust map**（五元組，每個方向一筆，32,768 筆），信任的封包在 TC 直接轉送；`[trust] backend = "ctmark"` 時改用 ct mark（2026-11-17） | map＋ct mark | 〔已實作〕（`wnc-gw trust` 手動，或 `[trust] auto`） | TC 讀不到 ct mark；Pi 實體網卡上信任的封包比 ct mark 少 5–6 µs、容量 80 → 150 kpps，寫一筆 2.8 對 14.5 µs。程式掛不上時沒有信任（全部檢查）；沒有 conntrack 的 TCP 序號窗檢查，是 RQ3 第 4 項的實驗條件（O17，2026-11-14） |
-| 控制封包（L2） | TCP 的 SYN／FIN／RST 在 TC 一律交回 kernel，所以一定進 Suricata；純 SYN 先刪掉同一組五元組的信任 | 不送 | 〔已實作〕 | 長連線只多約 1 µs（O17，2026-10-28）；port 重用時新連線不沿用舊的信任 |
+| 控制封包（L2） | TCP 的 SYN／FIN／RST 在 TC 一律交回 kernel，所以一定進 Suricata；純 SYN、FIN、RST 先刪掉同一組五元組的信任（FIN、RST 是 2026-12-06 加的，REVIEW A6） | 不送 | 〔已實作〕 | 長連線只多約 1 µs（O17，2026-10-28）；port 重用時新連線不沿用舊的信任；關掉的連線不再走 fast path、不佔 map |
 | 讀 conntrack | **手寫 ctnetlink**（`kernel/conntrack.rs`）：自動信任讀連線和計數、`trust add` 確認連線 | `netlink-packet-netfilter` crate、spawn `conntrack` | 〔已實作〕 | Pi 上讀一筆：手寫 20 µs、crate 74 µs（O17，2026-10-28） |
 | 操作 nftables | **nft JSON**，spawn `/usr/sbin/nft` | libnftnl、rustables | 〔已實作〕 | 不連結 GPL 的函式庫；每次約 7.7 ms，所以要批次（O4，2026-10-25） |
 | 我們的 table | 骨架寫死在程式，使用者只能管 set 的內容 | 使用者寫 nft 規則 | 〔已實作〕（set 還沒有） | 流程由程式決定，避免設定錯讓程式出錯（O11，2026-10-25） |
-| 自動信任（3d） | 讀 conntrack 計數（有 forwarded 位元 `0x40000000` 的連線）和 Suricata 的 alert，判斷後經 `Privd` 寫 trust map；預設關 | EVE 的 flow 事件、雲端判定 | 〔已實作〕（門檻和 TTL 的預設值是建議值，待確認） | EVE flow 要等連線結束才有；forwarded 位元讓 gateway 自己的連線不被算進來（O22，2026-11-04） |
+| 自動信任（3d） | 讀 conntrack 計數（有 forwarded 位元 `0x40000000` 的連線）和 Suricata 的 alert，判斷後經 `Privd` 寫 trust map；預設關。forwarded 位元只打在 LAN 和 WAN 之間的連線：routed 時 forward hook 的 `iifname`／`oifname` 是 LAN、WAN port，bridge 時是 bridge 本身（br_netfilter 給的），第三張網卡的連線不會被信任（2026-12-06，REVIEW A5） | EVE 的 flow 事件、雲端判定 | 〔已實作〕（門檻和 TTL 的預設值是建議值，待確認） | EVE flow 要等連線結束才有；forwarded 位元讓 gateway 自己的連線不被算進來（O22，2026-11-04） |
 | 方向判斷 | netdev ingress 打 mark，不用 `iifname` | `iifname` | 〔已決定，未實作〕 | bridge 模式下 forward chain 看到的 `iifname` 是 `br0`，分不出從哪個 port 進來；ingress 打的 mark 帶得到 forward chain（D3，2026-10-24） |
 | 核心 eBPF 掛點 `xdp` | auto〔預設〕：native XDP 才掛 XDP，否則 TC | off、generic | 〔已決定，未實作〕（doctor 已會判斷） | generic XDP 比 TC 慢，不自動選（2026-10-24） |
 | Fast path | tc eBPF 轉送已信任的 flow | XDP、flowtable | 〔已決定，未實作〕 | 2026-10-20；flowtable 當後端（O5）待決 |

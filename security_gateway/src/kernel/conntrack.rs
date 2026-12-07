@@ -42,6 +42,9 @@ const CTA_COUNTERS_PACKETS: u16 = 1;
 const CTA_COUNTERS_BYTES: u16 = 2;
 const CTA_PROTOINFO_TCP: u16 = 1;
 const CTA_PROTOINFO_TCP_STATE: u16 = 1;
+const CTA_PROTOINFO_TCP_FLAGS_ORIGINAL: u16 = 4;
+const CTA_PROTOINFO_TCP_FLAGS_REPLY: u16 = 5;
+const IP_CT_TCP_FLAG_BE_LIBERAL: u8 = 0x08;
 const CTA_STATS_INSERT_FAILED: u16 = 9;
 const CTA_STATS_DROP: u16 = 10;
 const CTA_STATS_EARLY_DROP: u16 = 11;
@@ -210,6 +213,13 @@ pub struct Connection {
     pub reply_counters: Option<Counters>,
 }
 
+impl Connection {
+    /// NAT changed the connection: the reply is not the original turned around.
+    pub fn translated(&self) -> bool {
+        self.reply.src() != self.original.dst() || self.reply.dst() != self.original.src()
+    }
+}
+
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Counters {
     pub packets: u64,
@@ -267,6 +277,18 @@ impl Conntrack {
     pub fn set_mark(&mut self, tuple: &FiveTuple, value: u32, mask: u32) -> Result<(), ConntrackError> {
         let seq = self.next_seq();
         self.send(&set_mark_request(seq, tuple, value, mask))?;
+        loop {
+            if self.receive(seq)?.contains(&Reply::Ack) {
+                return Ok(());
+            }
+        }
+    }
+
+    /// Stops conntrack from checking this TCP connection's sequence numbers in both directions, as
+    /// the kernel's flowtable does for the connections it offloads.
+    pub fn set_tcp_liberal(&mut self, tuple: &FiveTuple) -> Result<(), ConntrackError> {
+        let seq = self.next_seq();
+        self.send(&liberal_request(seq, tuple))?;
         loop {
             if self.receive(seq)?.contains(&Reply::Ack) {
                 return Ok(());
@@ -397,6 +419,19 @@ fn set_mark_request(seq: u32, tuple: &FiveTuple, value: u32, mask: u32) -> Vec<u
     r.tuple(CTA_TUPLE_ORIG, tuple);
     r.attr(CTA_MARK, &(value & mask).to_be_bytes());
     r.attr(CTA_MARK_MASK, &mask.to_be_bytes());
+    r.finish()
+}
+
+fn liberal_request(seq: u32, tuple: &FiveTuple) -> Vec<u8> {
+    let mut r = Request::new(MSG_NEW, NLM_F_REQUEST | NLM_F_ACK, seq, tuple.family());
+    r.tuple(CTA_TUPLE_ORIG, tuple);
+    let flags = [IP_CT_TCP_FLAG_BE_LIBERAL, IP_CT_TCP_FLAG_BE_LIBERAL];
+    r.nested(CTA_PROTOINFO, |r| {
+        r.nested(CTA_PROTOINFO_TCP, |r| {
+            r.attr(CTA_PROTOINFO_TCP_FLAGS_ORIGINAL, &flags);
+            r.attr(CTA_PROTOINFO_TCP_FLAGS_REPLY, &flags);
+        })
+    });
     r.finish()
 }
 

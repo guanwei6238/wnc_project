@@ -422,7 +422,7 @@ rp_filter 不另外檢查：路由設對時 strict 模式不會擋正常流量�
 - 核心 eBPF 程式用 Rust（aya-ebpf），排在 TCX 第一；授權先用 GPL 相容的開源授權（字串待定，建議 `Dual MIT/GPL`），之後要閉源再改。〔已決定〕2026-11-14。
 - 骨架（步驟 A1）〔已實作〕2026-11-14：`run` 裝好 table 後把核心程式掛到兩個 port 的 TCX ingress 第一位，只計數、回傳 NEXT；不 pin（wnc-gw 結束或被 `kill -9` 時 kernel 自動卸下）。ELF 用 `Dual MIT/GPL` 嵌進 wnc-gw。**掛不上時記 ERROR D001、照常執行**（我替開發者選的：程式現在不改變轉送；之後 fast path 掛不上時，信任仍由 netfilter 的 ct mark 處理，只是比較慢）。Docker、Pi 6.18（沒有 vmlinux BTF）都驗過。
 - 揭露別的 TCX 程式（步驟 A2）〔已實作〕2026-11-14：doctor 列出每個 port 的 TCX ingress（D002 排在前面、D006 不是 wnc-gw 的、D004 查不了、D005 沒有 TCX），run 每 10 秒確認核心程式還在第一位（D002、D003，只在改變時記，不自動重掛），全部是 warning。查詢自己呼叫 `bpf(BPF_PROG_QUERY)`（新增一處 `unsafe`，開發者同意），只要 `CAP_NET_ADMIN`，之後的 privd 也能用；aya 的 `query_tcx` 要 `CAP_SYS_ADMIN`，沒有用。
-- **trust 搬到 TC（步驟 C）〔已實作〕2026-11-14**：核心程式查 trust map（`gw-common` 的 `FlowKey`：五元組 40 bytes；每個方向一筆，HASH 32,768 筆；value 是封包數、bytes、最後時間、方向，另外預留 RQ3 第 4 項的欄位），查到就 redirect：bridge 用 `bpf_redirect`；routed 減 TTL（IPv4 用 `l3_csum_replace` 修 checksum，TTL ≤ 1 交回 kernel）再 `bpf_redirect_neigh`。廣播／多播、IPv4 分片、TCP 的 SYN／FIN／RST 交回 kernel。寫入由 `LocalPrivd` 負責（它持有核心程式）；`wnc-gw trust` 經 `/run/wnc-gw/control.sock`（0600、`SO_PEERCRED` 只收 root 或 run 的帳號）請 run 寫，`add` 先用 ctnetlink 確認連線存在而且有 forwarded 位元（送給 gateway 自己的連線 redirect 出去會錯）。自動信任的狀態機：已信任的連線不在 conntrack 表裡（UDP 逾時）或換了 entry（控制封包建了新的）也留到 TTL 再刪 map。核心程式掛不上時沒有信任，自動信任關閉（T014）。
+- **trust 搬到 TC（步驟 C）〔已實作〕2026-11-14**：核心程式查 trust map（`gw-common` 的 `FlowKey`：五元組 40 bytes，2026-12-06 起 `proto` 從 u32 拆成 `proto`、`family`（`NH_INET`／`NH_INET6`）、`pad`，IPv4 `a.b.c.d` 和前 4 bytes 相同、其餘為 0 的 IPv6 不再是同一個 key（REVIEW A3）；每個方向一筆，HASH 32,768 筆；value 是封包數、bytes、最後時間、方向，另外預留 RQ3 第 4 項的欄位），查到就 redirect：bridge 用 `bpf_redirect`；routed 減 TTL（IPv4 用 `l3_csum_replace` 修 checksum，TTL ≤ 1 交回 kernel）再 `bpf_redirect_neigh`。廣播／多播、IPv4 分片、TCP 的 SYN／FIN／RST 交回 kernel。寫入由 `LocalPrivd` 負責（它持有核心程式）；`wnc-gw trust` 經 `/run/wnc-gw/control.sock`（0600、`SO_PEERCRED` 只收 root 或 run 的帳號）請 run 寫，`add` 先用 ctnetlink 確認連線存在而且有 forwarded 位元（送給 gateway 自己的連線 redirect 出去會錯）。自動信任的狀態機：已信任的連線不在 conntrack 表裡（UDP 逾時）或換了 entry（控制封包建了新的）也留到 TTL 再刪 map。核心程式掛不上時沒有信任，自動信任關閉（T014）。
   - Docker（routed testbed，`tests/ebpf/fastpath_docker.sh all`）：TCP、UDP 信任期間 forward chain 的 counter 停住（65 → 65、32 → 32），`trust del` 後恢復；srv 收到的 TTL 是 63；160 行／160 個全部收到；port 重用時信任被刪；送給 gw 自己的連線 `is not forwarded by the gateway`；nobody `permission denied`；run 沒在跑 `wnc-gw run is not running`。自動信任（`protection_docker.sh autotrust`，ids、ips）和 11/04 的結果相同。沒有 CAP_BPF 時 D001＋T014。
   - Pi（bridge，`tests/ebpf/core_pi.sh fastpath|auto`）：IPv4 TCP、UDP、IPv6 TCP 都在信任期間停住、`del` 後恢復，TTL／hop limit 64（bridge 不減）；自動信任的 ids chain 停在 47，TTL 到期再信任，FIN 的 alert 撤銷。
   - 閒置清除（C3）〔已實作〕2026-11-14：run 每 10 秒列一次 trust map，兩個方向的封包數合計沒變超過 UDP 120 秒、TCP 600 秒（建議值，分別對齊 conntrack 的 UDP stream 和 Suricata 的 established 逾時）就刪掉，記一行 INFO。用封包數有沒有變判斷，不讀 kernel 的時間（`bpf_ktime_get_ns` 是 CLOCK_MONOTONIC，std 拿不到，要 `unsafe` 或新的 crate）；精度是 10 秒。自動信任的連線也適用（TTL 到期時 map 已經沒有這筆就略過）。Docker：UDP 停止送之後 132 秒被清掉。
@@ -736,3 +736,33 @@ interval = 1                  # 讀 hash／array map 的間隔，1–3600 秒，
 - ring buffer 每筆記錄還是各自配置一次（aya 的 `RingBuf` 給的是借用，現在複製成 `Vec`）。
 - 處理完的記錄之後送 edge AI、雲端（O12、O19）；現在只寫本機檔案。
 - 安全：簽章（SKILL.md §5-2）之後補；現在是 `AbsolutePath`、doctor 檢查非 root 改不改得了 ELF 和定義檔、log 記 prog_id。
+
+## 24. trust 的正確性修正（REVIEW A1–A9，2026-12-06）
+
+開發者：「A都要修」「一次做完，並實驗沒問題給我一個報告」。每一項先確認測試在修之前的程式上失敗（REVIEW.md 11/22 寫的單元、test_run、整合測試；缺的先補：`half_close.sh`、`nat.sh` 的 ctmark、`agent/trust/tests/nat.rs`），再改程式。細節和每一項的取捨在 REVIEW.md（只在本機）。
+
+| 項目 | 問題 | 修法 | 改的地方 |
+|---|---|---|---|
+| A3 | IPv4 `a.b.c.d` 和前 4 bytes 相同、其餘為 0 的 IPv6 是同一個 trust key | `FlowKey` 的 `proto: u32` 拆成 `proto: u8`、`family: u8`（`NH_INET`／`NH_INET6`）、`pad: u16`，key 還是 40 B | gw-common、gw-ebpf、`datapath/ingress.rs` |
+| A6 | FIN、RST 之後 trust 還在，關掉的連線繼續走 fast path、佔 map | eBPF 看到 FIN 或 RST 就刪兩個方向（照樣交回 kernel 給 Suricata） | gw-ebpf |
+| A7 | 截斷或格式錯的 IPv4／IPv6 照樣 redirect | IPv4：version 4、IHL ≥ 5、total length ≥ header、14＋total length ≤ skb 長度；IPv6：version 6、54＋payload length ≤ skb 長度；TCP 至少 20、UDP 至少 8 bytes；不合交回 kernel | gw-ebpf |
+| A4 | trust、到期、撤銷寫入失敗時狀態已經改了，不重試 | trust 失敗改成 `TrustFailed`，下一次檢查再試（WARN T008 只記第一次）；到期、撤銷失敗放進 `untrusting`，每次檢查重試到刪掉 | `agent/trust.rs` |
+| A9 | alert 已寫進 EVE、wnc-gw 還沒讀到時照樣 trust | trust 的決定先放進 `pending`，等一次在讀 conntrack 之後至少 `ALERT_LAG`（500 ms）才開始的 EVE 讀取；中間到的 alert 讓它不被寫入 | `agent/trust.rs`、`monitor/alerts.rs`（`read_started`）、`cli/run.rs` |
+| A1 | backend tc 時 TC 轉送的封包不經過 NAT | `Privd::keeps_nat()`（tc 否、ctmark 是）；tc 不 trust 有 NAT 的連線（`Connection::translated()`：reply 不是 original 反過來），`trust add` 報錯；ctmark 照常 | `kernel/conntrack.rs`、`agent/`、`cli/run.rs` |
+| A2 | 有 NAT 時 Suricata 看到的位址和 conntrack 的 original 對不上，alert 對不到連線 | agent 也記 reply 反向的 key，alert 用它對回連線 | `agent/trust.rs` |
+| A5 | 第三張網卡（docker0、wg0…）和 WAN 之間的連線也被打 forwarded 位元、被 trust，回程被 redirect 到 LAN | forwarded 位元只打在 LAN 和 WAN 之間：routed 是 `iifname`／`oifname` 為 (lan, wan)、(wan, lan)；bridge 是 (bridge, bridge)（br_netfilter 給的 in／out 都是 bridge） | `datapath/firewall.rs`（`Crossing`）、`kernel/nft.rs`（`InputName`、`OutputName`）、`cli/run.rs` |
+| A8 | backend tc 時 trust 期間 conntrack 看不到封包，trust 結束後 TCP 的序號超出窗、被判 INVALID、再也不會被 trust | trust TCP 時用 ctnetlink 設這條連線兩個方向的 `IP_CT_TCP_FLAG_BE_LIBERAL`（nft flowtable offload 也這樣做），只影響這一條；失敗記 WARN T015 | `kernel/conntrack.rs`（`set_tcp_liberal`）、`agent/mod.rs`、`issue.rs` |
+
+取捨：
+- A4 沒有改成「寫入成功才改狀態」（REVIEW 的 b）：observe 的單元測試和狀態機都以「observe 決定就改狀態」為前提，改成失敗時退回 `TrustFailed` 只動 apply。
+- A9 的 500 ms 是假設 Suricata 在 500 ms 內把封包的 alert 寫進 EVE；Suricata 自己積壓時（例如 ids 的 NFLOG 複本來不及處理）仍可能漏。Suricata 的處理延遲沒有量。代價是 trust 晚 0.5–1 秒（`eve_interval` 預設 0.5）。
+- A1 選「tc 不 trust 有 NAT 的連線」，沒有在 eBPF 做 NAT（REVIEW 的 b，等於重寫 flowtable、每個封包變貴），也沒有讓兩種 backend 混用（c）。要 trust 有 NAT 的連線就用 `backend = "ctmark"`。
+- A8 用每條連線的 `BE_LIBERAL`，沒有用全域的 `nf_conntrack_tcp_be_liberal = 1`（影響所有連線）。代價：這條連線之後也不檢查序號窗，和 flowtable offload 過的連線一樣。REVIEW 原本另外寫的「trust 期間定期延長 conntrack 的逾時」沒有做：TCP established 的逾時 5 天，UDP 在 `trust_end.sh` 本來就會再被 trust。
+- A5 的 bridge 部分依據的是 br_netfilter 的行為（README 表格「方向判斷」那一列，D3 2026-10-24 記的），這次筆電沒有載入 br_netfilter，bridge 的整合測試沒有跑。
+
+驗證（Docker，筆電 kernel 7.0）：
+- 單元測試 499 通過、16 失敗（都是 REVIEW B、C 類的既有測試：B1、B2、B3、B4、B7、B9、B13、C4、C5），A 類的全部通過；需要 CAP_BPF＋CAP_NET_ADMIN 的 test_run 38 個全部通過。
+- 整合測試（`tests/integration/`）跑兩輪：A 類相關的 `half_close`、`nat`、`routed`、`third_port`、`trust_end` 全部通過；失敗的只有 B11（`doctor`）、C1（`table`）；`bridge`、`vlan` 沒有 br_netfilter 所以跳過。
+- 測試本身修了一個偶發問題：`server_report` 在 `$( )` 裡 `wait` 不到 server，偶爾讀到空的報告（之前 `trust_end` 的 JSONDecodeError）。
+- Pi（kernel 6.18、只給 CAP_BPF＋CAP_NET_ADMIN）：core eBPF 的 35 個 test_run 全部通過（verifier 接受新程式）。
+- Pi 的成本（`tests/cpu_alloc/README.md` 實驗 16）：修正後對 91e2126，4 個切片 × bridge／routed × 20k、50k pps，信任封包的每封包 CPU 沒有兩輪都變慢超過 0.2 µs 的格子，容量也沒有變低。`.fp` 沒有 FIN／RST，所以量的是 A3、A7 每個封包多做的事，不含 A6 刪 trust 之後封包回到 kernel 的成本（那是正確性要的行為）。

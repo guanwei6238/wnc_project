@@ -6,7 +6,10 @@ pub mod trust;
 use std::net::IpAddr;
 
 use crate::datapath::{CoreProgram, TrustBackend, TrustError, TrustStore, TrustedFlow, firewall::{self, CtMarks}};
-use crate::kernel::conntrack::{Connection, ConntrackError, FiveTuple, LazyConntrack};
+use tracing::warn;
+
+use crate::issue::Issue;
+use crate::kernel::conntrack::{Connection, ConntrackError, FiveTuple, LazyConntrack, Protocol};
 
 #[derive(Debug, thiserror::Error)]
 pub enum PrivdError {
@@ -23,6 +26,9 @@ pub trait Privd {
     fn trust(&mut self, tuple: &FiveTuple) -> Result<(), PrivdError>;
     fn untrust(&mut self, tuple: &FiveTuple) -> Result<(), PrivdError>;
     fn trusted(&mut self) -> Result<Vec<TrustedFlow>, PrivdError>;
+    /// Whether trusted packets still go through the kernel's NAT. The tc backend forwards them
+    /// before netfilter, so it cannot trust translated connections.
+    fn keeps_nat(&self) -> bool;
 }
 
 pub struct LocalPrivd {
@@ -107,6 +113,19 @@ impl Privd for LocalPrivd {
 
     fn trust(&mut self, tuple: &FiveTuple) -> Result<(), PrivdError> {
         self.store()?.trust(tuple)?;
+        if self.backend == TrustBackend::Tc
+            && tuple.protocol() == Protocol::Tcp
+            && let Err(e) = self.conntrack.with(|conntrack| conntrack.set_tcp_liberal(tuple))
+        {
+            let connection = tuple.to_string();
+            warn!(
+                code = %Issue::TcpWindowKept,
+                connection = connection.as_str(),
+                error = %e,
+                "cannot stop conntrack checking the sequence numbers of a trusted connection; it may be \
+                 INVALID to conntrack after the trust ends"
+            );
+        }
         if let Some(newly) = self.newly_trusted.as_mut() {
             newly.push(*tuple);
         }
@@ -122,6 +141,10 @@ impl Privd for LocalPrivd {
 
     fn trusted(&mut self) -> Result<Vec<TrustedFlow>, PrivdError> {
         Ok(self.store()?.trusted()?)
+    }
+
+    fn keeps_nat(&self) -> bool {
+        self.backend == TrustBackend::CtMark
     }
 }
 

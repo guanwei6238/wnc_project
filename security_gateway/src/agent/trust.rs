@@ -17,6 +17,9 @@ pub const DEFAULT_CHECK_INTERVAL: Duration = Duration::from_secs(5);
 const ALERT_MEMORY: Duration = Duration::from_secs(600);
 const MAX_ALERTED: usize = 10_000;
 const SUMMARY_INTERVAL: Duration = Duration::from_secs(60);
+/// How long Suricata may take to log an alert for a packet that conntrack has already counted. A
+/// trust is written only after an EVE read that started this long after the conntrack read.
+pub const ALERT_LAG: Duration = Duration::from_millis(500);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TrustPolicy {
@@ -58,6 +61,10 @@ impl Key {
 enum State {
     Watching { since: Instant, base: (u64, u64) },
     Trusted { until: Instant },
+    /// Met the conditions, but writing the trust failed; tried again at the next check.
+    TrustFailed,
+    /// Translated by NAT, which the backend cannot keep for trusted packets.
+    Translated,
     Refused,
 }
 
@@ -66,6 +73,8 @@ struct Tracked {
     id: u32,
     tuple: FiveTuple,
     state: State,
+    /// The connection as Suricata sees it after NAT, when NAT changed it.
+    translated: Option<Key>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -81,6 +90,7 @@ struct Counts {
     expired: u64,
     revoked: u64,
     refused: u64,
+    translated: u64,
 }
 
 #[derive(Debug)]
@@ -94,6 +104,16 @@ pub struct TrustAgent {
     last_summary: Option<Instant>,
     failing: bool,
     no_counters: bool,
+    trust_failing: bool,
+    keeps_nat: bool,
+    /// Alerts name a translated connection by its addresses after NAT: those keys, to the
+    /// connection's own key.
+    translated: HashMap<Key, Key>,
+    /// Expiries and revocations that could not be written, tried again at every check until the
+    /// trust map no longer holds the connection.
+    untrusting: HashMap<Key, Decision>,
+    /// Trusts decided at a conntrack read (the time), waiting for the alerts up to that read.
+    pending: Vec<(Instant, Decision)>,
 }
 
 impl TrustAgent {
@@ -108,13 +128,28 @@ impl TrustAgent {
             last_summary: None,
             failing: false,
             no_counters: false,
+            trust_failing: false,
+            keeps_nat: false,
+            translated: HashMap::new(),
+            untrusting: HashMap::new(),
+            pending: Vec::new(),
         }
     }
 
     pub fn set_inspecting(&mut self, inspecting: bool) {
         self.inspecting = inspecting;
         if !inspecting {
-            self.tracked.retain(|_, t| !matches!(t.state, State::Watching { .. }));
+            self.forget_pending();
+            self.tracked.retain(|_, t| !matches!(t.state, State::Watching { .. } | State::TrustFailed));
+        }
+    }
+
+    /// Trusts not written yet are dropped; their connections are watched again from the start.
+    fn forget_pending(&mut self) {
+        for (_, decision) in mem::take(&mut self.pending) {
+            if let Decision::Trust { tuple, .. } = decision {
+                self.tracked.remove(&Key::of(&tuple));
+            }
         }
     }
 
@@ -125,6 +160,7 @@ impl TrustAgent {
         if current {
             info!("suricata's alerts are current again; automatic trust resumed");
         } else {
+            self.forget_pending();
             warn!(
                 code = %Issue::AutoTrustPaused,
                 "automatic trust is paused because suricata's alerts are not current; no new connection is trusted"
@@ -133,13 +169,20 @@ impl TrustAgent {
     }
 
     pub fn check(&mut self, privd: &mut impl Privd, now: Instant) {
+        for decision in mem::take(&mut self.untrusting).into_values() {
+            self.apply(privd, decision, true);
+        }
+        self.keeps_nat = privd.keeps_nat();
         match privd.forwarded_connections() {
             Ok(connections) => {
                 if mem::take(&mut self.failing) {
                     info!("reading the conntrack table again; automatic trust resumed");
                 }
                 for decision in self.observe(&connections, now) {
-                    self.apply(privd, decision);
+                    match decision {
+                        Decision::Trust { .. } => self.pending.push((now, decision)),
+                        _ => self.apply(privd, decision, false),
+                    }
                 }
             }
             Err(e) => {
@@ -151,14 +194,29 @@ impl TrustAgent {
         self.summarize(now);
     }
 
+    /// Called after every read of the EVE file with the time the read started: the trusts decided
+    /// at least ALERT_LAG before it had their alerts read, so the ones no alert refused are written.
+    pub fn alerts_read(&mut self, privd: &mut impl Privd, read_started: Instant) {
+        let (ready, waiting): (Vec<_>, Vec<_>) =
+            mem::take(&mut self.pending).into_iter().partition(|(at, _)| *at + ALERT_LAG <= read_started);
+        self.pending = waiting;
+        for (_, decision) in ready {
+            let Decision::Trust { tuple, .. } = &decision else { continue };
+            if self.tracked.get(&Key::of(tuple)).is_some_and(|t| matches!(t.state, State::Trusted { .. })) {
+                self.apply(privd, decision, false);
+            }
+        }
+    }
+
     pub fn on_alert(&mut self, alert: &Alert, privd: &mut impl Privd, now: Instant) {
         if let Some(decision) = self.alert(alert, now) {
-            self.apply(privd, decision);
+            self.apply(privd, decision, false);
         }
     }
 
     fn alert(&mut self, alert: &Alert, now: Instant) -> Option<Decision> {
         let key = Key::of_alert(alert)?;
+        let key = self.translated.get(&key).copied().unwrap_or(key);
         if self.alerted.len() >= MAX_ALERTED {
             self.alerted.retain(|_, at| now.duration_since(*at) < ALERT_MEMORY);
         }
@@ -166,6 +224,20 @@ impl TrustAgent {
             self.alerted.insert(key, now);
         }
         let tracked = self.tracked.get_mut(&key)?;
+        let pending = self.pending.iter().position(|(_, d)| matches!(d, Decision::Trust { tuple, .. } if Key::of(tuple) == key));
+        if let Some(i) = pending {
+            self.pending.remove(i);
+            tracked.state = State::Refused;
+            self.counts.refused += 1;
+            let connection = tracked.tuple.to_string();
+            debug!(
+                connection = connection.as_str(),
+                sid = alert.signature_id,
+                flow_id = alert.flow_id,
+                "suricata alerted on a connection about to be trusted; it will not be trusted"
+            );
+            return None;
+        }
         match tracked.state {
             State::Trusted { .. } => {
                 tracked.state = State::Refused;
@@ -176,7 +248,7 @@ impl TrustAgent {
                     flow_id: alert.flow_id,
                 })
             }
-            State::Watching { .. } => {
+            State::Watching { .. } | State::TrustFailed | State::Translated => {
                 tracked.state = State::Refused;
                 self.counts.refused += 1;
                 let connection = tracked.tuple.to_string();
@@ -215,25 +287,37 @@ impl TrustAgent {
                 since: now,
                 base: packets.unwrap_or_default(),
             };
+            let translated = c.translated().then(|| Key::of(&c.reply)).filter(|k| *k != key);
             let tracked = self.tracked.entry(key).or_insert_with(|| Tracked {
                 id: c.id,
                 tuple: c.original,
                 state: watching,
+                translated,
             });
             if tracked.id != c.id {
                 let (tuple, state) = match tracked.state {
                     State::Trusted { until } => (tracked.tuple, State::Trusted { until }),
                     _ => (c.original, watching),
                 };
-                *tracked = Tracked { id: c.id, tuple, state };
+                *tracked = Tracked { id: c.id, tuple, state, translated };
             }
-            if self.alerted.contains_key(&key) && matches!(tracked.state, State::Watching { .. }) {
+            let alerted = self.alerted.contains_key(&key) || translated.is_some_and(|k| self.alerted.contains_key(&k));
+            if alerted && matches!(tracked.state, State::Watching { .. } | State::TrustFailed | State::Translated) {
                 tracked.state = State::Refused;
                 self.counts.refused += 1;
                 let connection = tracked.tuple.to_string();
                 debug!(
                     connection = connection.as_str(),
                     "suricata alerted on this connection before it was watched; it will not be trusted"
+                );
+            }
+            if translated.is_some() && !self.keeps_nat && matches!(tracked.state, State::Watching { .. } | State::TrustFailed) {
+                tracked.state = State::Translated;
+                self.counts.translated += 1;
+                let connection = tracked.tuple.to_string();
+                debug!(
+                    connection = connection.as_str(),
+                    "connection is translated by NAT, which trusted packets would skip with this backend; it will not be trusted"
                 );
             }
             match tracked.state {
@@ -268,7 +352,23 @@ impl TrustAgent {
                         });
                     }
                 }
-                State::Refused => {}
+                State::TrustFailed => {
+                    if !self.inspecting || !self.alerts_current {
+                        tracked.state = watching;
+                        continue;
+                    }
+                    if protocol == Protocol::Tcp && c.tcp_state != Some(TcpState::Established) {
+                        continue;
+                    }
+                    tracked.state = State::Trusted {
+                        until: now + self.policy.ttl,
+                    };
+                    decisions.push(Decision::Trust {
+                        tuple: tracked.tuple,
+                        packets: packets.unwrap_or_default(),
+                    });
+                }
+                State::Translated | State::Refused => {}
             }
         }
         self.tracked.retain(|key, tracked| match tracked.state {
@@ -280,15 +380,22 @@ impl TrustAgent {
             }
             _ => false,
         });
+        self.translated = self.tracked.iter().filter_map(|(key, t)| Some((t.translated?, *key))).collect();
         decisions
     }
 
-    fn apply(&mut self, privd: &mut impl Privd, decision: Decision) {
+    /// Writes a decision. A trust that fails leaves the connection to be trusted at the next check;
+    /// an expiry or revocation that fails is kept in `untrusting` and written again at every check.
+    fn apply(&mut self, privd: &mut impl Privd, decision: Decision, retry: bool) {
         match decision {
             Decision::Trust { tuple, packets } => {
                 let connection = tuple.to_string();
                 match privd.trust(&tuple) {
                     Ok(()) => {
+                        self.untrusting.remove(&Key::of(&tuple));
+                        if mem::take(&mut self.trust_failing) {
+                            info!("connections can be trusted again");
+                        }
                         self.counts.trusted += 1;
                         info!(
                             connection = connection.as_str(),
@@ -298,7 +405,23 @@ impl TrustAgent {
                             "connection trusted; its packets other than syn/fin/rst skip inspection"
                         );
                     }
-                    Err(e) => warn!(code = %Issue::TrustFailed, connection = connection.as_str(), error = %e, "cannot trust connection"),
+                    Err(e) => {
+                        if let Some(tracked) = self.tracked.get_mut(&Key::of(&tuple))
+                            && matches!(tracked.state, State::Trusted { .. })
+                        {
+                            tracked.state = State::TrustFailed;
+                        }
+                        if !mem::replace(&mut self.trust_failing, true) {
+                            warn!(
+                                code = %Issue::TrustFailed,
+                                connection = connection.as_str(),
+                                error = %e,
+                                "cannot trust connection; trying again at every check (logged once until a trust succeeds)"
+                            );
+                        } else {
+                            debug!(connection = connection.as_str(), error = %e, "cannot trust connection");
+                        }
+                    }
                 }
             }
             Decision::Expire { tuple } => {
@@ -309,12 +432,17 @@ impl TrustAgent {
                         debug!(connection = connection.as_str(), "trust expired; connection is inspected again");
                     }
                     Err(PrivdError::NotTrusted) => {}
-                    Err(e) => error!(
-                        code = %Issue::ExpireFailed,
-                        connection = connection.as_str(),
-                        error = %e,
-                        "cannot end trust; this connection skips inspection until it ends"
-                    ),
+                    Err(e) => {
+                        if !retry {
+                            error!(
+                                code = %Issue::ExpireFailed,
+                                connection = connection.as_str(),
+                                error = %e,
+                                "cannot end trust; trying again at every check, and until then this connection skips inspection"
+                            );
+                        }
+                        self.untrusting.insert(Key::of(&tuple), Decision::Expire { tuple });
+                    }
                 }
             }
             Decision::Revoke {
@@ -336,13 +464,19 @@ impl TrustAgent {
                             "suricata alerted on a trusted connection; trust revoked"
                         );
                     }
-                    Err(e) => error!(
-                        code = %Issue::RevokeFailed,
-                        connection = connection.as_str(),
-                        sid,
-                        error = %e,
-                        "suricata alerted on a trusted connection but its trust cannot be revoked; it skips inspection until it ends"
-                    ),
+                    Err(e) => {
+                        if !retry {
+                            error!(
+                                code = %Issue::RevokeFailed,
+                                connection = connection.as_str(),
+                                sid,
+                                error = %e,
+                                "suricata alerted on a trusted connection but its trust cannot be revoked; trying again at \
+                                 every check, and until then it skips inspection"
+                            );
+                        }
+                        self.untrusting.insert(Key::of(&tuple), Decision::Revoke { tuple, sid, signature, flow_id });
+                    }
                 }
             }
         }
@@ -364,6 +498,7 @@ impl TrustAgent {
             expired = counts.expired,
             revoked = counts.revoked,
             refused = counts.refused,
+            translated = counts.translated,
             trusted_now,
             interval_s = SUMMARY_INTERVAL.as_secs(),
             "automatic trust"

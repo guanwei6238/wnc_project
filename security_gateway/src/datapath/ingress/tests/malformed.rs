@@ -70,3 +70,13 @@ fn an_ipv6_packet_longer_than_the_frame_is_not_redirected() {
     frame.set_ipv6_payload_length(frame.ipv6_payload_length() + 100);
     assert_eq!(run(&core, &frame).0, NEXT, "REVIEW A7: a truncated IPv6 packet was redirected");
 }
+
+#[test]
+#[ignore = "needs CAP_BPF and CAP_NET_ADMIN"]
+fn an_ipv4_total_length_that_ends_inside_the_tcp_header_is_not_redirected() {
+    let mut core = core(Mode::Bridge);
+    trust(&mut core, Protocol::Tcp, C, S);
+    let mut frame = Frame::tcp(C, S, ACK);
+    frame.set_ipv4_total_length(20 + 10);
+    assert_eq!(run(&core, &frame).0, NEXT, "REVIEW A7: the kernel would drop a TCP header cut by the total length");
+}

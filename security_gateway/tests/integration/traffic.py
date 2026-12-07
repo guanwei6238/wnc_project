@@ -4,13 +4,21 @@
   traffic.py serve PROTO PORT REPORT     echo server; on SIGTERM writes REPORT (JSON):
                                          per client "ip:port" the messages and bytes received and
                                          the sha256 of what was received, plus every canary seen
+  traffic.py serve tcp PORT REPORT TAIL   same, and after a client closes its side it sends TAIL more
+                                         messages to that client before closing
   traffic.py send PROTO HOST PORT SPORT COUNT INTERVAL [CANARY_AT CANARY]
                                          sends COUNT messages of 200 bytes (message i is CANARY at
                                          index CANARY_AT), reads the echoes, prints JSON: sent,
                                          echoed, sha256 of what was sent
+  traffic.py halfclose HOST PORT SPORT COUNT INTERVAL TAIL
+                                         TCP: sends COUNT messages, closes its sending side (FIN)
+                                         and reads until the server closes; prints JSON: the tail
+                                         bytes after the FIN, whether they are the TAIL messages
+                                         the server sends, and whether the server's FIN arrived
 """
 import hashlib
 import json
+import os
 import select
 import signal
 import socket
@@ -28,7 +36,11 @@ def message(i, canary_at, canary):
     return (body * (SIZE // len(body) + 1))[:SIZE]
 
 
-def serve(proto, port, report):
+def tail_message(i):
+    return message(i, -1, "").replace(b"message", b"tailmsg")
+
+
+def serve(proto, port, report, tail=0):
     seen = {}
 
     def note(peer, data):
@@ -42,8 +54,9 @@ def serve(proto, port, report):
 
     def write(*_):
         out = {p: {"messages": e["messages"], "bytes": e["bytes"], "sha256": e["sha"].hexdigest(), "canaries": e["canaries"]} for p, e in seen.items()}
-        with open(report, "w") as f:
+        with open(report + ".tmp", "w") as f:
             json.dump(out, f)
+        os.replace(report + ".tmp", report)
         sys.exit(0)
 
     signal.signal(signal.SIGTERM, write)
@@ -71,6 +84,9 @@ def serve(proto, port, report):
                 continue
             data = r.recv(65535)
             if not data:
+                for i in range(tail):
+                    r.sendall(tail_message(i))
+                    time.sleep(0.01)
                 r.close()
                 del conns[r]
                 continue
@@ -113,9 +129,41 @@ def send(proto, host, port, sport, count, interval, canary_at=-1, canary=""):
     print(json.dumps({"sent": count, "bytes": count * SIZE, "echoed_bytes": echoed, "sha256": sha.hexdigest()}))
 
 
+def halfclose(host, port, sport, count, interval, tail):
+    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    s.bind(("0.0.0.0", sport))
+    s.connect((host, port))
+    s.settimeout(0.5)
+    for i in range(count):
+        s.sendall(message(i, -1, ""))
+        time.sleep(interval)
+    s.shutdown(socket.SHUT_WR)
+    received = b""
+    closed = False
+    deadline = time.time() + 10 + tail * 0.05
+    while time.time() < deadline:
+        try:
+            got = s.recv(65535)
+        except socket.timeout:
+            continue
+        if not got:
+            closed = True
+            break
+        received += got
+    s.close()
+    echo = b"".join(message(i, -1, "") for i in range(count))
+    expected = echo + b"".join(tail_message(i) for i in range(tail))
+    print(json.dumps({"received_bytes": len(received), "expected_bytes": len(expected),
+                      "intact": received == expected, "server_closed": closed}))
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "serve":
-        serve(sys.argv[2], int(sys.argv[3]), sys.argv[4])
+        serve(sys.argv[2], int(sys.argv[3]), sys.argv[4], *(int(x) for x in sys.argv[5:6]))
+    elif sys.argv[1] == "halfclose":
+        a = sys.argv[2:]
+        halfclose(a[0], int(a[1]), int(a[2]), int(a[3]), float(a[4]), int(a[5]))
     else:
         a = sys.argv[2:]
         extra = (int(a[6]), a[7]) if len(a) > 6 else ()
