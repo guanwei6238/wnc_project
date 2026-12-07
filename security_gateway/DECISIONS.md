@@ -651,6 +651,13 @@ rp_filter 不另外檢查：路由設對時 strict 模式不會擋正常流量�
 
   （µs／封包，兩輪。）省下的幾乎都在 wnc-gw：每秒不再把 5,079 筆寫成 JSON，約每秒 0.11–0.17 秒 CPU（20k × 5.7 µs、50k × 3.1 µs）。每秒還是整張讀進來檢查到期，剩下的 CeX − T 是 eBPF 本身（connend 每個封包約 1.7 µs，`tests/features/examples/connend/README.md`）加上讀表。這個實驗是同一段 pcap 重複送，連線一直有封包，建立中的 TCP 不會到期（CeX 輸出的 259–294 行是只有 SYN、5 秒到期的）；真的流量裡連線會結束，輸出的筆數是「每秒結束的連線」。原始資料 `~/datasets/throughput/incore/connend_expire/`（sha256 在 `SHA256SUMS`）。
 
+**樣本版 `var`／`std`，整數算法**（2026-12-06，開發者）〔已實作〕：
+- 問題：`var`／`std` 是母體版（除以 n），CICFlowMeter、pandas 是樣本版（除以 n−1），n 小時差很多（3 個封包差 1.5 倍）；flowend 對齊時由比對腳本換算。另外原本用 f64 算 `sumsq/n − mean²`，大的數值差異很小時兩個大數相減失去精度（CIC-DDoS2019 有 26 個 Idle Std 差到 6.1×10⁻⁶）。
+- 做法：`var`／`std` 加選填的 `"sample": true`（開發者選 A；B 是把預設改成樣本版，C 是新增 `std_sample`、`var_sample` 兩個 op）。不寫是母體版，現有的定義檔不變。選擇放在定義檔：公式還是 wnc-gw 固定的兩種，材料還是程式累加的 sum、sumsq、count，eBPF 不用改；該用哪一種看下游模型用什麼資料訓練（CICFlowMeter 產的要樣本版），只有寫定義檔的人知道。樣本版 n ≤ 1 時是 null（照 count ≤ 0 輸出 null 的規則；CICFlowMeter 的 CSV 是 0）。
+- 精度：三個輸入都是整數時，用 i128 算出精確的分子 n·sumsq − sum²，最後轉 f64 除以 n² 或 n(n−1)，只捨入一次；乘法溢位或有浮點輸入時退回 f64 公式。這部分不改變意思，所以不做成選項。
+- 驗證（Docker，2026-12-06）：單元測試（10⁹、10⁹＋1、10⁹＋2：舊公式 0，新的 2/3；樣本版 1；n＝1 是 null）。flowend 改成 `"sample": true`、比對腳本不再換算，三個片段重跑：std／var 的相同數只有增加（DDoS Idle Std 15,808 → 15,834／15,837；Wed Fwd IAT Std 28,836 → 28,850、Bwd IAT Std 28,820 → 28,848、Idle Std 28,745 → 28,850／28,850；Mon Idle Std 12,026 → 12,050／12,051），其他特徵不變。母體版的範例：window 22 個輸出 17,390 筆，`var_pop` 原本 5,606 筆、`std_pop` 8,093 筆和精確值（分數算）完全相同，改了之後全部相同（原本最大相對誤差 1.1×10⁻¹¹）；ladder 31,693 筆改前改後都和精確值相同。
+- 成本：沒有在 Pi 量。每筆每個 std 多三次 i128 乘法，和寫 JSON 比很小〔推論〕。
+
 **名稱和 enum 的 key**（2026-11-29，開發者，REVIEW B5、B6）〔已實作〕：
 - `ts_ms`、`feature` 是保留名稱，key、value、derived 用到就報錯：JSONL 每一行開頭就是這兩個 key，同名時一行裡有重複的 key，多數 parser 取後面那個，wnc-gw 寫的時間和名稱會被蓋掉。schema 的 `Name` 也加了 `not`。另一個做法是把使用者的欄位放進巢狀物件，輸出格式會變，沒有選。
 - enum 的 key 只接受標準的整數寫法（`0`、`-5`；不能有前導 0、`+`、`-0`），寫法和數字一對一，所以不會有兩種寫法對到同一個數字（開發者選 (i)；(ii) 是照樣接受、解析後發現重複才報錯）。schema 的 pattern 是 `^(0|-?[1-9][0-9]*)$`。同一個 key 寫兩次（`{"1": "a", "1": "b"}`）在讀檔時報錯：serde_json 讀 map 時預設留後面那個，schema 也看不出來。
@@ -683,7 +690,7 @@ interval = 1                  # 讀 hash／array map 的間隔，1–3600 秒，
 ```
 
 **已實作的部分**（`src/features/`，2026-11-18）：
-- `definition.rs`（定義檔、排列、`derived` 排序）、`record.rs`（解碼、per-CPU 合併：沒寫過的 CPU 副本全是 0，跳過，否則 min 永遠是 0）、`derive.rs`（13 種運算；整數加減乘保持整數、溢位和除以 0 輸出 null；var／std 是母體變異數；percentile 回傳桶的上界）。merge 是 sum、min、max、or、first（`last` 拿掉：分不出哪個 CPU 最後寫）。`ipv4`、`ipv6` 對齊到 4（C 的 `__u32`、`struct in6_addr`）。
+- `definition.rs`（定義檔、排列、`derived` 排序）、`record.rs`（解碼、per-CPU 合併：沒寫過的 CPU 副本全是 0，跳過，否則 min 永遠是 0）、`derive.rs`（13 種運算；整數加減乘保持整數、溢位和除以 0 輸出 null；var／std 預設是母體變異數，`sample` 是樣本版，整數輸入用 i128 算；percentile 回傳桶的上界）。merge 是 sum、min、max、or、first（`last` 拿掉：分不出哪個 CPU 最後寫）。`ipv4`、`ipv6` 對齊到 4（C 的 `__u32`、`struct in6_addr`）。
 - `elf.rs`（用 aya-obj 讀程式和 map 的種類、大小）、`btf.rs`（自己解析 `.BTF`：aya-obj 的 BTF 型別欄位是私有的）、`check.rs`（比對）、`load.rs`（讀檔，ELF 上限 16 MiB）。BTF 比對只對 libbpf 方式（`.maps`，`__type(key/value)`）或 aya-ebpf `#[btf_map]` 宣告的 map 有效；aya-ebpf `#[map]` 的舊式 map 沒有 BTF，只比長度（G007）。BTF 宣告的 ring buffer 有記錄型別，載入前就比；libbpf 的 ring buffer 不宣告型別，執行時才逐筆查長度。
 - doctor：每個 feature 印出 map、算出來的 offset、`derived`；代碼 G001–G010；ELF 和定義檔加進非 root 可改的檢查（A001）。Docker 驗證（`tests/features/`：一支程式四種 map）：BTF hash／per-CPU hash 通過（key 的 `pad` 成員是 G008 note）、舊式 map G007、`packets`／`bytes` 對調 G006。
 

@@ -6,11 +6,11 @@
 
 ## 結論
 
-- 〔量測〕3 個片段、56,738 條 flow（只比「整條 flow 都在片段裡」的）：76 個特徵裡 **73 個在三個片段都 ≥ 99.6% 完全相同**（用 CSV 印出來的精度比；std 換成樣本版之後），其中 63 個是 eBPF＋definition 真的算出來的，4 個 Subflow 是 Total 的重複欄、6 個 Bulk 在 CSV 全是 0（沒有實作，常數）。
+- 〔量測〕3 個片段、56,738 條 flow（只比「整條 flow 都在片段裡」的）：76 個特徵裡 **73 個在三個片段都 ≥ 99.9% 完全相同**（用 CSV 印出來的精度比；std／var 用 `"sample": true`，2026-12-06 重跑），其中 63 個是 eBPF＋definition 真的算出來的，4 個 Subflow 是 Total 的重複欄、6 個 Bulk 在 CSV 全是 0（沒有實作，常數）。
 - 〔量測〕對不上的 3 個：`Fwd Header Length`、`Bwd Header Length`、`min_seg_size_forward`。**TCP flow 100% 相同**，UDP flow 幾乎全錯：CSV 裡 UDP 的 header 長度是**抓包檔裡前一個 TCP packet 的 header 長度**（92.4%／99.8%／98.5% 的 UDP flow 用這個規則算得出 CSV 的值），是 CICFlowMeter 的 bug，和那條 flow 本身無關，不重現。
-- 〔量測〕剩下 < 0.4% 的差異有三種原因：ICMP 錯誤訊息被 CICFlowMeter 算進它引用的 TCP／UDP flow（看過 packet）、Protocol 0 flow 跟著少了這些 packet；wnc-gw 的 std 用 f64 從 sum／sumsq 算的數值誤差（≤ 6.1×10⁻⁶ 相對誤差，改用整數公式全部相同）；CSV 的 ARP frame 被當成 IPv4（`8.6.0.1-8.0.6.4`，對不到 IP packet，正確行為）。
+- 〔量測〕剩下 < 0.4% 的差異有三種原因：ICMP 錯誤訊息被 CICFlowMeter 算進它引用的 TCP／UDP flow（看過 packet）、Protocol 0 flow 跟著少了這些 packet；~~wnc-gw 的 std 用 f64 從 sum／sumsq 算的數值誤差（≤ 6.1×10⁻⁶ 相對誤差）~~ 2026-12-06 wnc-gw 改用整數算之後沒有了；CSV 的 ARP frame 被當成 IPv4（`8.6.0.1-8.0.6.4`，對不到 IP packet，正確行為）。
 - 〔量測〕`wnc-gw run`（tcpreplay 實際送 17,724 個 packet）和 `features test` 同一批 packet：1,808 條 flow 全部配得上，36 個計數／長度／flag／window 欄位 100% 相同；時間類差 median 169 µs（duration），是 replay 的時間誤差。
-- 要改 wnc-gw 的地方見最後一節：樣本版 std、std 的精度、一個程式讀多個 map、hash map 讀後刪除或閒置清除、`features test` 的時間戳。
+- 要改 wnc-gw 的地方見最後一節：~~樣本版 std、std 的精度~~（2026-12-06 做完）、一個程式讀多個 map、hash map 讀後刪除或閒置清除、`features test` 的時間戳。
 
 ## 檔案
 
@@ -46,7 +46,7 @@
 
 `ended.json`／`open.json` 的 derived（全是 wnc-gw 現有的運算）：`duration = last_us − first_us`、`duration_s = scale(1e-6)`；`pkts`、`bytes`；四個速率 `div(…, duration_s)`；每方向長度 `mean`、`std`；全方向長度的 sum／sumsq 用 `add`、`mul` 把第一個 packet 再加一次，`len_n` 從 2 開始數，然後 `mean`、`var`、`std`；`avg_pkt_size = div(len_sum, pkts)`；`down_up_int = bucket(div(bwd_pkts, fwd_pkts), [1..256])`（CSV 是整數除法，用 bucket 當 floor，只到 256）；三個 IAT、Active、Idle 的 `mean`、`std`。
 
-比對腳本另外做的（wnc-gw 做不到或不需要）：母體 std／var 換成樣本版（×√(n/(n−1))）；n＝0 的 mean／min／max、duration＝0 的速率換成 CSV 的 0／Infinity／NaN；8 個 flag 欄位對應到第一個 packet 的哪個 flag；Subflow＝Total；Bulk＝0。
+比對腳本另外做的（wnc-gw 做不到或不需要）：樣本版 std／var 在 n ≤ 1 時 wnc-gw 是 null、CSV 是 0（2026-12-06 之前是由比對腳本把母體版換算成樣本版）；n＝0 的 mean／min／max、duration＝0 的速率換成 CSV 的 0／Infinity／NaN；8 個 flag 欄位對應到第一個 packet 的哪個 flag；Subflow＝Total；Bulk＝0。
 
 ## 指令
 
@@ -90,17 +90,17 @@ bash run_docker.sh <raw.pcap> <stamped.pcap> 192.168.10.0/24   # wnc-gw run＋tc
 | 每方向長度 Max／Min／Mean／Std | 8 | 100% | ≥ 99.99% | ≥ 99.96% |
 | 全方向長度 Min／Max／Mean／Std／Variance | 5 | 100% | ≥ 99.99% | 100% |
 | 速率 | 4 | ≥ 99.95% | 99.99% | ≥ 99.93% |
-| IAT | 14 | ≥ 99.95% | ≥ 99.90% | ≥ 99.92% |
+| IAT | 14 | ≥ 99.95% | ≥ 99.99% | ≥ 99.93% |
 | Fwd／Bwd PSH／URG Flags | 4 | 100% | 100% | 100% |
 | 8 個 Flag Count | 8 | 100% | 100% | 100% |
 | Down/Up Ratio、Average Packet Size、Segment Size Avg | 4 | ≥ 99.97% | ≥ 99.99% | ≥ 99.96% |
 | Init_Win_bytes 兩個、act_data_pkt_fwd | 3 | 100% | 100% | 100% |
-| Active／Idle | 8 | ≥ 99.82%（Idle Std）| ≥ 99.64%（Idle Std）| ≥ 99.79%（Idle Std） |
+| Active／Idle | 8 | ≥ 99.95% | 100% | ≥ 99.98% |
 | Subflow（＝Total） | 4 | ≥ 99.97% | ≥ 99.99% | ≥ 99.96% |
 | Bulk（CSV 全 0，常數） | 6 | 100% | 100% | 100% |
 | Fwd／Bwd Header Length、`min_seg_size_forward` | 3 | 68.4–69.1%（TCP 100%、UDP 6.8–9.1%） | 70.1–70.2%（TCP 100%、UDP 0–0.5%） | 36.9–38.6%（TCP 100%、UDP 0.1–2.9%） |
 
-每個特徵的數字在 `~/datasets/feature_align/flowend/cmp/<片段>/features.tsv`（含 TCP／UDP／Protocol 0 分開的相同數）。std 類的差異放寬到 10⁻⁶ 相對誤差之後，Active／Idle 整組是 99.96%／100.00%／99.99%。
+每個特徵的數字在 `~/datasets/feature_align/flowend/cmp/<片段>/features.tsv`（含 TCP／UDP／Protocol 0 分開的相同數）。2026-12-06 之前（母體版由比對腳本換算、f64 公式）的結果在 `cmp_population/`：IAT ≥ 99.95%／99.90%／99.92%，Active／Idle ≥ 99.82%／99.64%／99.79%（都是 std）；改了之後 std／var 的相同數只有增加（例如 Wed 的 Idle Std 28,745 → 28,850／28,850），其他特徵不變。剩下不同的 std 和同一條 flow 的 mean、max 一起不同（上面的 ICMP 錯誤訊息等），不是算法。
 
 ## 對齊時確認的 CSV 語意〔量測〕
 
@@ -132,11 +132,11 @@ bash run_docker.sh <raw.pcap> <stamped.pcap> 192.168.10.0/24   # wnc-gw run＋tc
 
 | # | 要改什麼 | 為什麼（證據） |
 |---|---|---|
-| 1 | `var`／`std` 加樣本版（n−1），例如 `"sample": true` | CICFlowMeter 用樣本版；88.9% 的 DDoS flow 至少有一個 std 不是 0，母體版會全部不同。這次是比對腳本換算的 |
-| 2 | `var`／`std` 的輸入是整數時用整數算（`n·sumsq − sum²` 用 i128）再轉 f64 | 現在是 f64 的 `sumsq/n − mean²`，相減時失去精度：DDoS 的 26 個 Idle Std 不同（相對誤差最大 6.1×10⁻⁶），用整數公式重算 26／26 相同 |
+| 1 | ~~`var`／`std` 加樣本版（n−1），例如 `"sample": true`~~ 2026-12-06 做完（DECISIONS.md §23） | CICFlowMeter 用樣本版；88.9% 的 DDoS flow 至少有一個 std 不是 0，母體版會全部不同。這次是比對腳本換算的 |
+| 2 | ~~`var`／`std` 的輸入是整數時用整數算（`n·sumsq − sum²` 用 i128）再轉 f64~~ 2026-12-06 做完 | 現在是 f64 的 `sumsq/n − mean²`，相減時失去精度：DDoS 的 26 個 Idle Std 不同（相對誤差最大 6.1×10⁻⁶），用整數公式重算 26／26 相同 |
 | 3 | ~~一個 `[[features]]` 讀同一支程式的多個 map（或每個 map 一個輸出），而不是一個 feature 載入一次程式~~ 2026-11-30 改成同一支程式的幾個 `[[features]]` 共用一次載入（DECISIONS.md §23），`lost.json` 加成第三個 feature 就讀得到 `ENDED` 那一份的計數 | 要拿到「結束的 flow」和「還沒結束的 flow」只能寫兩個 `[[features]]`，`run` 時兩份程式都掛在 port 上（每個 packet 跑兩次、兩份 1M 筆的 hash map）；`ENDED` 那一份的 `LOST` 計數讀不到（`lost.json` 讀到的是另一份程式自己的，ring buffer 沒人讀，數字沒有意義） |
 | 4 | hash map 的「讀完刪除」或「last 時間超過 T 的讀出後刪除」 | 沒有 FIN、也沒有下一個 packet 觸發逾時的 flow 永遠留在 map 裡（eBPF 自己清要 `bpf_timer`），滿了之後新 flow 插不進去；每次讀都把整張表寫出來：60 s 的 replay 讀了 32 次，最後一次 1,604 筆，`flowend_open.jsonl` 共 27,915 筆、58 MB。「flow 結束送一筆」的用法需要 wnc-gw 端的閒置結束 |
-| 5 | `features test` 把 pcap 的時間傳給程式 | `BPF_PROG_TEST_RUN` 不帶時間，`bpf_ktime_get_ns` 是試跑當下的時間，duration、IAT、逾時都測不了；這次用「時間戳寫進 MAC」繞過。TC 可以在 `ctx_in`（`struct __sk_buff`）放 `tstamp`〔推論，沒試；XDP 沒有對應欄位〕 |
+| 5 | ~~`features test` 把 pcap 的時間傳給程式~~ 不改，見 `../README.md`「需要改 wnc-gw 的地方」1 | `BPF_PROG_TEST_RUN` 不帶時間，`bpf_ktime_get_ns` 是試跑當下的時間，duration、IAT、逾時都測不了；這次用「時間戳寫進 MAC」繞過。TC 可以在 `ctx_in`（`struct __sk_buff`）放 `tstamp`〔推論，沒試；XDP 沒有對應欄位〕 |
 | 6 | （小）兩個欄位取 min／max、n＝0 時的預設值、整數除法 | 全方向 min／max 改在 kernel 多記兩個欄位；整數除法用 `bucket` 當 floor（只到 256）；n＝0 的 0 由比對腳本補 |
 
 ## 沒有做、沒有驗證的

@@ -52,18 +52,6 @@ GROUPS = [
 ]
 
 
-def sample_std(pop, n):
-    if pop is None or n is None or n < 2:
-        return 0.0
-    return pop * math.sqrt(n / (n - 1))
-
-
-def sample_var(pop, n):
-    if pop is None or n is None or n < 2:
-        return 0.0
-    return pop * n / (n - 1)
-
-
 def stat_or_zero(r, n_field, value):
     return value if r[n_field] > 0 else 0
 
@@ -93,32 +81,32 @@ def ours(r, flags):
         "Fwd Packet Length Max": r["fwd_len_max"],
         "Fwd Packet Length Min": r["fwd_len_min"],
         "Fwd Packet Length Mean": r["fwd_len_mean"],
-        "Fwd Packet Length Std": sample_std(r["fwd_len_std"], r["fwd_pkts"]),
+        "Fwd Packet Length Std": z(r["fwd_len_std"]),
         "Bwd Packet Length Max": r["bwd_len_max"] if bwd else 0,
         "Bwd Packet Length Min": r["bwd_len_min"] if bwd else 0,
         "Bwd Packet Length Mean": z(r["bwd_len_mean"]),
-        "Bwd Packet Length Std": sample_std(r["bwd_len_std"], r["bwd_pkts"]),
+        "Bwd Packet Length Std": z(r["bwd_len_std"]),
         "Min Packet Length": r["len_min"],
         "Max Packet Length": r["len_max"],
         "Packet Length Mean": r["len_mean"],
-        "Packet Length Std": sample_std(r["len_std"], r["len_n"]),
-        "Packet Length Variance": sample_var(r["len_var"], r["len_n"]),
+        "Packet Length Std": z(r["len_std"]),
+        "Packet Length Variance": z(r["len_var"]),
         "Flow Bytes/s": r["flow_bytes_s"] if r["flow_bytes_s"] is not None else (math.inf if r["bytes"] else math.nan),
         "Flow Packets/s": r["flow_pkts_s"] if r["flow_pkts_s"] is not None else math.inf,
         "Fwd Packets/s": z(r["fwd_pkts_s"]),
         "Bwd Packets/s": z(r["bwd_pkts_s"]),
         "Flow IAT Mean": r["iat_mean"],
-        "Flow IAT Std": sample_std(r["iat_std"], r["iat_n"]),
+        "Flow IAT Std": z(r["iat_std"]),
         "Flow IAT Max": r["iat_max"],
         "Flow IAT Min": r["iat_min"],
         "Fwd IAT Total": stat_or_zero(r, "fiat_n", r["fiat_sum"]),
         "Fwd IAT Mean": z(r["fiat_mean"]),
-        "Fwd IAT Std": sample_std(r["fiat_std"], r["fiat_n"]),
+        "Fwd IAT Std": z(r["fiat_std"]),
         "Fwd IAT Max": stat_or_zero(r, "fiat_n", r["fiat_max"]),
         "Fwd IAT Min": stat_or_zero(r, "fiat_n", r["fiat_min"]),
         "Bwd IAT Total": stat_or_zero(r, "biat_n", r["biat_sum"]),
         "Bwd IAT Mean": z(r["biat_mean"]),
-        "Bwd IAT Std": sample_std(r["biat_std"], r["biat_n"]),
+        "Bwd IAT Std": z(r["biat_std"]),
         "Bwd IAT Max": stat_or_zero(r, "biat_n", r["biat_max"]),
         "Bwd IAT Min": stat_or_zero(r, "biat_n", r["biat_min"]),
         # only the first packet, which is always counted as forward
@@ -144,11 +132,11 @@ def ours(r, flags):
         "act_data_pkt_fwd": r["act_data_fwd"],
         "min_seg_size_forward": r["min_seg_fwd"],
         "Active Mean": z(r["active_mean"]),
-        "Active Std": sample_std(r["active_std"], r["active_n"]),
+        "Active Std": z(r["active_std"]),
         "Active Max": stat_or_zero(r, "active_n", r["active_max"]),
         "Active Min": stat_or_zero(r, "active_n", r["active_min"]),
         "Idle Mean": z(r["idle_mean"]),
-        "Idle Std": sample_std(r["idle_std"], r["idle_n"]),
+        "Idle Std": z(r["idle_std"]),
         "Idle Max": stat_or_zero(r, "idle_n", r["idle_max"]),
         "Idle Min": stat_or_zero(r, "idle_n", r["idle_min"]),
     }

@@ -75,7 +75,7 @@ python3 -I perpacket/compare.py ~/datasets/throughput/pcaps_cic/C17_Portscan.pca
 
 ## 需要改 wnc-gw 的地方
 
-1. **試跑沒有 pcap 的時間**：任何用時間的特徵（間隔、時間窗）都不能用 `features test` 對齊。kernel 的 `BPF_PROG_TEST_RUN` 對 skb 程式接受 `ctx_in`（`struct __sk_buff`，含 `tstamp`）〔kernel 文件，未在這裡驗證〕，wnc-gw 可以把 pcap 的時間放進 `tstamp`；但 run 時 tc ingress 的 `skb->tstamp` 在 veth 上是 0（上面量到的），程式得自己判斷「有 tstamp 用 tstamp、沒有用 ktime」，這要寫進範例和文件。XDP 的 `xdp_md` 沒有時間欄位。
+1. ~~**試跑沒有 pcap 的時間**~~（不改 wnc-gw，見 `../README.md`「需要改 wnc-gw 的地方」1）：任何用時間的特徵（間隔、時間窗）都不能用 `features test` 對齊。kernel 的 `BPF_PROG_TEST_RUN` 對 skb 程式接受 `ctx_in`（`struct __sk_buff`，含 `tstamp`）〔kernel 文件，未在這裡驗證〕，wnc-gw 可以把 pcap 的時間放進 `tstamp`；但 run 時 tc ingress 的 `skb->tstamp` 在 veth 上是 0（上面量到的），程式得自己判斷「有 tstamp 用 tstamp、沒有用 ktime」，這要寫進範例和文件。XDP 的 `xdp_md` 沒有時間欄位。
 2. **試跑每 1,000 個 packet 才讀 ring buffer**：小 ring buffer 在試跑丟的比 run 多（6.35% 留下），試跑結果不能代表 run；可以每個 packet 後都讀，或 ring buffer 的記錄數上限小於 1,000 時在 doctor／試跑提醒。
 3. **一個 `[[features]]` 只讀一個 map**：`PP_STATS`（ring 滿、`PP_LAST` 滿的次數）沒辦法輸出；ring 滿的次數只能塞進每筆記錄。見 `../README.md`。
 4. ring buffer 在 52 萬 pps 時丟 40%：要不要在 eBPF 先累積再送（Whisper 50 個一組）、或 wnc-gw 讀得更快，要等讀取端定了再量。

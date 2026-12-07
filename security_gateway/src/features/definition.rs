@@ -184,8 +184,8 @@ pub enum Op {
     Mul(usize, usize),
     Div(usize, usize),
     Mean { sum: usize, count: usize },
-    Var { sum: usize, sumsq: usize, count: usize },
-    Std { sum: usize, sumsq: usize, count: usize },
+    Var { sum: usize, sumsq: usize, count: usize, sample: bool },
+    Std { sum: usize, sumsq: usize, count: usize, sample: bool },
     Delta(usize),
     Rate(usize),
     Scale { of: usize, by: f64 },
@@ -323,6 +323,8 @@ enum FileDerived {
         sum: String,
         sumsq: String,
         count: String,
+        #[serde(default)]
+        sample: bool,
     },
     Std {
         #[schemars(with = "Name")]
@@ -330,6 +332,8 @@ enum FileDerived {
         sum: String,
         sumsq: String,
         count: String,
+        #[serde(default)]
+        sample: bool,
     },
     Delta {
         #[schemars(with = "Name")]
@@ -589,12 +593,14 @@ fn build(
         FileDerived::Mul { args, .. } => pair(args, "mul").map(|(a, b, k)| (Op::Mul(a, b), k))?,
         FileDerived::Div { args, .. } => (Op::Div(num(&args[0], "div")?, num(&args[1], "div")?), Kind::Float),
         FileDerived::Mean { sum, count, .. } => (Op::Mean { sum: num(sum, "mean")?, count: num(count, "mean")? }, Kind::Float),
-        FileDerived::Var { sum, sumsq, count, .. } => {
-            (Op::Var { sum: num(sum, "var")?, sumsq: num(sumsq, "var")?, count: num(count, "var")? }, Kind::Float)
-        }
-        FileDerived::Std { sum, sumsq, count, .. } => {
-            (Op::Std { sum: num(sum, "std")?, sumsq: num(sumsq, "std")?, count: num(count, "std")? }, Kind::Float)
-        }
+        FileDerived::Var { sum, sumsq, count, sample, .. } => (
+            Op::Var { sum: num(sum, "var")?, sumsq: num(sumsq, "var")?, count: num(count, "var")?, sample: *sample },
+            Kind::Float,
+        ),
+        FileDerived::Std { sum, sumsq, count, sample, .. } => (
+            Op::Std { sum: num(sum, "std")?, sumsq: num(sumsq, "std")?, count: num(count, "std")?, sample: *sample },
+            Kind::Float,
+        ),
         FileDerived::Delta { of, .. } => number(of, "delta").map(|(i, k)| (Op::Delta(i), k))?,
         FileDerived::Rate { of, .. } => (Op::Rate(num(of, "rate")?), Kind::Float),
         FileDerived::Scale { of, by, .. } => {

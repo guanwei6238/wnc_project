@@ -66,7 +66,7 @@ run 的參考是 gw eth0 上的抓包（時間戳和 JSON 的 `ts_ms` 是同一�
 
 ## 需要改 wnc-gw 的地方
 
-1. **entropy**：derived 沒有 log；而且 entropy 要把同一個 host 的很多個 entry（每個值一個）合起來算，現在的 derived 只能在一筆記錄裡面算，跨記錄的分組彙總做不到。兩種做法〔都未實作〕：(a) 加 `group by` 的彙總（依 key 的部分欄位分組、對 count 算 entropy）；(b) eBPF 把值分到固定 K 格、存成一個陣列欄位，derived 加一個對陣列算 entropy 的運算（和 percentile 一樣只看一筆），dst IP／port 要先 hash 到 K 格，是近似值。
+1. ~~**entropy**~~（2026-12-06 開發者決定先不做：常用的 dataset（CICFlowMeter、Zeek、CICIoT2023）都沒有時間窗和 entropy，只有 host-aggregation-ids 等個別論文用；等 edge AI 決定要用 host 時間窗類的特徵時，再量 B（陣列分 K 格）的誤差，在 A（wnc-gw 分組彙總）、B 之間選）：derived 沒有 log；而且 entropy 要把同一個 host 的很多個 entry（每個值一個）合起來算，現在的 derived 只能在一筆記錄裡面算，跨記錄的分組彙總做不到。兩種做法〔都未實作〕：(a) 加 `group by` 的彙總（依 key 的部分欄位分組、對 count 算 entropy）；(b) eBPF 把值分到固定 K 格、存成一個陣列欄位，derived 加一個對陣列算 entropy 的運算（和 percentile 一樣只看一筆），dst IP／port 要先 hash 到 K 格，是近似值。
 2. **新 key 的 delta 是 null**：計數類的欄位應該可以設定「沒有前一次就當 0」，否則每個窗新出現的值都要讀取端自己補（這次 35,574 筆）。
 3. **entry 沒人刪、每次輸出全部**：map 會滿（`timewindow_small` 插入失敗 391,201 次），輸出量隨時間一直長。時間窗最直接的做法是讀的時候順便刪：`BPF_MAP_LOOKUP_AND_DELETE_BATCH`（hash 和 per-CPU hash 都支援〔kernel 文件，未驗證〕）一次讀出並清掉，這樣讀出來的就是這一窗的值，不用 delta、不會滿、只輸出有值的 entry；代價是讀和刪之間到達的 packet 會被刪掉或算到下一窗〔推論〕。
 4. **窗的時間**：`ts_ms` 是寫 JSON 前取的，不是讀 map 的時間；要精確切窗應該記讀 map 開始的時間。

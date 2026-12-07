@@ -115,7 +115,7 @@ pcap2csv 先用 `tcpdump -C 10` 把 pcap 切成 10 MB 的小檔，每個小檔�
 
 ## 需要改 wnc-gw 的地方
 
-1. **`features test` 沒有把 pcap 的時間戳給程式**：`src/features/pcap.rs` 的 `packets()` 只回傳 frame bytes，`UserProgram::test_run` 的 `BPF_PROG_TEST_RUN` 也沒有 `ctx_in`。程式裡的 `bpf_ktime_get_ns()` 是試跑當下的時間，`Rate`、`IAT` 這類時間特徵無法用試跑驗證。這次的做法是 `pcap_stamp.py` 把時間戳寫進 frame 的前 8 bytes（MAC 位址的位置，這兩個 dataset 的特徵都不用 MAC），程式多一個 `*_pcapts` entry 去讀。建議：TC 試跑時把 pcap 時間放進 `ctx_in` 的 `__sk_buff.tstamp`（kernel 的 skb 試跑接受這個欄位，未在這台驗證），程式讀 `skb->tstamp`；XDP 的 `xdp_md` 沒有時間欄位，要另外想。
+1. ~~**`features test` 沒有把 pcap 的時間戳給程式**~~（不改 wnc-gw，見 `../README.md`「需要改 wnc-gw 的地方」1）：`src/features/pcap.rs` 的 `packets()` 只回傳 frame bytes，`UserProgram::test_run` 的 `BPF_PROG_TEST_RUN` 也沒有 `ctx_in`。程式裡的 `bpf_ktime_get_ns()` 是試跑當下的時間，`Rate`、`IAT` 這類時間特徵無法用試跑驗證。這次的做法是 `pcap_stamp.py` 把時間戳寫進 frame 的前 8 bytes（MAC 位址的位置，這兩個 dataset 的特徵都不用 MAC），程式多一個 `*_pcapts` entry 去讀。建議：TC 試跑時把 pcap 時間放進 `ctx_in` 的 `__sk_buff.tstamp`（kernel 的 skb 試跑接受這個欄位，未在這台驗證），程式讀 `skb->tstamp`；XDP 的 `xdp_md` 沒有時間欄位，要另外想。
 2. **樣本版 `std`／`var`**：`src/features/derive.rs` 的 `Moments` 是 Σx²/n − mean²（母體）。CICIoT2023（pandas）、CICFlowMeter 都是 n−1。建議 `std`／`var` 加一個參數（例如 `"ddof": 1`）。
 3. **一支程式要同時讀 ring buffer 和 map**：滿 N 的窗走 ring buffer，pcap 結束時沒滿的窗在 array map。`features test` 一次只讀一個 map（要跑兩次，`win10`／`win10p`），`run` 時每個 `[[features]]` 各自載入、各自掛一份程式（`src/features/runtime.rs` 的 `start_one`），兩個 feature 等於同一個 packet 跑兩支程式、兩份 map。部署時只要 ring buffer 就夠，所以不是必要；但 connend 需要（見 `../connend/README.md`）。
 4. 多 CPU：見上一節，是 feature program 的問題，不是 wnc-gw 的；但 doctor／文件可以提醒「全域累加器在多 CPU 下不正確」。

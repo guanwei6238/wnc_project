@@ -158,3 +158,21 @@ fn delta_of_a_signed_field_that_goes_down_is_negative() {
         "REVIEW B7: a signed field is a level that may go down, not a counter that was recreated"
     );
 }
+
+#[test]
+fn sample_variance_divides_by_count_minus_one_and_keeps_a_small_spread_of_large_values() {
+    let def = definition(
+        r#"[{"name": "var", "op": "var", "sum": "bytes", "sumsq": "sumsq", "count": "packets"},
+            {"name": "svar", "op": "var", "sum": "bytes", "sumsq": "sumsq", "count": "packets", "sample": true},
+            {"name": "sstd", "op": "std", "sum": "bytes", "sumsq": "sumsq", "count": "packets", "sample": true}]"#,
+    );
+    let big = 1_000_000_000u64;
+    let (sum, sumsq) = (3 * big + 3, 3 * big * big + 6 * big + 5);
+    let out = derived(
+        &mut plan(&def),
+        vec![entry(1, 3, sum, sumsq, 6, 0, [0; 4]), entry(2, 1, 7, 49, 6, 0, [0; 4])],
+        Instant::now(),
+    );
+    assert_eq!(out[0], [Value::Float(2.0 / 3.0), Value::Float(1.0), Value::Float(1.0)], "big, big + 1 and big + 2");
+    assert_eq!(out[1], [Value::Float(0.0), Value::Null, Value::Null], "one value has no sample variance");
+}

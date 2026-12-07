@@ -191,8 +191,8 @@ fn describe(def: &Definition, derived: &Derived) -> String {
         Op::Mul(a, b) => format!("{} * {}", n(a), n(b)),
         Op::Div(a, b) => format!("{} / {}", n(a), n(b)),
         Op::Mean { sum, count } => format!("mean({}, {})", n(sum), n(count)),
-        Op::Var { sum, sumsq, count } => format!("var({}, {}, {})", n(sum), n(sumsq), n(count)),
-        Op::Std { sum, sumsq, count } => format!("std({}, {}, {})", n(sum), n(sumsq), n(count)),
+        Op::Var { sum, sumsq, count, sample } => format!("var({}, {}, {}{})", n(sum), n(sumsq), n(count), sampled(*sample)),
+        Op::Std { sum, sumsq, count, sample } => format!("std({}, {}, {}{})", n(sum), n(sumsq), n(count), sampled(*sample)),
         Op::Delta(i) => format!("delta({})", n(i)),
         Op::Rate(i) => format!("rate({})", n(i)),
         Op::Scale { of, by } => format!("{} * {by}", n(of)),
@@ -200,6 +200,10 @@ fn describe(def: &Definition, derived: &Derived) -> String {
         Op::Percentile { of, p, .. } => format!("p{p}({})", n(of)),
         Op::Enum { of, values, .. } => format!("enum({}, {} values)", n(of), values.len()),
     }
+}
+
+fn sampled(sample: bool) -> &'static str {
+    if sample { ", sample" } else { "" }
 }
 
 #[cfg(test)]

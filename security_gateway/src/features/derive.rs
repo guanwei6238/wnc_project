@@ -12,7 +12,7 @@ enum Step {
     Sub(Arg, Arg),
     Mul(Arg, Arg),
     Div(Arg, Arg),
-    Moments { sum: Arg, sumsq: Arg, count: Arg, std: bool },
+    Moments { sum: Arg, sumsq: Arg, count: Arg, std: bool, sample: bool },
     /// The column now and where its previous value is kept.
     Delta(Arg, Option<usize>),
     Rate(Arg, Option<usize>),
@@ -61,8 +61,12 @@ impl Deriver {
                     Op::Sub(a, b) => Step::Sub(arg(*a), arg(*b)),
                     Op::Mul(a, b) => Step::Mul(arg(*a), arg(*b)),
                     Op::Div(a, b) | Op::Mean { sum: a, count: b } => Step::Div(arg(*a), arg(*b)),
-                    Op::Var { sum, sumsq, count } => Step::Moments { sum: arg(*sum), sumsq: arg(*sumsq), count: arg(*count), std: false },
-                    Op::Std { sum, sumsq, count } => Step::Moments { sum: arg(*sum), sumsq: arg(*sumsq), count: arg(*count), std: true },
+                    Op::Var { sum, sumsq, count, sample } => {
+                        Step::Moments { sum: arg(*sum), sumsq: arg(*sumsq), count: arg(*count), std: false, sample: *sample }
+                    }
+                    Op::Std { sum, sumsq, count, sample } => {
+                        Step::Moments { sum: arg(*sum), sumsq: arg(*sumsq), count: arg(*count), std: true, sample: *sample }
+                    }
                     Op::Delta(i) => Step::Delta(arg(*i), kept(*i)),
                     Op::Rate(i) => Step::Rate(arg(*i), kept(*i)),
                     Op::Scale { of, by } => Step::Scale(arg(*of), *by),
@@ -169,13 +173,8 @@ fn eval(step: &Step, row: &[Value], before: Option<&[Value]>, seconds: f64) -> V
         Step::Sub(a, b) => n(*a).zip(n(*b)).map(|(x, y)| int_op(x, y, i128::checked_sub, |p, q| p - q)),
         Step::Mul(a, b) => n(*a).zip(n(*b)).map(|(x, y)| int_op(x, y, i128::checked_mul, |p, q| p * q)),
         Step::Div(a, b) => n(*a).zip(n(*b)).filter(|(_, y)| y.float() != 0.0).map(|(x, y)| f(x.float() / y.float())),
-        Step::Moments { sum, sumsq, count, std } => (|| {
-            let count = n(*count)?.float();
-            if count <= 0.0 {
-                return None;
-            }
-            let mean = n(*sum)?.float() / count;
-            let var = (n(*sumsq)?.float() / count - mean * mean).max(0.0);
+        Step::Moments { sum, sumsq, count, std, sample } => (|| {
+            let var = variance(n(*sum)?, n(*sumsq)?, n(*count)?, *sample)?;
             Some(f(if *std { var.sqrt() } else { var }))
         })(),
         Step::Delta(a, slot) => change(*a, *slot).map(Num::value),
@@ -202,6 +201,25 @@ fn eval(step: &Step, row: &[Value], before: Option<&[Value]>, seconds: f64) -> V
         },
     };
     result.unwrap_or(Value::Null)
+}
+
+/// Divides by count, or by count − 1 for a sample. Integers give the exact numerator
+/// count·sumsq − sum², so a small spread of large values is not lost to rounding.
+fn variance(sum: Num, sumsq: Num, count: Num, sample: bool) -> Option<f64> {
+    let n = count.float();
+    if n <= 0.0 || (sample && n <= 1.0) {
+        return None;
+    }
+    if let (Num::Int(s), Num::Int(q), Num::Int(c)) = (sum, sumsq, count) {
+        let spread = c.checked_mul(q).zip(s.checked_mul(s)).and_then(|(a, b)| a.checked_sub(b));
+        let over = c.checked_mul(if sample { c - 1 } else { c });
+        if let Some((spread, over)) = spread.zip(over) {
+            return Some(spread.max(0) as f64 / over as f64);
+        }
+    }
+    let mean = sum.float() / n;
+    let var = (sumsq.float() / n - mean * mean).max(0.0);
+    Some(if sample { var * n / (n - 1.0) } else { var })
 }
 
 /// The kept columns of the previous read by key: open addressing over buffers that keep their

@@ -48,10 +48,10 @@
 
 ## 需要改 wnc-gw 的地方（證據在各目錄）
 
-1. **試跑沒有 pcap 的時間**（perpacket、ladder、timewindow）：`bpf_ktime_get_ns()` 是測試當下（試跑的間隔中位數 2.3 µs，pcap 是 408 µs），`skb->tstamp` 是 0；任何時間類特徵都只能用 run 驗證。可以把 pcap 時間放進 `BPF_PROG_TEST_RUN` 的 `ctx_in`（`__sk_buff.tstamp`）〔未驗證〕，但 run 時 veth 的 tc ingress `skb->tstamp` 也是 0（量到的），程式要自己選時間來源。
+1. ~~**試跑沒有 pcap 的時間**~~（perpacket、ladder、timewindow；2026-12-06 開發者決定不改 wnc-gw：實驗時依需要把 pcap 的時間寫進特徵用不到的 header 欄位（現在是 MAC 位址），程式多一個讀它的 entry；試跑只驗證「給定這些封包和時間，算出來的對不對」，實際的時鐘、多 CPU、GRO 用 run 和 Pi 驗證。計畫方需要標準做法時，再考慮由 wnc-gw 在每個封包前寫一個約定的全域變數（TC、XDP 都能用）。）：`bpf_ktime_get_ns()` 是測試當下（試跑的間隔中位數 2.3 µs，pcap 是 408 µs），`skb->tstamp` 是 0；任何時間類特徵都只能用 run 驗證。可以把 pcap 時間放進 `BPF_PROG_TEST_RUN` 的 `ctx_in`（`__sk_buff.tstamp`）〔未驗證〕，但 run 時 veth 的 tc ingress `skb->tstamp` 也是 0（量到的），程式要自己選時間來源。
 2. **map 的 entry 沒人刪**（firstn、ladder、timewindow）：Portscan 181 秒 84,196 條 flow，65,536 筆的 map 只追蹤得到前 65,536 條，ladder 缺 22% 快照；小 map 的版本更明顯。需要過期刪除，時間窗則適合讀的時候刪（`BPF_MAP_LOOKUP_AND_DELETE_BATCH`）。
 3. **一個 `[[features]]` 只讀一個 map，而且每個 `[[features]]` 各載入一份 ELF、map 各自一份**：程式內部的統計（ring 滿、map 滿、讀不到 header）沒辦法輸出；只能把 ring 滿的次數塞進每筆記錄（`drops`），或把計數放進同一個 map 的特殊 key（timewindow）。
-4. **entropy**：沒有 log，而且要跨記錄分組（同一個 host 的每個值各一個 entry），derived 只能在一筆裡算。
+4. ~~**entropy**~~（2026-12-06 開發者決定先不做：常用的 dataset（CICFlowMeter、Zeek、CICIoT2023）都沒有時間窗和 entropy，只有 host-aggregation-ids 等個別論文用；等 edge AI 決定要用 host 時間窗類的特徵時，再量 B（陣列分 K 格）的誤差，在 A（wnc-gw 分組彙總）、B 之間選）：沒有 log，而且要跨記錄分組（同一個 host 的每個值各一個 entry），derived 只能在一筆裡算。
 5. **新 key 的 delta 是 null**、**每次讀輸出整個 map**（timewindow：201,738 筆裡約 87,700 筆有值）。
 6. 小的：試跑每 1,000 個 packet 才讀 ring buffer（4 KiB 的 ring 只留 6.35%）；`ts_ms` 比實際讀 map 晚約 5 ms。
 
