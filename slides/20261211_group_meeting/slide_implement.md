@@ -10,7 +10,7 @@
 
 ## 0. 這次報告的定位
 
-- 日期 2026-11-13，實驗室 group meeting 的論文分享。對象：老師和實驗室同學，**不一定熟 programmable switch／P4**，背景要先講。
+- 日期 2026-12-11（原訂 2026-11-13，後來改期），實驗室 group meeting 的論文分享。對象：老師和實驗室同學，**不一定熟 programmable switch／P4**，背景要先講。
 - **純論文報告，不提 security gateway 專案**（使用者要求）。投影片、講稿都不出現 wnc-gw、Suricata、Pi、WNC、「我們的專案」。
 - 論文：Guangmeng Zhou, Zhuotao Liu, Chuanpu Fu, Qi Li, Ke Xu（Tsinghua University、Zhongguancun Laboratory）. *An Efficient Design of Intelligent Network Data Plane*. 32nd USENIX Security Symposium, 2023, pp. 6203–6220。系統名稱 NetBeacon。PDF：`assets/netbeacon_usenixsec23.pdf`。
 - 長度約 30 分鐘（2026-11-11 使用者要求講得比較詳細；沒有指定上限）。
@@ -58,12 +58,12 @@
 - 自己畫的圖（p9、p10）用 template 的 fletcher 節點，圖裡只放節點名稱和箭頭上的短標籤。
 - 每頁的字不要多：標題＋圖／表＋最多 3 個短 bullet。
 - 用 `../template.typ`，寫法參考 `../20261109_security_gateway_專案介紹_Demo/src/main.typ`；用 `../build.sh -p` 編譯並逐頁看 PNG 檢查排版（不能有溢出頁面或重疊）。
-- 標題（`title:`）：`NetBeacon 論文報告`（PDF 檔名由它決定，不要放冒號）；`date: "2026-11-13"`。封面要看得到論文全名 *An Efficient Design of Intelligent Network Data Plane*、作者與「USENIX Security 2023」（template 的封面沒有欄位的話，在封面後自己加文字，或用 template 能做到的方式；不要改 `../template.typ`）。
+- 標題（`title:`）：`NetBeacon 論文報告`（PDF 檔名由它決定，不要放冒號）；`date: "2026-12-11"`。封面要看得到論文全名 *An Efficient Design of Intelligent Network Data Plane*、作者與「USENIX Security 2023」（template 的封面沒有欄位的話，在封面後自己加文字，或用 template 能做到的方式；不要改 `../template.typ`）。
 
 ## 3. 每頁規格
 
 ### 章節頁（不編號，共 5 張）
-- 用 `= 章節名` 產生：Introduction（p1–p2 前）、Motivation（p3–p4 前）、Design（p5–p10 前）、Evaluation（p11–p14 前）、Conclusion（p15–p16 前）。
+- 用 `= 章節名` 產生：Introduction（p1–p2 前）、Motivation（p3–p4 前）、Design（p5–p10 前）、Evaluation（p11–p14 前）、Conclusion（p15 前）。
 - 當場講各一句話帶過。
 
 ### 封面（不編號）
@@ -125,7 +125,7 @@
 - 圖：自己畫的流程（fletcher），**沒有獨立的「算 index」節點**：
   `new flow` → `long-short 分類（per-packet features）` → `short`：`不存 state，只用 per-packet features 分類`；`long`：`H(5-tuple) % N 對到的 register 空的，或舊 flow 已判定／逾時？` → 是：`佔用 register，算 flow-level features`；否：`退回 per-packet features`
 - 投影片沒有 bullet（原本的「80th percentile 當分界」「collision 時不搶還在分析中的 flow」已拿掉，改在當場講）。
-- 當場講：register 數量有限（實驗用 65,536 個）。每個 packet 一進來都先算 index ＝ H(5-tuple) % N，用它找到 register、比對裡面存的 flow ID，才知道是不是已經有 state 的 flow；新 flow 才走圖上的路徑。long-short 模型只看單一 packet 的 per-packet features，long／short 用訓練集 flow 長度的 80th percentile 分，訓練時取每條 flow 的前 7 個 packet 當樣本、P2P accuracy 82%。short：不存 state。long：才看 register 能不能佔用（空的，或舊 flow 已判定／逾時），不能就退回 per-packet features，不搶還在分析中的 flow。Fig. 10 顯示只對超過 8 或 16 個 packet 的 flow 用 flow-level features，整體 accuracy 和全部都用很接近。
+- 當場講（2026-12-09 改成流程）：先講為什麼要管（register 有限，65,536）→ 1. 每個 packet 先算 index、比對 flow ID，不是自己的才走圖 → 2. long-short 分類（80th percentile；P2P 前 7 個 packet、82%）→ 3. short 不存 state（Fig. 10 的理由）→ 4. long 且那一格空的／已判定／逾時就佔用 → 5. 被還在分析的 flow 佔著就不搶、退回 per-packet features → 收尾：退回的兩種 flow 用 per-packet 分類模型；沒拿到 register 的 flow 每個 packet 都會再走一次（依 Alg. 1 推得）。
 - 講稿補充要說明：這張圖把順序簡化了（index 其實每個 packet 都先算，依 Alg. 1 第 1–2 行）。
 
 ### p9　Integrated data plane processing logic（Alg. 1）
@@ -187,20 +187,6 @@
 - 一行（標明是報告人的話）：「報告人的觀察：兩種攻擊與緩解都只有文字討論，沒有實驗」。
 - 小字一行：「Table 5　FPR／FNR：covert channel 8.8%／10.9%　DDoS 0.7%／0.05%」（**沒有 P2P、沒有寫 per-packet**）。
 - 當場講：stealth attack 正好打在 p9 的機制上：判定之後不再看。作者認為攻擊者要先探測參數、有門檻。因為硬體限制，模型和 feature 都受限，論文說這可能影響複雜任務的 accuracy。Table 5 論文沒標明是 per-packet 還是 flow-level，從上下文看應該是 per-packet 的數字。P2P 的三個數字（7.6%／12%／14.7%）只留在講稿補充備查。
-
-### p16　Conclusion 與討論
-- 兩欄：
-  - **論文的結論**（§10，PDF p.15）：model accuracy 與 model representation efficiency 都超過 prior art，靠三個設計：(i) multi-phase sequential model、(ii) efficient model representation、(iii) stateful storage management
-  - **討論（報告人的問題）**：
-    1. 判定後不再檢查 → 中途變惡意的 flow 會漏多少？（沒有量）
-    2. maximum flow length limit 設多少？到期後是重新分析還是直接放行？
-    3. determination threshold 要依硬體資源決定，能不能依負載動態調整？（投影片沒有括號說明；論文每個 phase 各有一個 threshold，Appendix C 說可以不停機更新，但只比較了 0.7 和 0.8 兩個值，沒有做動態調整，這些放講稿補充）
-    4. flow class table 的大小與 FIFO／LRU 對 accuracy 的影響沒有評估
-- 當場講：這四點是報告人讀完的看法，不是論文的內容，要講清楚。貢獻第 3 點補一句：論文用的詞是 potentially，超過 register 數的 flow 是退回 per-packet features，不是每條都有 flow-level features。
-
-### Q&A（不編號）
-
----
 
 ## 4. 講稿（`逐字稿.md`）的格式
 
@@ -270,3 +256,19 @@
 - **p11**：講稿介紹 baseline 的地方補上 Mousika 和 NetBeacon 的關係（同一類做法、都用 tree；模型不同：BDT 對 RF／XGB；baseline 是作者重做的版本），投影片沒動。「所以和它比」是報告人的推論。
 - **p4**：講稿開頭改成「論文做了一個實驗，說明加入 flow-level features 之後分類的 accuracy 會變高」，看圖之前先用三句講實驗怎麼做（三個任務各訓練兩個 decision tree、feature 數量一樣）；在講代價之前加一句論文的 Design Goals（p.4 §2.2）。投影片沒動。
 - 投影片（`src/main.typ`）這一輪只改了 p2 的表和 p3 表下三行，其他頁沒有動；兩處的內容分別出自 §2.1 和 §1、§2.2，主 agent 直接對過原文，沒有另跑驗證 subagent。
+
+## 9. 改期與拿掉 p16（2026-12-09）
+
+- 報告日期從 2026-11-13 改成 **2026-12-11**：封面 `date:`、講稿開頭、資料夾名稱（`20261113_group_meeting` → `20261211_group_meeting`）一起改。`user_draft.md` 是使用者的原始草稿，日期沒有改。
+- **拿掉 p16（Conclusion 與討論）**，使用者說不需要。投影片剩 22 頁（封面、5 張章節頁、p1–p15、Q&A）；Conclusion 章節只剩 p15，報告在 p15 結束。原本 p16 補充裡的論文結論出處和四個問題的查證，移到講稿 Q&A 的補充，當被問到時的備答。
+- 前面 §7 寫的「不是論文的話留在投影片上的有兩處」現在只剩 p15 的「報告人的觀察」。
+- **p8 講稿**（2026-12-09）：使用者要求改寫成流程，改成 1–5 步，第 1 步補上圖省略的「先算 index、比對 flow ID」；內容沒有新增事實，「每個 packet 都會再走一次」原本就在 p10 講稿與補充（依 Alg. 1 推得）。投影片沒動。
+- **p11、p12 講稿**（2026-12-09）：五個版本的介紹從 p11 移到 p12，在講結果前先講「怎麼看這張圖」（縱軸起點不同、network load 的意思、五根柱子由左到右、相鄰兩根各看一件事）；「Ideal 是唯一用模擬的」跟著移到 p12。p11 只留 Mousika 與 load 的定義。投影片沒動。
+
+## 10. 講稿精簡與加回 Conclusion（2026-12-11）
+
+- **p6**：三個 bullet 移到 Fig. 5 上面，先講設計再看圖；講稿同步。
+- **p7**：圖說改成「leaf 5：ternary 要 48 個 entry（8 × 1 × 6）→ model table 只要 1 個，範圍不再相乘」；講稿補一句 48 對 1 不是整體省多少，整體看 p13。
+- **p11、p14 講稿**：p11 精簡成只講用了什麼（拿掉「不是模擬」等否定句、inference point 和 testing flow 數）；p14 補上 mirror 的原因（packet 只能往後走、class 在前面 stage 的 register）、兩種會 mirror 的情況、1/16 的來由，以及 register 少時 flow 退回 per-packet 模型這一步。投影片沒動。
+- **p15 講稿**：投影片只剩攻擊與緩解的表，講稿拿掉已不在投影片上的「報告人的觀察」那一行和 Table 5、flow-level 的數字（都留在補充）。
+- **加回 p16 Conclusion**：12/09 拿掉過（§9），使用者 12/11 看完覺得缺結論，同意加回。內容出自 §10 Conclusion 的三個設計，加上 Fig. 13（14–38%、接近 Ideal）、§1／§7.3（最多少 75%）、§7.4（line rate）的數字；出處寫在講稿第 16 頁補充。原本放在 Q&A 補充的論文結論出處移到第 16 頁補充。投影片共 23 頁。

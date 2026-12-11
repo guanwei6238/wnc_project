@@ -7,7 +7,7 @@
     Guangmeng Zhou, Zhuotao Liu, Chuanpu Fu, Qi Li, Ke Xu \
     #text(size: 0.9em)[Tsinghua University、Zhongguancun Laboratory \ 32nd USENIX Security Symposium, 2023]
   ],
-  date: "2026-11-13",
+  date: "2026-12-11",
 )
 
 // ---- 本報告用的小工具 ----
@@ -159,14 +159,14 @@
 == (i) Multi-phase sequential model
 
 #v(0.1em)
-#paperfig("../assets/fig05_single_vs_multi.png", [Fig. 5], width: 21cm)
-
-#v(0.4em)
 #bullets(width: 90%)[
   - 在 flow 的第 n 個 packet（inference point）各用一個模型推論
   - 其他 packet 沿用最近一次的結果
   - 機率 ≥ determination threshold → 提前判定這條 flow
 ]
+
+#v(0.4em)
+#paperfig("../assets/fig05_single_vs_multi.png", [Fig. 5], width: 21cm)
 
 == (ii) Model representation：range marking
 
@@ -174,7 +174,7 @@
 #paperfig("../assets/fig06_range_marking.png", [Fig. 6], height: 10.3cm)
 
 #v(0em)
-#align(center)[#text(size: 0.9em)[leaf 5 用 ternary matching 要 #hl[48] 個 entry → NetBeacon 每個 leaf 在 model table 只要 #hl(color: c-good)[1] 個]]
+#align(center)[#text(size: 0.9em)[leaf 5：ternary 要 #hl[48] 個 entry（8 × 1 × 6）→ model table 只要 #hl(color: c-good)[1] 個，範圍不再相乘]]
 
 == (iii) Stateful storage management
 
@@ -327,41 +327,17 @@
   ]
 ]
 
-#v(0.8em)
-#align(center)[#punch[報告人的觀察：兩種攻擊與緩解都只有文字討論，沒有實驗]]
-
-#v(0.8em)
-#align(center)[
-  #note[Table 5　FPR／FNR：covert channel 8.8%／10.9%　DDoS 0.7%／0.05%]
-]
-
-== Conclusion 與討論
+== Conclusion
 
 #v(0.3em)
-#grid(
-  columns: (1fr, 1.15fr), column-gutter: 2em, align: top,
-  [
-    #text(weight: "bold", fill: c-stage3)[論文的結論]
-    #v(0.3em)
-    #set text(size: 1em)
-    #set par(leading: 0.6em)
-    model accuracy 與 model representation efficiency 都超過 prior art，靠三個設計：
-    #set enum(numbering: "(i)")
-    + multi-phase sequential model
-    + efficient model representation
-    + stateful storage management
-  ],
-  [
-    #text(weight: "bold", fill: c-stage3)[討論（報告人的問題）]
-    #v(0.3em)
-    #set text(size: 1em)
-    #set par(leading: 0.6em)
-    #set enum(spacing: 0.9em)
-    + 判定後不再檢查 → 中途變惡意的 flow 會漏多少？（沒有量）
-    + maximum flow length limit 設多少？到期後是重新分析還是直接放行？
-    + determination threshold 要依硬體資源決定，能不能依負載動態調整？
-    + flow class table 的大小與 FIFO／LRU 對 accuracy 的影響沒有評估
-  ],
-)
+#bullets(width: 80%)[
+  - 讓 switch 上的 tree model 能用 flow-level features
+  - 三個設計
+    - multi-phase sequential model
+    - range marking
+    - stateful storage management
+  - accuracy 比 Mousika 高 #hl(color: c-good)[14–38%]，接近 Ideal
+  - table entry 最多少 #hl(color: c-good)[75%]，跑在 line rate
+]
 
 #focus-slide[Q&A]
