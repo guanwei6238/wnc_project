@@ -1376,6 +1376,12 @@ fn check_access(config: &Config) -> Vec<Finding> {
             }
         }
     }
+    for feature in &config.feature_specs {
+        let path = feature.spec.as_path();
+        if !files.iter().any(|(p, _)| *p == path) {
+            files.push((path, "feature spec"));
+        }
+    }
     let rows: Vec<AccessRow> = files
         .into_iter()
         .map(|(path, used_as)| AccessRow {

@@ -4,10 +4,12 @@ use std::os::fd::{AsFd, AsRawFd, RawFd};
 
 use aya::maps::{Map, MapData, RingBuf};
 use aya::programs::{LinkOrder, SchedClassifier, TcAttach, TcAttachType, Xdp, XdpMode};
-use aya::{Ebpf, EbpfLoader};
+use aya::Ebpf;
 use tokio::io::unix::AsyncFd;
 
-use super::error_chain;
+pub use aya::maps::Map as BpfMap;
+
+use super::{ObjectOptions, error_chain};
 
 const BPF_MAP_LOOKUP_ELEM: libc::c_long = 1;
 const BPF_MAP_UPDATE_ELEM: libc::c_long = 2;
@@ -68,7 +70,11 @@ pub struct UserProgram {
 
 impl UserProgram {
     pub fn load(elf: &[u8], entry: &str, attach: Attach) -> Result<Self, UserProgramError> {
-        let mut ebpf = EbpfLoader::new().load(elf).map_err(|e| UserProgramError::Object(error_chain(&e)))?;
+        Self::load_with(elf, entry, attach, ObjectOptions::default())
+    }
+
+    pub fn load_with(elf: &[u8], entry: &str, attach: Attach, options: ObjectOptions<'_>) -> Result<Self, UserProgramError> {
+        let mut ebpf = options.loader().load(elf).map_err(|e| UserProgramError::Object(error_chain(&e)))?;
         let load_error = |e: &dyn std::error::Error| UserProgramError::Load { name: entry.to_string(), error: error_chain(e) };
         let program = ebpf.program_mut(entry).ok_or_else(|| UserProgramError::NoProgram(entry.to_string()))?;
         let id = match attach {
@@ -128,8 +134,24 @@ impl UserProgram {
         Ok(attr.retval)
     }
 
+    pub fn take_map(&mut self, name: &str) -> Result<BpfMap, UserProgramError> {
+        self.ebpf.take_map(name).ok_or_else(|| UserProgramError::NoMap(name.to_string()))
+    }
+
     pub fn take_table(&mut self, name: &str, key_size: usize, value_size: usize, per_cpu: bool) -> Result<Table, UserProgramError> {
-        let data = match self.ebpf.take_map(name).ok_or_else(|| UserProgramError::NoMap(name.to_string()))? {
+        let map = self.ebpf.take_map(name).ok_or_else(|| UserProgramError::NoMap(name.to_string()))?;
+        Table::from_map(map, name, key_size, value_size, per_cpu)
+    }
+
+    pub fn take_ring(&mut self, name: &str) -> Result<Ring, UserProgramError> {
+        let map = self.ebpf.take_map(name).ok_or_else(|| UserProgramError::NoMap(name.to_string()))?;
+        Ring::from_map(map, name)
+    }
+}
+
+impl Table {
+    pub fn from_map(map: BpfMap, name: &str, key_size: usize, value_size: usize, per_cpu: bool) -> Result<Self, UserProgramError> {
+        let data = match map {
             Map::HashMap(d) | Map::LruHashMap(d) | Map::PerCpuHashMap(d) | Map::PerCpuLruHashMap(d) => d,
             Map::Array(d) | Map::PerCpuArray(d) => d,
             _ => return Err(UserProgramError::MapKind(name.to_string())),
@@ -140,7 +162,7 @@ impl UserProgram {
             1
         };
         let slot = if per_cpu { value_size.next_multiple_of(8) } else { value_size };
-        Ok(Table {
+        Ok(Self {
             data,
             key_size,
             value_size,
@@ -153,12 +175,6 @@ impl UserProgram {
             seen: Vec::new(),
         })
     }
-
-    pub fn take_ring(&mut self, name: &str) -> Result<Ring, UserProgramError> {
-        let map = self.ebpf.take_map(name).ok_or_else(|| UserProgramError::NoMap(name.to_string()))?;
-        let ring = RingBuf::try_from(map).map_err(|_| UserProgramError::MapKind(name.to_string()))?;
-        Ok(Ring { ring })
-    }
 }
 
 pub struct Ring {
@@ -166,6 +182,11 @@ pub struct Ring {
 }
 
 impl Ring {
+    pub fn from_map(map: BpfMap, name: &str) -> Result<Self, UserProgramError> {
+        let ring = RingBuf::try_from(map).map_err(|_| UserProgramError::MapKind(name.to_string()))?;
+        Ok(Self { ring })
+    }
+
     pub fn into_async(self) -> io::Result<AsyncFd<Self>> {
         // SAFETY: the fd belongs to the RingBuf inside self, so it stays open and the same for as
         // long as the AsyncFd owns self, and as_raw_fd always returns it.
@@ -311,7 +332,7 @@ impl Table {
                 ..Default::default()
             };
             let done = match bpf_syscall(BPF_MAP_LOOKUP_BATCH, &mut attr) {
-                Ok(()) => false,
+                Ok(_) => false,
                 Err(e) if e.raw_os_error() == Some(libc::ENOENT) => true,
                 // A hash bucket holds more entries than fit: ask for more at once, unless that
                 // would pass the limit.
@@ -422,7 +443,7 @@ fn next_key(fd: RawFd, key: Option<&[u8]>, next: &mut [u8]) -> io::Result<bool> 
         ..Default::default()
     };
     match bpf_syscall(BPF_MAP_GET_NEXT_KEY, &mut attr) {
-        Ok(()) => Ok(true),
+        Ok(_) => Ok(true),
         Err(e) if e.raw_os_error() == Some(libc::ENOENT) => Ok(false),
         Err(e) => Err(e),
     }
@@ -436,7 +457,7 @@ fn lookup(fd: RawFd, key: &[u8], value: &mut [u8]) -> io::Result<bool> {
         ..Default::default()
     };
     match bpf_syscall(BPF_MAP_LOOKUP_ELEM, &mut attr) {
-        Ok(()) => Ok(true),
+        Ok(_) => Ok(true),
         Err(e) if e.raw_os_error() == Some(libc::ENOENT) => Ok(false),
         Err(e) => Err(e),
     }
@@ -450,14 +471,14 @@ fn lookup_and_delete(fd: RawFd, key: &[u8], value: &mut [u8]) -> io::Result<bool
         ..Default::default()
     };
     match bpf_syscall(BPF_MAP_LOOKUP_AND_DELETE_ELEM, &mut attr) {
-        Ok(()) => Ok(true),
+        Ok(_) => Ok(true),
         Err(e) if e.raw_os_error() == Some(libc::ENOENT) => Ok(false),
         Err(e) => Err(e),
     }
 }
 
 /// False when `flags` is BPF_NOEXIST and the key is already there.
-fn update(fd: RawFd, key: &[u8], value: &[u8], flags: u64) -> io::Result<bool> {
+pub(super) fn update(fd: RawFd, key: &[u8], value: &[u8], flags: u64) -> io::Result<bool> {
     let mut attr = ElemAttr {
         map_fd: fd as u32,
         key: key.as_ptr() as u64,
@@ -466,7 +487,7 @@ fn update(fd: RawFd, key: &[u8], value: &[u8], flags: u64) -> io::Result<bool> {
         ..Default::default()
     };
     match bpf_syscall(BPF_MAP_UPDATE_ELEM, &mut attr) {
-        Ok(()) => Ok(true),
+        Ok(_) => Ok(true),
         Err(e) if e.raw_os_error() == Some(libc::EEXIST) => Ok(false),
         Err(e) => Err(e),
     }
@@ -498,9 +519,10 @@ struct TestRunAttr {
 /// map's key_size and value_size (per-CPU values: one 8-byte aligned slot per possible CPU),
 /// `count` of each for a batch and batch tokens of at least the key size and 8 bytes, test
 /// packets with data_size_in, and no output buffers for test runs.
-fn bpf_syscall<T>(cmd: libc::c_long, attr: &mut T) -> io::Result<()> {
+/// Returns what the syscall returns (a new fd for BPF_PROG_LOAD).
+pub(super) fn bpf_syscall<T>(cmd: libc::c_long, attr: &mut T) -> io::Result<libc::c_long> {
     let ret = unsafe { libc::syscall(libc::SYS_bpf, cmd, attr as *mut T, size_of::<T>() as libc::c_uint) };
-    if ret < 0 { Err(io::Error::last_os_error()) } else { Ok(()) }
+    if ret < 0 { Err(io::Error::last_os_error()) } else { Ok(ret) }
 }
 
 #[cfg(test)]

@@ -16,5 +16,5 @@ for line in sys.stdin:
         print(m["executable"])')
 [ -n "$BIN" ] || { echo "error: cannot build the test binary" >&2; exit 1; }
 
-docker run --rm --entrypoint /t --cap-drop ALL --cap-add BPF --cap-add NET_ADMIN \
+docker run --rm --entrypoint /t -e COST_ROUNDS -e COST_PARTS -e SPEC_STATS -e SPEC_CASES -e SPEC_TIMES --cap-drop ALL --cap-add BPF --cap-add NET_ADMIN \
   -v "$BIN":/t:ro "$IMAGE" --ignored --test-threads=1 "$@"

@@ -33,6 +33,32 @@
 # `wnc-gw doctor` explains what the chosen mode does not protect against.
 # protection = "ids"
 
+# Built-in features: feature code compiled into the core eBPF program, so no
+# program of your own is needed. Each name is one output (one map), written as
+# JSON lines to /var/log/wnc-gw/features/<name>.jsonl like a [[features]] entry
+# (whose names must differ). Listing any output of a feature switches that
+# feature on; the maps of the features left off are created at the smallest
+# size. They run at tcx ingress before the trust lookup, so they see every
+# packet that arrives, trusted or not, including ones dropped later. With none
+# listed (the default) the core program has no feature code at all.
+#   perpacket       one record per packet (size, flags, gap to the source's
+#                   previous packet)
+#   firstn          the IP and TCP/UDP headers of each flow's first 5 packets
+#   ladder          per-flow size and gap statistics at packet 1, 2, 4, 8, ...
+#   timewindow      per-source counts by destination, port, size and gap
+#                   (read every 10 s)
+#   window          statistics over every 10 packets on the port
+#   window_partial  the window being filled (read every 1 s)
+#   flowend_ended   a CICFlowMeter-style flow record when a flow ends
+#   flowend_open    the flows not ended yet (read every 1 s)
+#   flowend_lost    flows that could not be recorded (read every 10 s)
+#   connend_ended   a Zeek conn.log-style record when a connection ends
+#   connend_conns   connections whose idle timeout has passed (read every 1 s)
+#   connend_stats   connend's counters (read every 10 s)
+# perpacket and timewindow share one map of each source's last packet time, and
+# with ladder on, firstn takes the flow's packet count from ladder's map.
+# builtin_features = ["flowend_ended", "connend_ended"]
+
 [ports]
 # Each port is selected by interface name or by MAC address:
 #   - name: as shown by `ip link` or `wnc-gw show interfaces`, e.g. "eth0"
@@ -187,4 +213,18 @@
 # xdp_mode = "native"
 # Seconds between reads of a hash or array map (default: 1, 1 to 3600). A
 # ringbuf is read as records arrive.
+# interval = 1
+
+# A feature described by a JSON spec instead of a program of your own: wnc-gw
+# builds its eBPF side from the spec and runs it in the core program at tcx
+# ingress, before the trust lookup (so no program, entry, definition, hook or
+# xdp_mode). Start a spec with `wnc-gw features init <file> --ring`, `--table`
+# or `--from <built-in>`, check it with `wnc-gw features check <file>`, and list
+# the packet fields it can use with `wnc-gw features sources`. At most 4 ring
+# specs and 4 table specs.
+# [[features]]
+# name = "events"
+# The spec (absolute path).
+# spec = "/etc/wnc-gw/features/events.json"
+# Seconds between reads of a table spec (default: 1, 1 to 3600).
 # interval = 1

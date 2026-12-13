@@ -1,0 +1,10 @@
+#!/bin/bash
+# wnc-gw-builtin — deployed on the Pi as /tmp/wncgw/builtin_exp/wrap/wnc-gw; planb_pi.sh starts it through GW=
+#   before `run`: the builtin_features line of $FEATS goes to the top of the setting.toml planb_pi.sh just wrote (a top-level
+#   key must come before every table), the rest ([[features]]) is appended; then execs main's wnc-gw, or $GWBIN (the unshared build)
+if [ "$1" = -c ] && [ "$3" = run ] && [ -n "$FEATS" ]; then
+  top=$(grep '^builtin_features' "$FEATS")
+  [ -n "$top" ] && sed -i "1i $top" "$2"
+  grep -v '^builtin_features' "$FEATS" >> "$2"
+fi
+exec ${GWBIN:-/tmp/wncgw/builtin_exp/wnc-gw} "$@"

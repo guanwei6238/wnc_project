@@ -1,0 +1,8 @@
+{
+  "map": "FN_EVENTS",
+  "value": [{"name": "saddr", "type": "ipv4"}, {"name": "daddr", "type": "ipv4"},
+    {"name": "sport", "type": "u16", "endian": "big"}, {"name": "dport", "type": "u16", "endian": "big"},
+    {"name": "proto", "type": "u8"}, {"name": "index", "type": "u8"}, {"name": "ip_len", "type": "u8"},
+    {"name": "l4_len", "type": "u8"}, {"name": "drops", "type": "u32"},
+    {"name": "ip", "type": "u8", "len": 60}, {"name": "l4", "type": "u8", "len": 60}]
+}

@@ -83,6 +83,8 @@ sudo bash cost_pi.sh cpu; sudo bash cost_pi.sh stats
 
 ## 寫 eBPF 時發現的 verifier 限制（沒有 CAP_PERFMON 時）
 
+2026-12-13 做 feature spec 的通用程式時又碰到七種（同一條指令的指標偏移要一致、不同 map 不能共用同一條指令、ring reserve 大小要常數、map value 偏移的比較要比到同一個暫存器、atomic 要對齊、spilled pointer 被部分覆寫、分支合併不了的複雜度），解法記在 `security_gateway/DECISIONS.md` §26「步驟 2」。
+
 筆電容器只給 CAP_NET_ADMIN、CAP_BPF，和之後的 privd 一樣沒有 CAP_PERFMON（架構 §3）。這時 verifier 不允許某些指標運算，Rust 寫起來很自然的兩種寫法會被拒絕（Pi 用 root 有全部權限，不會發現）：
 - **先把 struct 清成 0 再填欄位**：被編成逐 byte 的 memset 迴圈（`R5 tried to add from different maps, paths or scalars`）。改成每個欄位先讀出來，最後一次組成 struct；連 `[u8; 3]` 的 pad 也會變 memset，key 裡不要放 byte 陣列。
 - **變數 offset 讀封包**（IPv4 的 header 長度）：編譯器產生 `scalar += pkt`（`pointer arithmetic with it prohibited for !root`）。常見的位置（沒有 option 的 IPv4 在 34、IPv6 在 54）用固定 offset 直接讀，其他用 `bpf_skb_load_bytes`（`ctx.load()`）。

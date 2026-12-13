@@ -159,3 +159,14 @@ fn ipv4_options_are_skipped_to_find_the_ports() {
     assert_eq!(run(&core, &syn).0, NEXT, "the flags are found after the options too");
     assert!(flow(&mut core, &t).is_none());
 }
+
+/// LAN is interface 2 and WAN is loopback, where BPF_PROG_TEST_RUN delivers every packet, so both
+/// packets here arrive from the WAN side.
+#[test]
+#[ignore = "needs CAP_BPF and CAP_NET_ADMIN"]
+fn a_packet_with_the_lan_host_s_address_that_arrives_on_wan_goes_to_the_kernel() {
+    let mut core = CoreProgram::load(&[OTHER_PORT, LOOPBACK], Mode::Bridge).unwrap();
+    trust(&mut core, Protocol::Tcp, C, S);
+    assert_eq!(run(&core, &Frame::tcp(S, C, ACK)).0, REDIRECT, "test setup: the server's reply arrives on WAN");
+    assert_eq!(run(&core, &Frame::tcp(C, S, ACK)).0, NEXT, "NOTE T6: a packet with the LAN host's source address that arrives on WAN is redirected into the LAN");
+}

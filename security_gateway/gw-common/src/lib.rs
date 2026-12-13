@@ -1,5 +1,7 @@
 #![no_std]
 
+pub mod spec;
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 #[cfg_attr(feature = "user", derive(Debug, PartialEq, Eq, Hash))]

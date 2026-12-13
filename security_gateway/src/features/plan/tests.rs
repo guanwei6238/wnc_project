@@ -126,3 +126,51 @@ proptest::proptest! {
         }
     }
 }
+
+fn u64s(values: &[u64]) -> Vec<u8> {
+    values.iter().flat_map(|v| v.to_le_bytes()).collect()
+}
+
+const EXPIRE_WITH_DELTA: &str = r#"{"map": "M", "key": [{"name": "k", "type": "u64"}],
+    "value": [{"name": "packets", "type": "u64"}, {"name": "deadline", "type": "u64"}],
+    "expire": "deadline", "derived": [{"name": "d", "op": "delta", "of": "packets"}]}"#;
+
+#[test]
+fn expire_with_delta_is_refused() {
+    assert!(Definition::parse(EXPIRE_WITH_DELTA).is_err(), "NOTE J1: expire with delta is accepted");
+}
+
+#[test]
+fn delta_of_an_expired_entry_is_not_taken_from_an_earlier_flow() {
+    let Ok(definition) = Definition::parse(EXPIRE_WITH_DELTA) else { return };
+    let mut plan = Plan::new(&definition, "flows", false, false);
+    // run passes only the expired entries and deletes each one. Key 7 expires with 100 packets; a
+    // new flow with the same key expires at the next read with 130.
+    plan.round(&Entries(vec![(u64s(&[7]), vec![u64s(&[100, 1])])]), Instant::now());
+    assert!(json(&plan).contains(r#""d":null"#), "the first flow's only record has no delta");
+    plan.round(&Entries(vec![(u64s(&[7]), vec![u64s(&[130, 1])])]), Instant::now());
+    assert!(json(&plan).contains(r#""d":null"#), "NOTE J1: the delta is 130 - 100, against a flow that was deleted: {}", json(&plan));
+}
+
+/// Whether an entry with these deadlines on two CPUs has expired at 1500, or None if the
+/// definition is refused.
+fn expired_with(merge: &str, deadlines: [u64; 2]) -> Option<bool> {
+    let text = format!(
+        r#"{{"map": "M", "key": [{{"name": "k", "type": "u64"}}],
+            "value": [{{"name": "deadline", "type": "u64", "merge": "{merge}"}}], "expire": "deadline"}}"#
+    );
+    let plan = Plan::new(&Definition::parse(&text).ok()?, "f", true, false);
+    Some(plan.expired(&Entries(vec![(u64s(&[7]), deadlines.iter().map(|d| u64s(&[*d])).collect())]), 0, 1500))
+}
+
+#[test]
+fn a_per_cpu_entry_expires_when_every_cpu_s_deadline_has_passed_and_not_before() {
+    assert_eq!(expired_with("max", [1000, 1200]), Some(true));
+    assert_eq!(expired_with("max", [1000, 9000]), Some(false));
+    for merge in ["sum", "or"] {
+        assert_ne!(expired_with(merge, [1000, 1200]), Some(false), "NOTE J2: merge {merge} never expires the entry");
+    }
+    for merge in ["min", "first"] {
+        assert_ne!(expired_with(merge, [1000, 9000]), Some(true), "NOTE J2: merge {merge} expires an entry another CPU still updates");
+    }
+}

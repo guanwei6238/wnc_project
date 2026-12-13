@@ -86,3 +86,22 @@ fn an_alert_is_remembered_even_when_many_others_came_first() {
         "REVIEW C5: suricata alerted on this connection before it was watched, after {MAX_ALERTED} alerts on others"
     );
 }
+
+#[test]
+fn a_host_whose_trust_was_revoked_is_not_trusted_again_on_the_same_terms() {
+    use super::privd::{FakePrivd, checked, holds};
+    let (mut a, mut privd, t0) = (agent(), FakePrivd::default(), Instant::now());
+    privd.connections = vec![conn(1, tcp(), (0, 0), 0)];
+    checked(&mut a, &mut privd, t0);
+    privd.connections = vec![conn(1, tcp(), (20, 20), 0)];
+    checked(&mut a, &mut privd, after(t0, 5));
+    a.on_alert(&alert_on(&tcp(), 9000002), &mut privd, after(t0, 6));
+    assert!(!holds(&privd, &tcp()), "test setup: the alert revoked the trust");
+    // The same client and server, one source port later.
+    let again = tuple(Protocol::Tcp, "10.0.1.2:40001", "10.0.2.2:5001");
+    privd.connections = vec![conn(2, again, (0, 0), 0)];
+    checked(&mut a, &mut privd, after(t0, 7));
+    privd.connections = vec![conn(2, again, (10, 10), 0)];
+    checked(&mut a, &mut privd, after(t0, 12));
+    assert!(!holds(&privd, &again), "NOTE T4: 6 s after the alert the same host is trusted again with the same thresholds");
+}

@@ -13,7 +13,7 @@ use serde::Deserialize;
 use crate::agent::trust;
 use crate::config::{ports::{PortSelector, PortSpec, Role}, protection::Protection};
 use crate::datapath::{TrustBackend, XdpPolicy, firewall::WhenUnavailable};
-use crate::features::{self, hook::{Hook, HookName, XdpMode}};
+use crate::features::{self, builtin::Output, hook::{Hook, HookName, XdpMode}};
 use crate::forwarding::Mode;
 use crate::ids::{delivery::Delivery, eve::EveInterval, lifecycle, suricata};
 use crate::kernel::{nflog::GroupRange, nfqueue::QueueRange, nft};
@@ -100,6 +100,10 @@ pub struct Config {
     pub trust_backend: Setting<TrustBackend>,
     pub trust: TrustSettings,
     pub features: Vec<FeatureSettings>,
+    /// The [[features]] entries with `spec`: wnc-gw builds their eBPF side (DECISIONS.md §26).
+    pub feature_specs: Vec<FeatureSpecSettings>,
+    /// Outputs of the features compiled into the core program, in the order written.
+    pub builtin_features: Vec<Output>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -109,6 +113,13 @@ pub struct FeatureSettings {
     pub entry: String,
     pub definition: AbsolutePath,
     pub hook: Hook,
+    pub interval: Duration,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FeatureSpecSettings {
+    pub name: String,
+    pub spec: AbsolutePath,
     pub interval: Duration,
 }
 
@@ -202,17 +213,20 @@ struct FileConfig {
     trust: FileTrust,
     #[serde(default)]
     features: Vec<FileFeature>,
+    #[serde(default)]
+    builtin_features: Vec<Output>,
 }
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct FileFeature {
     name: String,
-    program: AbsolutePath,
-    entry: String,
-    definition: AbsolutePath,
-    hook: HookName,
+    program: Option<AbsolutePath>,
+    entry: Option<String>,
+    definition: Option<AbsolutePath>,
+    hook: Option<HookName>,
     xdp_mode: Option<XdpMode>,
+    spec: Option<AbsolutePath>,
     interval: Option<Bounded<1, 3_600>>,
 }
 
@@ -312,12 +326,12 @@ fn merge(file: Option<PathBuf>, file_config: FileConfig, overrides: Overrides) -
     let mut inapplicable = Vec::new();
     let delivery = delivery(protection.value, &file_config.suricata, &mut inapplicable);
     let trust = trust_settings(&file_config.trust, &mut inapplicable);
-    let feature_settings = feature_settings(file_config.features, &mut inapplicable).map_err(|message| {
-        ConfigError::Parse {
+    let feature_settings = feature_settings(file_config.features, &mut inapplicable)
+        .and_then(|features| builtin_settings(&file_config.builtin_features, &features).map(|()| features))
+        .map_err(|message| ConfigError::Parse {
             path: file.clone().unwrap_or_default(),
             message,
-        }
-    })?;
+        })?;
     if !inapplicable.is_empty() {
         return Err(ConfigError::Inapplicable {
             path: file.unwrap_or_default(),
@@ -344,16 +358,37 @@ fn merge(file: Option<PathBuf>, file_config: FileConfig, overrides: Overrides) -
         },
         trust_backend: file_or_default(file_config.trust.backend),
         trust,
-        features: feature_settings,
+        features: feature_settings.0,
+        feature_specs: feature_settings.1,
+        builtin_features: file_config.builtin_features,
         file,
     })
 }
 
-fn feature_settings(files: Vec<FileFeature>, inapplicable: &mut Vec<String>) -> Result<Vec<FeatureSettings>, String> {
+type Features = (Vec<FeatureSettings>, Vec<FeatureSpecSettings>);
+
+fn builtin_settings(outputs: &[Output], features: &Features) -> Result<(), String> {
+    for (i, output) in outputs.iter().enumerate() {
+        if outputs[..i].contains(output) {
+            return Err(format!("builtin_features: {output:?} is listed more than once", output = output.name()));
+        }
+        if features.0.iter().any(|f| f.name == output.name()) || features.1.iter().any(|f| f.name == output.name()) {
+            return Err(format!(
+                "builtin_features: {:?} is also the name of a [[features]] entry; both would write features/{}.jsonl",
+                output.name(),
+                output.name()
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn feature_settings(files: Vec<FileFeature>, inapplicable: &mut Vec<String>) -> Result<Features, String> {
     if files.len() > features::MAX_PROGRAMS {
         return Err(format!("features: at most {} entries", features::MAX_PROGRAMS));
     }
-    let mut out: Vec<FeatureSettings> = Vec::with_capacity(files.len());
+    let mut programs: Vec<FeatureSettings> = Vec::with_capacity(files.len());
+    let mut specs: Vec<FeatureSpecSettings> = Vec::new();
     for (i, f) in files.into_iter().enumerate() {
         if !features::definition::valid_name(&f.name) {
             return Err(format!(
@@ -361,10 +396,33 @@ fn feature_settings(files: Vec<FileFeature>, inapplicable: &mut Vec<String>) -> 
                 f.name
             ));
         }
-        if out.iter().any(|o| o.name == f.name) {
+        if programs.iter().any(|o| o.name == f.name) || specs.iter().any(|o| o.name == f.name) {
             return Err(format!("features: name {:?} is used more than once", f.name));
         }
-        let hook = match f.hook {
+        let interval = f.interval.map_or(features::DEFAULT_INTERVAL, seconds);
+        if let Some(spec) = f.spec {
+            let unused = [
+                ("program", f.program.is_some()),
+                ("entry", f.entry.is_some()),
+                ("definition", f.definition.is_some()),
+                ("hook", f.hook.is_some()),
+                ("xdp_mode", f.xdp_mode.is_some()),
+            ];
+            let before = inapplicable.len();
+            for (key, set) in unused {
+                if set {
+                    inapplicable.push(format!("features[{i}].{key} (not with spec: wnc-gw builds the program)"));
+                }
+            }
+            if inapplicable.len() == before {
+                specs.push(FeatureSpecSettings { name: f.name, spec, interval });
+            }
+            continue;
+        }
+        let (Some(program), Some(entry), Some(definition), Some(hook)) = (f.program, f.entry, f.definition, f.hook) else {
+            return Err(format!("features: {:?} needs program, entry, definition and hook, or spec", f.name));
+        };
+        let hook = match hook {
             HookName::Xdp => Hook::Xdp(f.xdp_mode.unwrap_or_default()),
             HookName::TcIngress | HookName::TcEgress if f.xdp_mode.is_some() => {
                 inapplicable.push(format!("features[{i}].xdp_mode (only with hook = \"xdp\")"));
@@ -373,16 +431,9 @@ fn feature_settings(files: Vec<FileFeature>, inapplicable: &mut Vec<String>) -> 
             HookName::TcIngress => Hook::TcIngress,
             HookName::TcEgress => Hook::TcEgress,
         };
-        out.push(FeatureSettings {
-            name: f.name,
-            program: f.program,
-            entry: f.entry,
-            definition: f.definition,
-            hook,
-            interval: f.interval.map_or(features::DEFAULT_INTERVAL, seconds),
-        });
+        programs.push(FeatureSettings { name: f.name, program, entry, definition, hook, interval });
     }
-    Ok(out)
+    Ok((programs, specs))
 }
 
 fn delivery(protection: Protection, file: &FileSuricata, inapplicable: &mut Vec<String>) -> Setting<Delivery> {

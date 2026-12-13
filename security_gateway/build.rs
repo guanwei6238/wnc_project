@@ -1,6 +1,6 @@
 use std::env;
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 const EBPF_PACKAGE: &str = "gw-ebpf";
@@ -14,17 +14,30 @@ fn main() {
     println!("cargo::rerun-if-changed={}", manifest_dir.join("gw-common").display());
     println!("cargo::rerun-if-changed={}", manifest_dir.join("Cargo.lock").display());
 
-    let target_dir = out_dir.join("ebpf-target");
+    build(&manifest_dir, &out_dir, EBPF_PACKAGE, &[], "-Cdebuginfo=2\x1f-Clink-arg=--btf");
+    // The built-in features add and read counters with atomic fetch-add, which needs eBPF v3.
+    build(
+        &manifest_dir,
+        &out_dir,
+        "gw-ebpf-features",
+        &["--features", "builtin-features"],
+        "-Cdebuginfo=2\x1f-Clink-arg=--btf\x1f-Ctarget-cpu=v3",
+    );
+}
+
+fn build(manifest_dir: &Path, out_dir: &Path, output_name: &str, extra: &[&str], rustflags: &str) {
+    let target_dir = out_dir.join(format!("{output_name}-target"));
     let output = Command::new("rustup")
         .args(["run", EBPF_TOOLCHAIN, "cargo", "build", "--quiet", "--release"])
         .args(["--package", EBPF_PACKAGE, "--target", EBPF_TARGET, "-Z", "build-std=core"])
+        .args(extra)
         .arg("--target-dir")
         .arg(&target_dir)
-        .current_dir(&manifest_dir)
+        .current_dir(manifest_dir)
         .env_remove("RUSTC")
         .env_remove("RUSTC_WRAPPER")
         .env_remove("RUSTC_WORKSPACE_WRAPPER")
-        .env("CARGO_ENCODED_RUSTFLAGS", "-Cdebuginfo=2\x1f-Clink-arg=--btf")
+        .env("CARGO_ENCODED_RUSTFLAGS", rustflags)
         .output();
     let output = match output {
         Ok(output) => output,
@@ -39,7 +52,7 @@ fn main() {
         );
     }
     let built = target_dir.join(EBPF_TARGET).join("release").join(EBPF_PACKAGE);
-    if let Err(e) = fs::copy(&built, out_dir.join(EBPF_PACKAGE)) {
+    if let Err(e) = fs::copy(&built, out_dir.join(output_name)) {
         panic!("cannot copy {}: {e}", built.display());
     }
 }

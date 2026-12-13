@@ -143,3 +143,27 @@ fn a_new_conntrack_entry_keeps_the_trust_until_the_ttl() {
         [Decision::Expire { tuple: tcp() }]
     );
 }
+
+#[test]
+fn a_trust_lasts_no_longer_than_its_ttl_when_checks_are_further_apart() {
+    use super::privd::{FakePrivd, checked, holds};
+    // ttl = 10 with check_interval = 60 passes the config's bounds.
+    let policy = TrustPolicy { min_packets: 1, min_age: Duration::from_secs(1), ttl: Duration::from_secs(10) };
+    let (mut a, mut privd, t0) = (TrustAgent::new(policy), FakePrivd::default(), Instant::now());
+    a.set_inspecting(true);
+    let (mut since, mut longest) = (None, 0);
+    // What run does: one check every check_interval, while the connection keeps sending.
+    for s in (0..=600).step_by(60) {
+        privd.connections = vec![conn(1, tcp(), (s, s), 0)];
+        checked(&mut a, &mut privd, after(t0, s));
+        match (holds(&privd, &tcp()), since) {
+            (true, None) => since = Some(s),
+            (false, Some(start)) => {
+                longest = longest.max(s - start);
+                since = None;
+            }
+            _ => {}
+        }
+    }
+    assert!(longest <= 10, "NOTE S3: ttl is 10 s but the trust lasted {longest} s");
+}

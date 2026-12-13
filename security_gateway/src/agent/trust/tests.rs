@@ -4,6 +4,7 @@ use crate::kernel::conntrack::Counters;
 use super::*;
 
 mod alerts;
+mod closed;
 mod machine;
 mod nat;
 mod observe;

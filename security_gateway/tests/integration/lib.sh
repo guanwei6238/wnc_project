@@ -94,7 +94,9 @@ bridge_topology() {
 		net.bridge.bridge-nf-call-iptables=1 net.bridge.bridge-nf-call-ip6tables=1
 }
 
-settings() { # writes $WORK/setting.toml from MODE, PROTECTION, BACKEND, AUTO, TTL and EXTRA_SETTINGS
+# Writes $WORK/setting.toml from MODE, PROTECTION, BACKEND, AUTO, TTL, CHECK_INTERVAL, SURICATA_YAML,
+# SURICATA_EXTRA (lines for [suricata]) and EXTRA_SETTINGS (appended at the end).
+settings() {
 	cat > "$WORK/setting.toml" <<-EOF
 	mode = "$MODE"
 	protection = "${PROTECTION:-ids}"
@@ -105,24 +107,24 @@ settings() { # writes $WORK/setting.toml from MODE, PROTECTION, BACKEND, AUTO, T
 	wan = "wan0"
 
 	[suricata]
-	config = "$IT/suricata.yaml"
+	config = "${SURICATA_YAML:-$IT/suricata.yaml}"
+	${SURICATA_EXTRA:-}
 
 	[trust]
 	backend = "${BACKEND:-tc}"
 	auto = ${AUTO:-true}
-	min_packets = 5
-	min_age = 1
-	ttl = ${TTL:-60}
-	check_interval = 1
+	$([ "${AUTO:-true}" = true ] && printf 'min_packets = 5\nmin_age = 1\nttl = %s\ncheck_interval = %s\n' "${TTL:-60}" "${CHECK_INTERVAL:-1}")
 	$EXTRA_SETTINGS
 	EOF
 }
 
 gw() { ip netns exec "$gw" "$@"; }
 
-gw_start() { # starts wnc-gw run in gw and waits until Suricata inspects forwarded traffic
+# Starts wnc-gw run in gw and waits until Suricata inspects forwarded traffic. KEEP_DIRS=1 keeps
+# /var/log/wnc-gw and /run/wnc-gw as the scenario prepared them.
+gw_start() {
 	mkdir -p "$WORK"
-	rm -rf /var/log/wnc-gw /run/wnc-gw
+	[ -n "${KEEP_DIRS:-}" ] || rm -rf /var/log/wnc-gw /run/wnc-gw
 	settings
 	ip netns exec "$gw" "$B" --log-level debug -c "$WORK/setting.toml" run > /dev/null 2> "$WORK/gw.log" &
 	GW_PID=$!
@@ -212,3 +214,6 @@ nft_counter() { # nft_counter NS FAMILY TABLE CHAIN: packets of the first counte
 }
 
 json_field() { python3 -c "import json,sys; d=json.loads(sys.argv[1]); print($1)" "$2"; } # json_field EXPR JSON
+
+suricata_pid() { grep "suricata is ready" "$WORK/gw.log" | tail -1 | sed -E 's/.*pid=([0-9]+).*/\1/'; } # the Suricata wnc-gw started last
+echoed() { json_field 'd["echoed_bytes"] // 200' "$1"; } # echoed REPORT: messages a `send` got back, from what it printed

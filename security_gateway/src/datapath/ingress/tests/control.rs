@@ -73,3 +73,14 @@ fn udp_has_no_control_packets() {
     frame.bytes[frame.l4 + 13] = SYN;
     assert_eq!(run(&core, &frame).0, REDIRECT, "a UDP payload byte that looks like TCP flags");
 }
+
+#[test]
+#[ignore = "needs CAP_BPF and CAP_NET_ADMIN"]
+fn a_trust_written_after_the_connection_closed_is_not_used() {
+    let mut core = core(Mode::Bridge);
+    for frame in [Frame::tcp(C, S, FIN | ACK), Frame::tcp(S, C, FIN | ACK), Frame::tcp(C, S, ACK)] {
+        assert_eq!(run(&core, &frame).0, NEXT, "the close goes through the kernel");
+    }
+    trust(&mut core, Protocol::Tcp, C, S);
+    assert_eq!(run(&core, &Frame::tcp(S, C, ACK)).0, NEXT, "NOTE T3: packets of a connection that closed before its trust was written take the fast path");
+}

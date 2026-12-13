@@ -1,4 +1,5 @@
 pub mod btf;
+pub mod builtin;
 pub mod check;
 pub mod definition;
 pub mod derive;
@@ -9,6 +10,7 @@ pub mod pcap;
 pub mod plan;
 pub mod record;
 pub mod runtime;
+pub mod spec;
 
 use std::time::Duration;
 

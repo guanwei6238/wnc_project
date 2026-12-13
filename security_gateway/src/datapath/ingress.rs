@@ -1,3 +1,4 @@
+use std::borrow::Cow;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 
 use gw_common::{
@@ -6,16 +7,29 @@ use gw_common::{
 };
 
 use crate::config::ports::Port;
+use crate::features::{
+    builtin::{self, Output},
+    spec::{SpecEngine, codegen, compile::Compiled},
+};
 use crate::forwarding::Mode;
-use crate::kernel::{bpf::{BpfError, TcxProgram}, conntrack::{ConntrackError, FiveTuple, Protocol}};
+use crate::kernel::{
+    bpf::{BpfError, ObjectOptions, TcxProgram, raw::{RawProgram, put_program}, resize_legacy_maps, user::BpfMap},
+    conntrack::{ConntrackError, FiveTuple, Protocol},
+};
 use super::trust::TrustStore;
 
 #[repr(C, align(8))]
 struct Aligned<T: ?Sized>(T);
 
 static ELF: &Aligned<[u8]> = &Aligned(*include_bytes!(concat!(env!("OUT_DIR"), "/gw-ebpf")));
+/// The same core with the built-in features compiled in (switched on by globals before loading).
+static FEATURES_ELF: &Aligned<[u8]> = &Aligned(*include_bytes!(concat!(env!("OUT_DIR"), "/gw-ebpf-features")));
 
 pub const CORE_PROGRAM_NAME: &str = "wnc_gw_ingress";
+/// The core program's rest, which the program generated from feature specs tail-calls.
+const AFTER_SPECS: &str = "wnc_gw_after_specs";
+const GENERATED_NAME: &str = "wnc_gw_specs";
+const LICENSE: &str = "Dual MIT/GPL";
 const COUNTERS: &str = "COUNTERS";
 const TRUST: &str = "TRUST";
 const PEER: &str = "PEER";
@@ -70,24 +84,73 @@ pub enum TrustError {
     Conntrack(#[from] ConntrackError),
 }
 
+#[derive(Debug, thiserror::Error)]
+pub enum TakeMapError {
+    #[error("map {0:?} belongs to the core program's forwarding and trust")]
+    CoreMap(String),
+    #[error("the core program has no map {0:?}, or it was already taken")]
+    NoMap(String),
+}
+
 pub struct CoreProgram {
     program: TcxProgram,
+    /// The program generated from feature specs; the program array holds it too.
+    generated: Option<RawProgram>,
     ports: Vec<u32>,
     route_generation: u32,
 }
 
 impl CoreProgram {
-    pub fn attach(ports: &[Port], mode: Mode) -> Result<Self, BpfError> {
+    /// With built-in outputs, loads the core that has the features compiled in, with their
+    /// switches on; without, the core alone (no feature code at all).
+    pub fn attach(ports: &[Port], mode: Mode, builtin: &[Output], specs: Option<&Compiled>) -> Result<Self, BpfError> {
         let ifindexes: Vec<u32> = ports.iter().map(|port| port.interface.index).collect();
-        let mut core = Self::load(&ifindexes, mode)?;
+        let mut core = Self::load_with(&ifindexes, mode, builtin, specs)?;
         for &ifindex in &ifindexes {
             core.program.attach_ingress_first(ifindex)?;
         }
         Ok(core)
     }
 
+    #[cfg(test)]
     fn load(ports: &[u32], mode: Mode) -> Result<Self, BpfError> {
-        let mut program = TcxProgram::load(&ELF.0, CORE_PROGRAM_NAME)?;
+        Self::load_with(ports, mode, &[], None)
+    }
+
+    fn load_with(ports: &[u32], mode: Mode, builtin: &[Output], specs: Option<&Compiled>) -> Result<Self, BpfError> {
+        Self::load_engine(ports, mode, builtin, specs, SpecEngine::Generated)
+    }
+
+    /// Feature specs run either as generated instructions (tail-called) or by the interpreter
+    /// compiled into the core program.
+    pub(crate) fn load_engine(ports: &[u32], mode: Mode, builtin: &[Output], specs: Option<&Compiled>, engine: SpecEngine) -> Result<Self, BpfError> {
+        let generated = specs.filter(|_| engine == SpecEngine::Generated);
+        let mut program = if builtin.is_empty() && specs.is_none() {
+            TcxProgram::load(&ELF.0, CORE_PROGRAM_NAME)?
+        } else {
+            let (mut globals, mut max_entries) = builtin::object_options(builtin);
+            if generated.is_some() {
+                globals.insert("SPEC_TAIL".to_string(), 1);
+            }
+            let elf = match specs {
+                Some(c) => {
+                    max_entries.extend(c.maps.iter().map(|(name, size)| (name.clone(), size.entries)));
+                    let sizes = c.maps.iter().filter_map(|(name, size)| size.key_value.map(|kv| (name.clone(), kv))).collect();
+                    Cow::Owned(resize_legacy_maps(&FEATURES_ELF.0, &sizes)?)
+                }
+                None => Cow::Borrowed(&FEATURES_ELF.0),
+            };
+            let options = ObjectOptions {
+                globals: Some(&globals),
+                max_entries: Some(&max_entries),
+                spec_program: specs.filter(|_| generated.is_none()).map(|c| &*c.program),
+            };
+            TcxProgram::load_with(&elf, CORE_PROGRAM_NAME, options)?
+        };
+        let generated = match generated {
+            Some(c) => Some(load_generated(&mut program, c)?),
+            None => None,
+        };
         let mode = match mode {
             Mode::Bridge => MODE_BRIDGE,
             Mode::Routed => MODE_ROUTED,
@@ -100,9 +163,29 @@ impl CoreProgram {
         }
         Ok(Self {
             program,
+            generated,
             ports: ports.to_vec(),
             route_generation: 1,
         })
+    }
+
+    /// The generated program's size (instructions), when specs are generated.
+    pub fn generated_instructions(&self) -> Option<usize> {
+        self.generated.as_ref().map(RawProgram::instructions)
+    }
+
+    /// The object loaded when built-in outputs are configured, for checking their definitions
+    /// against it and for `wnc-gw features test`.
+    pub fn features_elf() -> &'static [u8] {
+        &FEATURES_ELF.0
+    }
+
+    /// Moves a map the forwarding and trust do not use out, for a feature reader to own.
+    pub fn take_map(&mut self, name: &str) -> Result<BpfMap, TakeMapError> {
+        if [COUNTERS, TRUST, PEER, CONFIG].contains(&name) {
+            return Err(TakeMapError::CoreMap(name.to_string()));
+        }
+        self.program.take_map(name).ok_or_else(|| TakeMapError::NoMap(name.to_string()))
     }
 
     pub fn ports(&self) -> &[u32] {
@@ -261,3 +344,18 @@ fn address(ip: IpAddr) -> [u32; 4] {
 
 #[cfg(test)]
 mod tests;
+
+/// Generates the specs' instructions against the core program's maps, loads them and puts them and
+/// the core program's rest in the program array (the rest first, so a tail call never misses it).
+fn load_generated(program: &mut TcxProgram, specs: &Compiled) -> Result<RawProgram, BpfError> {
+    use std::os::fd::AsRawFd;
+    let failed = |error: String| BpfError::Generated(error);
+    program.load_program(AFTER_SPECS)?;
+    let insns = codegen::generate(specs, |name| program.map_fd(name).map(|fd| fd.as_raw_fd())).map_err(|e| failed(e.to_string()))?;
+    let generated = RawProgram::load_classifier(GENERATED_NAME, &insns, LICENSE).map_err(|e| failed(e.to_string()))?;
+    let progs = program.map_fd(codegen::PROGS_MAP).ok_or(BpfError::NoMap(codegen::PROGS_MAP))?;
+    let after = program.program_fd(AFTER_SPECS)?;
+    put_program(progs, gw_common::spec::tail::AFTER, after, AFTER_SPECS).map_err(|e| failed(e.to_string()))?;
+    generated.put_in(progs, gw_common::spec::tail::SPEC).map_err(|e| failed(e.to_string()))?;
+    Ok(generated)
+}

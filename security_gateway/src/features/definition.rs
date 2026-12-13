@@ -3,7 +3,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use schemars::JsonSchema;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 pub const MAX_DEFINITION_BYTES: u64 = 64 * 1024;
 pub const MAX_FIELDS: usize = 128;
@@ -14,7 +14,7 @@ const MAX_NAME: usize = 64;
 pub const TS_MS: &str = "ts_ms";
 pub const FEATURE: &str = "feature";
 pub const RESERVED_NAMES: [&str; 2] = [TS_MS, FEATURE];
-const NAME_PATTERN: &str = "^[a-z][a-z0-9_]{0,63}$";
+pub(super) const NAME_PATTERN: &str = "^[a-z][a-z0-9_]{0,63}$";
 const LABEL_PATTERN: &str = "^[A-Za-z0-9_.-]{1,64}$";
 const INTEGER_PATTERN: &str = "^(0|-?[1-9][0-9]*)$";
 
@@ -52,7 +52,7 @@ pub enum DefinitionError {
     Expire(String, &'static str),
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
 pub enum Scalar {
     U8,
@@ -108,7 +108,7 @@ impl Scalar {
     }
 }
 
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, Serialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
 pub enum Endian {
     #[default]
@@ -116,7 +116,7 @@ pub enum Endian {
     Big,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
 pub enum Merge {
     Sum,
@@ -281,16 +281,16 @@ struct FileField {
 #[derive(JsonSchema)]
 #[schemars(extend("not" = {"enum": RESERVED_NAMES}))]
 #[allow(dead_code)]
-struct Name(#[schemars(pattern(NAME_PATTERN))] String);
+pub(super) struct Name(#[schemars(pattern(NAME_PATTERN))] String);
 
 #[derive(JsonSchema)]
 #[allow(dead_code)]
-struct Label(#[schemars(pattern(LABEL_PATTERN))] String);
+pub(super) struct Label(#[schemars(pattern(LABEL_PATTERN))] String);
 
 #[derive(Deserialize, JsonSchema)]
 #[serde(tag = "op", rename_all = "lowercase", deny_unknown_fields)]
 #[schemars(rename = "Derived")]
-enum FileDerived {
+pub(super) enum FileDerived {
     Add {
         #[schemars(with = "Name")]
         name: String,

@@ -1,0 +1,6 @@
+{
+  "map": "TW_COUNTS",
+  "key": [{"name": "saddr", "type": "ipv4"}, {"name": "kind", "type": "u8"}, {"name": "val", "type": "u32"}],
+  "value": [{"name": "pkts", "type": "u64", "merge": "sum"}, {"name": "bytes", "type": "u64", "merge": "sum"}],
+  "derived": [{"name": "d_pkts", "op": "delta", "of": "pkts"}, {"name": "d_bytes", "op": "delta", "of": "bytes"}]
+}

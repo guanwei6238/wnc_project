@@ -1,9 +1,13 @@
-use security_gateway::config::{Config, FeatureSettings, ports::Port};
+use security_gateway::config::{Config, FeatureSettings, FeatureSpecSettings, ports::Port};
+use security_gateway::datapath::{CORE_PROGRAM_NAME, CoreProgram};
 use security_gateway::features::{
-    check::Problem,
+    builtin::Output,
+    check::{Problem, check},
     definition::{Definition, Derived, Layout, Op},
+    elf::{self, Elf},
     hook::{Hook, XdpMode},
-    load::{self, LoadError, Loaded},
+    load::{self, LoadError},
+    spec::{Spec, codegen, compile::compile},
 };
 use security_gateway::issue::Issue;
 use security_gateway::kernel::netdev::Netdev;
@@ -11,13 +15,91 @@ use security_gateway::kernel::netdev::Netdev;
 use super::{Finding, Severity};
 
 pub(super) async fn check_features(config: &Config, ports: &[Port]) -> Vec<Finding> {
-    if config.features.is_empty() {
+    if config.features.is_empty() && config.builtin_features.is_empty() && config.feature_specs.is_empty() {
         out!("features: none");
         return Vec::new();
     }
     let mut findings = xdp_conflicts(&config.features, ports);
     for feature in &config.features {
         findings.extend(check_one(feature, ports).await);
+    }
+    findings.extend(check_builtins(&config.builtin_features));
+    findings.extend(check_specs(&config.feature_specs));
+    findings
+}
+
+/// The feature specs (DECISIONS.md §26): each read and checked, then all compiled together, as run does.
+fn check_specs(settings: &[FeatureSpecSettings]) -> Vec<Finding> {
+    let invalid = |message: String| Finding { severity: Severity::Error, issue: Issue::FeatureDefinitionInvalid, message };
+    let mut findings = Vec::new();
+    let mut specs = Vec::new();
+    for f in settings {
+        let path = f.spec.as_path();
+        out!("feature spec {}: {}, in the core ebpf program (tcx ingress, before the trust lookup)", f.name, path.display());
+        let text = match std::fs::read_to_string(path) {
+            Ok(text) => text,
+            Err(e) => {
+                findings.push(invalid(format!("feature {}: cannot read {}: {e}", f.name, path.display())));
+                continue;
+            }
+        };
+        match Spec::parse(&text, &f.name) {
+            Ok(spec) => {
+                crate::cli::features::print_spec(&f.name, &spec);
+                specs.push(spec);
+            }
+            Err(e) => findings.push(invalid(format!("feature {}: {}: {e}", f.name, path.display()))),
+        }
+    }
+    match compile(&specs.iter().collect::<Vec<_>>()) {
+        Err(e) => findings.push(invalid(format!("feature specs: they do not fit in one program: {e}"))),
+        Ok(c) if !specs.is_empty() => {
+            // Map fds are only known when loading; any number stands in for them here.
+            match codegen::generate(&c, |_| Some(0)) {
+                Ok(insns) => out!("feature specs: {} instructions generated, tail-called by the core program", insns.len()),
+                Err(e) => findings.push(invalid(format!("feature specs: cannot generate their instructions: {e}"))),
+            }
+        }
+        Ok(_) => {}
+    }
+    findings
+}
+
+/// The built-in outputs' definitions against the core program they are compiled into (a mismatch
+/// here is a wnc-gw build error, not the administrator's).
+fn check_builtins(outputs: &[Output]) -> Vec<Finding> {
+    if outputs.is_empty() {
+        return Vec::new();
+    }
+    let elf = match elf::inspect(CoreProgram::features_elf()) {
+        Ok(elf) => elf,
+        Err(e) => {
+            return vec![Finding {
+                severity: Severity::Error,
+                issue: Issue::FeatureProgramInvalid,
+                message: format!("built-in features: the core program cannot be read: {e}"),
+            }];
+        }
+    };
+    let mut findings = Vec::new();
+    for output in outputs {
+        let name = output.name();
+        let read = match elf.maps.get(output.map()) {
+            Some(info) if info.kind.is_events() => "read as records arrive".to_string(),
+            _ => format!("read every {} s", output.interval().as_secs()),
+        };
+        out!("built-in feature {name}: in the core ebpf program (tcx ingress, before the trust lookup), {read}");
+        match Definition::parse(output.definition()) {
+            Ok(definition) => {
+                print_loaded(&definition, &elf);
+                findings.extend(problem_findings(name, &check(&definition, &elf, CORE_PROGRAM_NAME, Hook::TcIngress)));
+            }
+            Err(e) => findings.push(Finding {
+                severity: Severity::Error,
+                issue: Issue::FeatureDefinitionInvalid,
+                message: format!("built-in feature {name}: {e}"),
+            }),
+        }
     }
     findings
 }
@@ -69,7 +151,7 @@ async fn check_one(feature: &FeatureSettings, ports: &[Port]) -> Vec<Finding> {
     let name = &feature.name;
     let mut findings = match load::load(feature.program.as_path(), feature.definition.as_path(), &feature.entry, feature.hook) {
         Ok(loaded) => {
-            print_loaded(&loaded);
+            print_loaded(&loaded.definition, &loaded.elf);
             problem_findings(name, &loaded.problems)
         }
         Err(e) => {
@@ -136,9 +218,8 @@ async fn xdp_findings(name: &str, hook: Hook, ports: &[Port]) -> Vec<Finding> {
     }
 }
 
-fn print_loaded(loaded: &Loaded) {
-    let def = &loaded.definition;
-    match loaded.elf.maps.get(&def.map) {
+fn print_loaded(def: &Definition, elf: &Elf) {
+    match elf.maps.get(&def.map) {
         Some(info) if info.kind.is_events() => out!(
             "  map {}: ringbuf, {} bytes, {}",
             def.map,

@@ -1,0 +1,1 @@
+alert udp any any -> any any (msg:"wnc-it limited canary"; content:"WNC-ALERT-CANARY"; threshold: type limit, track by_src, count 1, seconds 300; sid:9000011; rev:1;)

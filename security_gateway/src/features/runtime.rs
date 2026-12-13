@@ -10,11 +10,15 @@ use tokio::io::unix::AsyncFd;
 use tokio::time::{self, Interval, MissedTickBehavior};
 use tracing::{debug, error, info, warn};
 
+use super::builtin::Output;
+use super::check::check as check_definition;
+use super::definition::Definition;
+use super::elf::{Elf, MapInfo, MapKind};
 use super::hook::{Hook, XdpMode};
 use super::load;
 use super::plan::Plan;
 use crate::issue::Issue;
-use crate::kernel::bpf::user::{Attach, Ring, Table, UserProgram};
+use crate::kernel::bpf::user::{Attach, BpfMap, Ring, Table, UserProgram};
 
 pub const MAX_OUTPUT_BYTES: u64 = 64 * 1024 * 1024;
 const RING_BATCH: usize = 10_000;
@@ -29,6 +33,25 @@ pub struct Spec<'a> {
     pub interval: Duration,
 }
 
+/// The built-in outputs' maps, taken from the core program, and that program's object (to check
+/// each definition against before reading).
+pub struct Builtins {
+    pub elf: Elf,
+    pub entry: &'static str,
+    pub maps: Vec<(Output, BpfMap)>,
+}
+
+/// A feature spec's map, taken from the core program, and what it holds (DECISIONS.md §26).
+pub struct SpecOutput {
+    pub name: String,
+    pub definition: Definition,
+    pub map: BpfMap,
+    pub ring: bool,
+    pub per_cpu: bool,
+    pub entries: u32,
+    pub interval: Duration,
+}
+
 enum Source {
     Table { table: Table, tick: Interval, limit: usize },
     Ring(AsyncFd<Ring>),
@@ -40,7 +63,7 @@ struct Running {
     plan: Plan,
     buffer: Vec<u8>,
     sink: Sink,
-    _program: Arc<UserProgram>,
+    _program: Option<Arc<UserProgram>>,
     written: u64,
     bad: u64,
     bad_reported: u64,
@@ -54,7 +77,7 @@ pub struct Features {
 }
 
 impl Features {
-    pub fn start(specs: &[Spec<'_>], ifindexes: &[u32], out_dir: &Path) -> Self {
+    pub fn start(specs: &[Spec<'_>], builtins: Option<Builtins>, spec_outputs: Vec<SpecOutput>, ifindexes: &[u32], out_dir: &Path) -> Self {
         let checked: Vec<(&Spec<'_>, load::Loaded)> = specs.iter().filter_map(|spec| check(spec).map(|loaded| (spec, loaded))).collect();
         let groups = shared(
             &checked
@@ -63,10 +86,14 @@ impl Features {
                 .collect::<Vec<_>>(),
         );
         let mut checked: Vec<Option<_>> = checked.into_iter().map(Some).collect();
-        let running = groups
+        let mut running: Vec<Running> = groups
             .into_iter()
             .flat_map(|group| start_group(group.iter().filter_map(|&i| checked[i].take()).collect(), ifindexes, out_dir))
             .collect();
+        if let Some(builtins) = builtins {
+            running.extend(start_builtins(builtins, out_dir));
+        }
+        running.extend(start_spec_outputs(spec_outputs, out_dir));
         Self { running }
     }
 
@@ -165,71 +192,133 @@ fn start_group(members: Vec<(&Spec<'_>, load::Loaded)>, ifindexes: &[u32], out_d
             return Vec::new();
         }
     }
-    let opened: Vec<_> = members.iter().filter_map(|(spec, loaded)| open(spec, loaded, &mut program, out_dir)).collect();
+    let mut opened = Vec::new();
+    for (spec, loaded) in &members {
+        let definition = &loaded.definition;
+        let opened_one = program
+            .take_map(&definition.map)
+            .map_err(|e| e.to_string())
+            .and_then(|map| open(spec.name, definition, loaded.elf.maps[&definition.map], spec.interval, map, out_dir));
+        match opened_one {
+            Ok(one) => {
+                info!(
+                    feature = spec.name,
+                    prog_id = program.id().unwrap_or_default(),
+                    hook = %spec.hook,
+                    map = definition.map.as_str(),
+                    output = %one.sink.path.display(),
+                    "feature program attached"
+                );
+                opened.push(one);
+            }
+            Err(e) => failed(spec.name, &e),
+        }
+    }
     let program = Arc::new(program);
-    opened
-        .into_iter()
-        .map(|(name, plan, source, sink)| Running {
-            name,
-            plan,
-            source,
+    opened.into_iter().map(|one| Running::new(one, Some(Arc::clone(&program)))).collect()
+}
+
+fn start_builtins(builtins: Builtins, out_dir: &Path) -> Vec<Running> {
+    let mut running = Vec::new();
+    for (output, map) in builtins.maps {
+        let name = output.name();
+        let definition = match Definition::parse(output.definition()) {
+            Ok(definition) => definition,
+            Err(e) => {
+                failed(name, &e);
+                continue;
+            }
+        };
+        let problems = check_definition(&definition, &builtins.elf, builtins.entry, Hook::TcIngress);
+        if let Some(problem) = problems.iter().find(|p| p.blocks_loading()) {
+            failed(name, problem);
+            continue;
+        }
+        let Some(&info) = builtins.elf.maps.get(&definition.map) else {
+            failed(name, &format_args!("the core program has no map {:?}", definition.map));
+            continue;
+        };
+        match open(name, &definition, info, output.interval(), map, out_dir) {
+            Ok(one) => {
+                info!(
+                    feature = name,
+                    map = definition.map.as_str(),
+                    output = %one.sink.path.display(),
+                    "built-in feature started in the core ebpf program"
+                );
+                running.push(Running::new(one, None));
+            }
+            Err(e) => failed(name, &e),
+        }
+    }
+    running
+}
+
+fn start_spec_outputs(outputs: Vec<SpecOutput>, out_dir: &Path) -> Vec<Running> {
+    let mut running = Vec::new();
+    for out in outputs {
+        let kind = match (out.ring, out.per_cpu) {
+            (true, _) => MapKind::RingBuf,
+            (false, true) => MapKind::PerCpuHash,
+            (false, false) => MapKind::Hash,
+        };
+        let info = MapInfo {
+            kind,
+            key_size: out.definition.key.as_ref().map_or(0, |k| k.size as u32),
+            value_size: out.definition.value.size as u32,
+            max_entries: out.entries,
+        };
+        match open(&out.name, &out.definition, info, out.interval, out.map, out_dir) {
+            Ok(one) => {
+                info!(feature = out.name.as_str(), output = %one.sink.path.display(), "feature spec started in the core ebpf program");
+                running.push(Running::new(one, None));
+            }
+            Err(e) => failed(&out.name, &e),
+        }
+    }
+    running
+}
+
+struct Opened {
+    name: String,
+    plan: Plan,
+    source: Source,
+    sink: Sink,
+}
+
+fn open(name: &str, definition: &Definition, info: MapInfo, interval: Duration, map: BpfMap, out_dir: &Path) -> Result<Opened, String> {
+    let source = if info.kind.is_events() {
+        let ring = Ring::from_map(map, &definition.map).map_err(|e| e.to_string())?;
+        Source::Ring(ring.into_async().map_err(|e| e.to_string())?)
+    } else {
+        let key_size = definition.key.as_ref().map_or(0, |k| k.size);
+        let table = Table::from_map(map, &definition.map, key_size, definition.value.size, info.kind.per_cpu()).map_err(|e| e.to_string())?;
+        let mut tick = time::interval(interval);
+        tick.set_missed_tick_behavior(MissedTickBehavior::Delay);
+        Source::Table { table, tick, limit: info.max_entries as usize }
+    };
+    let sink = Sink::open(out_dir, name).map_err(|e| format!("cannot open the output file in {}: {e}", out_dir.display()))?;
+    let plan = Plan::new(definition, name, info.kind.per_cpu(), info.kind.is_array());
+    Ok(Opened { name: name.to_string(), plan, source, sink })
+}
+
+impl Running {
+    fn new(opened: Opened, program: Option<Arc<UserProgram>>) -> Self {
+        Self {
+            name: opened.name,
+            plan: opened.plan,
+            source: opened.source,
             buffer: Vec::new(),
-            sink,
-            _program: Arc::clone(&program),
+            sink: opened.sink,
+            _program: program,
             written: 0,
             bad: 0,
             bad_reported: 0,
             read_failing: false,
             last_report: Instant::now(),
-        })
-        .collect()
-}
+        }
+    }
 
-fn open(spec: &Spec<'_>, loaded: &load::Loaded, program: &mut UserProgram, out_dir: &Path) -> Option<(String, Plan, Source, Sink)> {
-    let name = spec.name;
-    let definition = &loaded.definition;
-    let info = loaded.elf.maps[&definition.map];
-    let source = if info.kind.is_events() {
-        match program.take_ring(&definition.map).map_err(|e| e.to_string()).and_then(|ring| ring.into_async().map_err(|e| e.to_string())) {
-            Ok(fd) => Source::Ring(fd),
-            Err(e) => {
-                failed(name, &e);
-                return None;
-            }
-        }
-    } else {
-        let key_size = definition.key.as_ref().map_or(0, |k| k.size);
-        match program.take_table(&definition.map, key_size, definition.value.size, info.kind.per_cpu()) {
-            Ok(table) => {
-                let mut tick = time::interval(spec.interval);
-                tick.set_missed_tick_behavior(MissedTickBehavior::Delay);
-                Source::Table { table, tick, limit: info.max_entries as usize }
-            }
-            Err(e) => {
-                failed(name, &e);
-                return None;
-            }
-        }
-    };
-    let sink = match Sink::open(out_dir, name) {
-        Ok(sink) => sink,
-        Err(e) => {
-            failed(name, &format_args!("cannot open the output file in {}: {e}", out_dir.display()));
-            return None;
-        }
-    };
-    info!(
-        feature = name,
-        prog_id = program.id().unwrap_or_default(),
-        hook = %spec.hook,
-        map = definition.map.as_str(),
-        output = %sink.path.display(),
-        "feature program attached"
-    );
-    Some((name.to_string(), Plan::new(definition, name, info.kind.per_cpu(), info.kind.is_array()), source, sink))
-}
-
-impl Running {
     async fn step(&mut self) {
         let bad = match &mut self.source {
             Source::Table { table, tick, limit } => {

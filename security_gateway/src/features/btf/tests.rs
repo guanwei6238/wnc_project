@@ -132,3 +132,29 @@ fn bad_input() {
     b.typedef("b", a);
     assert!(matches!(Btf::parse(&b.bytes()).unwrap().shape(a), Shape::Other { .. }), "a typedef loop is not followed forever");
 }
+
+fn nodes(shape: &Shape) -> usize {
+    match shape {
+        Shape::Struct { members, .. } => 1 + members.iter().map(|(_, s)| nodes(s)).sum::<usize>(),
+        Shape::Array { elem, .. } => 1 + nodes(elem),
+        _ => 1,
+    }
+}
+
+#[test]
+fn a_small_btf_does_not_expand_into_a_huge_shape() {
+    // 16 nested structs, each with two members of the next one: valid C, 716 bytes of BTF.
+    let mut b = Builder::new();
+    let (mut inner, mut size) = (b.int("u8", 1, false), 1);
+    for _ in 0..16 {
+        inner = b.structure("s", size * 2, &[("a", inner, 0), ("b", inner, size * 8)]);
+        size *= 2;
+    }
+    let bytes = b.bytes();
+    let expanded = nodes(&Btf::parse(&bytes).unwrap().shape(inner));
+    assert!(
+        expanded <= 10_000,
+        "NOTE J5: {} bytes of BTF expand into {expanded} nodes, twice as many with every level (the limit is 32 levels)",
+        bytes.len()
+    );
+}

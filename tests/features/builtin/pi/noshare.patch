@@ -1,0 +1,194 @@
+diff -ru --exclude target security_gateway/gw-ebpf/src/features/firstn.rs /tmp/claude-1000/s/962206538203/noshare/security_gateway/gw-ebpf/src/features/firstn.rs
+--- security_gateway/gw-ebpf/src/features/firstn.rs	2026-12-12 15:26:42.321288441 +0800
++++ /tmp/claude-1000/s/962206538203/noshare/security_gateway/gw-ebpf/src/features/firstn.rs	2026-12-12 19:02:51.171206236 +0800
+@@ -130,75 +130,3 @@
+ pub fn firstn(ctx: &TcContext) {
+     run(ctx, &FN_COUNT);
+ }
+-
+-#[inline(always)]
+-fn run_nth(ctx: &TcContext, n: u64) {
+-    let Some(p) = parse(ctx) else { return };
+-    if !p.has_l4 {
+-        return;
+-    }
+-    let Some(index) = (if n == 0 { None } else { Some((n - 1) as u32) }) else {
+-        bump(1);
+-        return;
+-    };
+-    if index >= N {
+-        return;
+-    }
+-    let index = u64::from(index);
+-    let ip_len = u64::from(p.ip_len) & 0x3c;
+-    if ip_len < 20 {
+-        return;
+-    }
+-    let l4_off = ETH_HLEN as u64 + ip_len;
+-    let l4_len: u64 = if p.proto == 6 {
+-        let Ok(doff) = ctx.load::<u8>(l4_off as usize + 12) else { return };
+-        let len = u64::from(doff >> 2) & 0x3c;
+-        if len < 20 {
+-            return;
+-        }
+-        len
+-    } else {
+-        8
+-    };
+-    let drops = FN_STATS.get(0).copied().unwrap_or(0);
+-    let Some(mut entry) = FN_EVENTS.reserve(0) else {
+-        bump(0);
+-        return;
+-    };
+-    let ev = entry.as_mut_ptr();
+-    let skb = ctx.as_ptr();
+-    // black_box keeps LLVM from dropping the checks the verifier needs to see before the copies.
+-    let ip_n = core::hint::black_box(ip_len);
+-    let l4_n = core::hint::black_box(l4_len);
+-    if !(20..=60).contains(&ip_n) || !(8..=60).contains(&l4_n) {
+-        entry.discard(0);
+-        return;
+-    }
+-    unsafe {
+-        (*ev).saddr = p.saddr;
+-        (*ev).daddr = p.daddr;
+-        (*ev).sport = p.sport;
+-        (*ev).dport = p.dport;
+-        (*ev).proto = p.proto;
+-        (*ev).index = index as u8;
+-        (*ev).ip_len = ip_len as u8;
+-        (*ev).l4_len = l4_len as u8;
+-        (*ev).drops = drops as u32;
+-        let ip = core::ptr::addr_of_mut!((*ev).ip) as *mut u8;
+-        zero32!(ip; 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14);
+-        let l4 = core::ptr::addr_of_mut!((*ev).l4) as *mut u8;
+-        zero32!(l4; 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14);
+-        if bpf_skb_load_bytes(skb, ETH_HLEN as u32, ip.cast(), ip_n as u32) < 0
+-            || bpf_skb_load_bytes(skb, l4_off as u32, l4.cast(), l4_n as u32) < 0 {
+-            entry.discard(0);
+-            bump(2);
+-            return;
+-        }
+-    }
+-    entry.submit(0);
+-}
+-
+-/// share, with ladder on: the flow's packet count from ladder's map (n after this packet, 0 if ladder could not count it).
+-pub fn firstn_nth(ctx: &TcContext, n: u64) {
+-    run_nth(ctx, n);
+-}
+diff -ru --exclude target security_gateway/gw-ebpf/src/features/mod.rs /tmp/claude-1000/s/962206538203/noshare/security_gateway/gw-ebpf/src/features/mod.rs
+--- security_gateway/gw-ebpf/src/features/mod.rs	2026-12-12 15:41:58.825786340 +0800
++++ /tmp/claude-1000/s/962206538203/noshare/security_gateway/gw-ebpf/src/features/mod.rs	2026-12-12 19:02:51.171136856 +0800
+@@ -52,11 +52,6 @@
+ }
+ 
+ #[inline(never)]
+-fn firstn_nth(skb: NonNull<__sk_buff>, n: u64) {
+-    firstn::firstn_nth(&TcContext::new(skb), n)
+-}
+-
+-#[inline(never)]
+ fn ladder(skb: NonNull<__sk_buff>) -> u64 {
+     ladder::ladder_count(&TcContext::new(skb))
+ }
+@@ -81,17 +76,17 @@
+ #[inline(always)]
+ pub fn every_packet(ctx: &TcContext) {
+     let skb = unsafe { NonNull::new_unchecked(ctx.as_ptr() as *mut __sk_buff) };
+-    let gap = if on(&FEAT_PERPACKET) { perpacket(skb) } else { shared::last::ASK };
+-    if on(&FEAT_LADDER) {
+-        let n = ladder(skb);
+-        if on(&FEAT_FIRSTN) {
+-            firstn_nth(skb, n);
+-        }
+-    } else if on(&FEAT_FIRSTN) {
++    if on(&FEAT_PERPACKET) {
++        perpacket(skb);
++    }
++    if on(&FEAT_FIRSTN) {
+         firstn(skb);
+     }
++    if on(&FEAT_LADDER) {
++        ladder(skb);
++    }
+     if on(&FEAT_TIMEWINDOW) {
+-        timewindow(skb, gap);
++        timewindow(skb, shared::last::ASK);
+     }
+     if on(&FEAT_WINDOW) {
+         window(skb);
+diff -ru --exclude target security_gateway/gw-ebpf/src/features/perpacket.rs /tmp/claude-1000/s/962206538203/noshare/security_gateway/gw-ebpf/src/features/perpacket.rs
+--- security_gateway/gw-ebpf/src/features/perpacket.rs	2026-12-12 15:26:30.376611660 +0800
++++ /tmp/claude-1000/s/962206538203/noshare/security_gateway/gw-ebpf/src/features/perpacket.rs	2026-12-12 19:02:51.171019772 +0800
+@@ -1,5 +1,5 @@
+ use aya_ebpf::bindings::__sk_buff;
+-use aya_ebpf::btf_maps::{Array, RingBuf};
++use aya_ebpf::btf_maps::{Array, HashMap, RingBuf};
+ use aya_ebpf::helpers::bpf_ktime_get_ns;
+ use aya_ebpf::macros::btf_map;
+ use aya_ebpf::programs::TcContext;
+@@ -23,6 +23,9 @@
+     drops: u64,
+ }
+ 
++#[btf_map]
++static PP_LAST: HashMap<u32, u64, 65536> = HashMap::new();
++
+ /// 0: packets seen, 1: ring buffer full, 2: the last-seen map full.
+ #[btf_map]
+ static PP_STATS: Array<u64, 4> = Array::new();
+@@ -55,7 +58,16 @@
+     let (Some(seen), Some(full), Some(lost)) = (stat(0), stat(1), stat(2)) else { return last::NONE };
+     let seq = add64(seen, 1);
+     let now = unsafe { bpf_ktime_get_ns() };
+-    let gap = last::gap_of(p.saddr, now);
++    let gap = match PP_LAST.get_ptr_mut(&p.saddr) {
++        Some(prev) => unsafe {
++            let gap = now.wrapping_sub(*prev);
++            *prev = now;
++            gap
++        },
++        None => {
++            if PP_LAST.insert(&p.saddr, &now, 0).is_err() { last::FULL } else { last::NEW }
++        }
++    };
+     let ipd = match gap {
+         last::NEW => 0,
+         last::FULL => {
+--- security_gateway/src/features/builtin.rs	2026-12-12 15:32:03.792961078 +0800
++++ /tmp/claude-1000/s/962206538203/noshare/security_gateway/src/features/builtin.rs	2026-12-12 19:02:51.171303767 +0800
+@@ -42,8 +42,6 @@
+ 
+ /// Shared by perpacket and timewindow.
+ const LAST: &str = "LAST";
+-/// Unused when ladder is on: firstn then takes the index from ladder's count.
+-const FN_COUNT: &str = "FN_COUNT";
+ /// A ring buffer is a power of two and a multiple of the page size; 64 KiB is the largest page
+ /// size Linux uses (arm64).
+ const SMALLEST_RING: u32 = 64 * 1024;
+@@ -66,8 +64,8 @@
+     /// The maps only this feature uses (given the smallest size when it is off).
+     fn maps(self) -> &'static [(&'static str, Size)] {
+         match self {
+-            Self::Perpacket => &[("PP_STATS", Size::Other), ("PP_EVENTS", Size::Ring)],
+-            Self::Firstn => &[("FN_STATS", Size::Other), ("FN_EVENTS", Size::Ring)],
++            Self::Perpacket => &[("PP_LAST", Size::Other), ("PP_STATS", Size::Other), ("PP_EVENTS", Size::Ring)],
++            Self::Firstn => &[("FN_COUNT", Size::Other), ("FN_STATS", Size::Other), ("FN_EVENTS", Size::Ring)],
+             Self::Ladder => &[("LD_FLOWS", Size::Other), ("LD_STATS", Size::Other), ("LD_EVENTS", Size::Ring)],
+             Self::Timewindow => &[("TW_COUNTS", Size::Other)],
+             Self::Window => &[("WIN", Size::Other), ("WINDOWS", Size::Ring)],
+@@ -192,12 +190,9 @@
+             max_entries.insert(map.to_string(), smallest);
+         }
+     }
+-    if !on(Feature::Perpacket) && !on(Feature::Timewindow) {
++    if !on(Feature::Timewindow) {
+         max_entries.insert(LAST.to_string(), 1);
+     }
+-    if !on(Feature::Firstn) || on(Feature::Ladder) {
+-        max_entries.insert(FN_COUNT.to_string(), 1);
+-    }
+     (globals, max_entries)
+ }
+ 

@@ -136,3 +136,23 @@ fn alerts_are_current_unless_reading_fails_or_falls_behind() {
     m.observe_read(Ok(ReadReport::default()));
     assert!(m.is_current());
 }
+
+#[test]
+fn an_alert_line_over_the_length_limit_is_not_lost_silently() {
+    let dir = std::env::temp_dir().join(format!("wnc-gw-long-alert-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("eve.json");
+    std::fs::write(&path, "").unwrap();
+    let mut file = EveFile::open_at_end(&path);
+    let mut m = AlertMonitor::new(&path);
+    let line = format!(
+        r#"{{"event_type":"alert","proto":"TCP","src_ip":"10.0.1.2","src_port":40000,"dest_ip":"10.0.2.2","dest_port":80,"alert":{{"signature_id":1,"signature":"x","action":"allowed"}},"payload_printable":"{}"}}"#,
+        "A".repeat(eve::MAX_LINE)
+    );
+    std::fs::write(&path, format!("{line}\n")).unwrap();
+    let mut alerts = 0;
+    let result = file.read(|line| alerts += usize::from(matches!(eve::parse_alert(line), Ok(Some(_)))));
+    m.read(result);
+    std::fs::remove_dir_all(&dir).unwrap();
+    assert!(alerts == 1 || !m.is_current(), "NOTE T10: the alert is dropped and automatic trust goes on as if nothing was missed");
+}

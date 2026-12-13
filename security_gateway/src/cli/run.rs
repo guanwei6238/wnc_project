@@ -10,12 +10,20 @@ use security_gateway::agent::{
 };
 use security_gateway::config::{self, Config, Overrides, TrustSettings, ports::{self, Port, Role}};
 use security_gateway::datapath::{
-    CoreProgram, TrustBackend, firewall::{self, Crossing, FAMILY, FORWARDED_MARK, Inspection, TABLE, WhenUnavailable},
+    CORE_PROGRAM_NAME, CoreProgram, TrustBackend,
+    firewall::{self, Crossing, FAMILY, FORWARDED_MARK, Inspection, TABLE, WhenUnavailable},
 };
 use security_gateway::ids::{
     delivery::Delivery, lifecycle::{Event, Lifecycle}, spawned::{self, Options, SpawnedSuricata}, suricata::Suricata,
 };
-use security_gateway::features::runtime::{Features, Spec};
+use security_gateway::features::{
+    elf,
+    runtime::{Builtins, Features, Spec, SpecOutput},
+    spec::{
+        Spec as FeatureSpec,
+        compile::{Compiled, compile},
+    },
+};
 use security_gateway::issue::Issue;
 use security_gateway::forwarding::Mode;
 use security_gateway::kernel::{
@@ -101,10 +109,13 @@ pub async fn run(
     }
     info!(table = table.as_str(), "table installed; waiting for SIGINT, SIGTERM or SIGHUP");
     log_uninspected(inspection.when_unavailable);
-    let (core, core_watch) = match attach_core(&config, backend).await {
+    let specs = load_specs(&config);
+    let (mut core, core_watch) = match attach_core(&config, backend, specs.as_ref().map(|s| &s.compiled)).await {
         Some((core, watch)) => (Some(core), Some(watch)),
         None => (None, None),
     };
+    let builtins = take_builtins(&config, core.as_mut());
+    let spec_outputs = take_spec_outputs(specs, core.as_mut());
     let mut privd = LocalPrivd::new(core, backend);
     let control = match ControlServer::bind(&control::socket_path(Current.runtime_dir())) {
         Ok(server) => Some(server),
@@ -118,7 +129,8 @@ pub async fn run(
         }
     };
 
-    let mut code = serve(&config, &nft, inspection, alert_file, &mut privd, core_watch, control.as_ref(), &mut signals).await;
+    let mut code =
+        serve(&config, &nft, inspection, alert_file, &mut privd, core_watch, control.as_ref(), &mut signals, builtins, spec_outputs).await;
 
     drop(control);
     if let Some(core) = privd.into_core() {
@@ -139,9 +151,24 @@ pub async fn run(
     code
 }
 
-async fn attach_core(config: &Config, backend: TrustBackend) -> Option<(CoreProgram, CoreWatch)> {
+async fn attach_core(config: &Config, backend: TrustBackend, specs: Option<&Compiled>) -> Option<(CoreProgram, CoreWatch)> {
     let attached = match resolve_ports(config).await {
-        Ok(ports) => CoreProgram::attach(&ports, config.mode.value).map(|core| (core, ports)).map_err(|e| e.to_string()),
+        Ok(ports) => {
+            let features = !config.builtin_features.is_empty() || specs.is_some();
+            match CoreProgram::attach(&ports, config.mode.value, &config.builtin_features, specs) {
+                Ok(core) => Ok((core, ports)),
+                // A feature the kernel refuses (a map too big, say) must not take the fast path and trust with it.
+                Err(e) if features => {
+                    error!(
+                        code = %Issue::FeatureLoadFailed,
+                        error = %e,
+                        "cannot attach the core ebpf program with its features; attaching it without them (trust is not affected)"
+                    );
+                    CoreProgram::attach(&ports, config.mode.value, &[], None).map(|core| (core, ports)).map_err(|e| e.to_string())
+                }
+                Err(e) => Err(e.to_string()),
+            }
+        }
         Err(e) => Err(e),
     };
     match attached {
@@ -181,6 +208,110 @@ async fn attach_core(config: &Config, backend: TrustBackend) -> Option<(CoreProg
             None
         }
     }
+}
+
+/// Takes the built-in outputs' maps out of the core program before privd owns it.
+fn take_builtins(config: &Config, core: Option<&mut CoreProgram>) -> Option<Builtins> {
+    if config.builtin_features.is_empty() {
+        return None;
+    }
+    let not_started = |name: &str, e: &dyn std::fmt::Display| {
+        error!(
+            code = %Issue::FeatureLoadFailed,
+            feature = name,
+            error = %e,
+            "cannot start the built-in feature; running without it (forwarding and inspection are not affected)"
+        )
+    };
+    let Some(core) = core else {
+        for output in &config.builtin_features {
+            not_started(output.name(), &"the core ebpf program is not attached");
+        }
+        return None;
+    };
+    let elf = match elf::inspect(CoreProgram::features_elf()) {
+        Ok(elf) => elf,
+        Err(e) => {
+            config.builtin_features.iter().for_each(|output| not_started(output.name(), &e));
+            return None;
+        }
+    };
+    let mut maps = Vec::new();
+    for &output in &config.builtin_features {
+        match core.take_map(output.map()) {
+            Ok(map) => maps.push((output, map)),
+            Err(e) => not_started(output.name(), &e),
+        }
+    }
+    Some(Builtins { elf, entry: CORE_PROGRAM_NAME, maps })
+}
+
+/// The feature specs, read, checked and compiled into one program for the core.
+struct LoadedSpecs {
+    specs: Vec<(String, FeatureSpec, Duration)>,
+    compiled: Compiled,
+}
+
+fn load_specs(config: &Config) -> Option<LoadedSpecs> {
+    let not_started = |name: &str, e: &dyn std::fmt::Display| {
+        error!(
+            code = %Issue::FeatureLoadFailed,
+            feature = name,
+            error = %e,
+            "cannot start the feature spec; running without it (forwarding and inspection are not affected)"
+        )
+    };
+    let mut specs = Vec::new();
+    for f in &config.feature_specs {
+        let parsed = std::fs::read_to_string(f.spec.as_path())
+            .map_err(|e| format!("cannot read {}: {e}", f.spec.as_path().display()))
+            .and_then(|text| FeatureSpec::parse(&text, &f.name).map_err(|e| e.to_string()));
+        match parsed {
+            Ok(spec) => specs.push((f.name.clone(), spec, f.interval)),
+            Err(e) => not_started(&f.name, &e),
+        }
+    }
+    if specs.is_empty() {
+        return None;
+    }
+    match compile(&specs.iter().map(|(_, spec, _)| spec).collect::<Vec<_>>()) {
+        Ok(compiled) => Some(LoadedSpecs { specs, compiled }),
+        Err(e) => {
+            specs.iter().for_each(|(name, _, _)| not_started(name, &e));
+            None
+        }
+    }
+}
+
+fn take_spec_outputs(specs: Option<LoadedSpecs>, core: Option<&mut CoreProgram>) -> Vec<SpecOutput> {
+    let Some(loaded) = specs else { return Vec::new() };
+    let Some(core) = core else {
+        for (name, _, _) in &loaded.specs {
+            error!(
+                code = %Issue::FeatureLoadFailed,
+                feature = name.as_str(),
+                error = "the core ebpf program is not attached",
+                "cannot start the feature spec; running without it (forwarding and inspection are not affected)"
+            );
+        }
+        return Vec::new();
+    };
+    let mut outputs = Vec::new();
+    for ((name, spec, interval), out) in loaded.specs.into_iter().zip(&loaded.compiled.outputs) {
+        match core.take_map(&out.map) {
+            Ok(map) => outputs.push(SpecOutput {
+                name,
+                definition: spec.definition,
+                map,
+                ring: out.ring,
+                per_cpu: out.per_cpu,
+                entries: out.entries,
+                interval,
+            }),
+            Err(e) => error!(code = %Issue::FeatureLoadFailed, feature = name.as_str(), error = %e, "cannot start the feature spec"),
+        }
+    }
+    outputs
 }
 
 async fn resolve_ports(config: &Config) -> Result<Vec<Port>, String> {
@@ -287,6 +418,8 @@ async fn serve(
     core_watch: Option<CoreWatch>,
     control: Option<&ControlServer>,
     signals: &mut StopSignals,
+    builtins: Option<Builtins>,
+    spec_outputs: Vec<SpecOutput>,
 ) -> ExitCode {
     let mut core_watch = core_watch;
     let mut core_tick = time::interval(CoreWatch::INTERVAL);
@@ -324,7 +457,7 @@ async fn serve(
     let mut copy_monitor = CopyMonitor::default();
     let mut copy_tick = time::interval(CopyMonitor::INTERVAL);
     copy_tick.set_missed_tick_behavior(MissedTickBehavior::Delay);
-    let mut features = start_features(config).await;
+    let mut features = start_features(config, builtins, spec_outputs).await;
     let mut code = loop {
         tokio::select! {
             _ = features.step(), if !features.is_empty() => {}
@@ -461,15 +594,15 @@ async fn serve(
     code
 }
 
-async fn start_features(config: &Config) -> Features {
+async fn start_features(config: &Config, builtins: Option<Builtins>, spec_outputs: Vec<SpecOutput>) -> Features {
     if config.features.is_empty() {
-        return Features::default();
+        return Features::start(&[], builtins, spec_outputs, &[], &Current.log_dir().join("features"));
     }
     let ports = match resolve_ports(config).await {
         Ok(ports) => ports,
         Err(e) => {
             error!(code = %Issue::FeatureLoadFailed, error = e.as_str(), "cannot find the ports, so no feature program is started");
-            return Features::default();
+            return Features::start(&[], builtins, spec_outputs, &[], &Current.log_dir().join("features"));
         }
     };
     let ifindexes: Vec<u32> = ports.iter().map(|port| port.interface.index).collect();
@@ -485,7 +618,7 @@ async fn start_features(config: &Config) -> Features {
             interval: f.interval,
         })
         .collect();
-    Features::start(&specs, &ifindexes, &Current.log_dir().join("features"))
+    Features::start(&specs, builtins, spec_outputs, &ifindexes, &Current.log_dir().join("features"))
 }
 
 async fn tick(interval: &mut Option<time::Interval>) {

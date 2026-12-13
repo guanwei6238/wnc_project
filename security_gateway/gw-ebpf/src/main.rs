@@ -1,5 +1,9 @@
 #![no_std]
 #![no_main]
+#![cfg_attr(feature = "builtin-features", feature(core_intrinsics), allow(internal_features))]
+
+#[cfg(feature = "builtin-features")]
+mod features;
 
 use core::mem::size_of;
 use core::ptr;
@@ -61,6 +65,15 @@ fn read<T: Copy>(ctx: &TcContext, offset: usize) -> Option<T> {
     Some(unsafe { ((start + offset) as *const T).read_unaligned() })
 }
 
+/// Built with -Ctarget-cpu=v3 (the features' atomics), four u32 halves are stored to the stack 4 bytes
+/// at a time, which the verifier refuses over a spilled pointer without CAP_PERFMON; u64s are 8.
+#[cfg(feature = "builtin-features")]
+#[inline(always)]
+fn addr6(ctx: &TcContext, offset: usize) -> Option<[u32; 4]> {
+    let halves: [u64; 2] = [read(ctx, offset)?, read(ctx, offset + 8)?];
+    Some(unsafe { core::mem::transmute::<[u64; 2], [u32; 4]>(halves) })
+}
+
 #[inline(always)]
 fn fast_path(ctx: &TcContext) -> Option<i32> {
     let ethertype = u16::from_be(read::<u16>(ctx, 12)?);
@@ -86,14 +99,18 @@ fn fast_path(ctx: &TcContext) -> Option<i32> {
             if read::<u8>(ctx, 14)? >> 4 != 6 || 54 + payload > ctx.len() {
                 return None;
             }
-            (
+            #[cfg(not(feature = "builtin-features"))]
+            let fields = (
                 read(ctx, 20)?,
                 [read(ctx, 22)?, read(ctx, 26)?, read(ctx, 30)?, read(ctx, 34)?],
                 [read(ctx, 38)?, read(ctx, 42)?, read(ctx, 46)?, read(ctx, 50)?],
                 L4::At54,
                 false,
                 payload,
-            )
+            );
+            #[cfg(feature = "builtin-features")]
+            let fields = (read(ctx, 20)?, addr6(ctx, 22)?, addr6(ctx, 38)?, L4::At54, false, payload);
+            fields
         }
         _ => return None,
     };
@@ -172,13 +189,33 @@ fn fast_path(ctx: &TcContext) -> Option<i32> {
 
 #[classifier]
 pub fn wnc_gw_ingress(ctx: TcContext) -> i32 {
+    #[cfg(feature = "builtin-features")]
+    features::generated_specs(&ctx);
+    ingress(&ctx)
+}
+
+/// Where the program generated from feature specs goes on (its tail call).
+#[cfg(feature = "builtin-features")]
+#[classifier]
+pub fn wnc_gw_after_specs(ctx: TcContext) -> i32 {
+    ingress(&ctx)
+}
+
+#[inline(always)]
+fn ingress(ctx: &TcContext) -> i32 {
     count(COUNTER_PACKETS);
-    match fast_path(&ctx) {
+    #[cfg(feature = "builtin-features")]
+    features::every_packet(ctx);
+    match fast_path(ctx) {
         Some(action) => {
             count(COUNTER_REDIRECTED);
             action
         }
-        None => TCX_NEXT,
+        None => {
+            #[cfg(feature = "builtin-features")]
+            features::handed_back(ctx);
+            TCX_NEXT
+        }
     }
 }
 

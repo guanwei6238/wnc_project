@@ -3,8 +3,9 @@
 # Usage: bash fastpath_docker.sh <tcp|udp|reuse|errors|options|ttl1|control|kill9|l007|idle|nexthop|stale|all>
 #   BACKEND=ctmark: use docker/wnc-gw/ctmark.toml ([trust] backend = "ctmark"); trusted packets still go through the forward chain,
 #   so check whether the ids chain counter stops instead (with tc both stop); nexthop is tc only; stale is ctmark only
+#   GWCONF=<path in the container>: run with -c GWCONF (e.g. one with builtin_features); ignored with ctmark
 GW="docker exec wnc-gw"; CLI="docker exec wnc-cli"; SRV="docker exec wnc-srv"; B=/opt/sg/wnc-gw
-BACKEND=${BACKEND:-tc}; CONF=; CHAIN=forward
+BACKEND=${BACKEND:-tc}; CONF=${GWCONF:+-c $GWCONF}; CHAIN=forward
 [ "$BACKEND" = ctmark ] && { CONF="-c /etc/wnc-gw/ctmark.toml"; CHAIN=ids; }
 
 start() {

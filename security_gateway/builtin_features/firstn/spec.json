@@ -1,0 +1,24 @@
+{
+  "map": "FN_EVENTS",
+  "ring": {},
+  "state": [
+    {"name": "index", "kind": "count", "key": "flow", "when": "l4.present"}
+  ],
+  "when": {"op": "all", "args": [
+    {"op": "lt", "args": ["index", 5]},
+    {"op": "any", "args": [{"op": "ne", "args": ["ip.proto", 6]}, {"op": "ge", "args": ["l4.hdr_len", 20]}]}
+  ]},
+  "value": [
+    {"name": "saddr", "from": "ip.src"},
+    {"name": "daddr", "from": "ip.dst"},
+    {"name": "sport", "endian": "big", "from": "l4.src_port"},
+    {"name": "dport", "endian": "big", "from": "l4.dst_port"},
+    {"name": "proto", "from": "ip.proto"},
+    {"name": "index", "type": "u8", "from": "index"},
+    {"name": "ip_len", "from": "ip.hdr_len"},
+    {"name": "l4_len", "from": "l4.hdr_len"},
+    {"name": "drops", "type": "u32", "from": "ring.drops"},
+    {"name": "ip", "from": "bytes.ip"},
+    {"name": "l4", "from": "bytes.l4"}
+  ]
+}

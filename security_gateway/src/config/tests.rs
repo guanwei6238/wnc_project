@@ -214,8 +214,9 @@ fn example_values_are_valid() {
     assert!(config.suricata.config.is_some());
     assert!(config.suricata.queue.is_some());
     assert!(config.suricata.group.is_some());
-    assert_eq!(config.features.len(), 1);
+    assert_eq!(config.features.len(), 2, "a program and a spec");
     assert!(config.features[0].xdp_mode.is_some() && config.features[0].interval.is_some());
+    assert!(config.features[1].spec.is_some() && config.features[1].program.is_none());
     assert!(config.suricata.ready_timeout.is_some());
     assert!(config.suricata.stop_timeout.is_some());
     assert!(config.suricata.when_unavailable.is_some());
@@ -535,7 +536,8 @@ fn features(text: &str) -> Result<Vec<FeatureSettings>, ConfigError> {
 
 #[test]
 fn features_need_a_hook_and_default_the_rest() {
-    assert!(parse(FEATURE).unwrap_err().contains("missing field `hook`"));
+    let e = features(FEATURE).unwrap_err().to_string();
+    assert!(e.contains(r#""flows" needs program, entry, definition and hook, or spec"#), "{e}");
     let f = features(&format!("{FEATURE}hook = \"tc-egress\"\n")).unwrap();
     assert_eq!(f[0].hook, Hook::TcEgress);
     assert_eq!(f[0].interval, crate::features::DEFAULT_INTERVAL);
@@ -558,4 +560,150 @@ fn feature_rules() {
     assert!(parse(&format!("{FEATURE}hook = \"tc\"\n")).is_err());
     assert!(parse(&FEATURE.replace("/f.o", "f.o")).is_err());
     assert!(parse(&format!("{FEATURE}hook = \"xdp\"\ninterval = 0\n")).is_err());
+}
+
+#[test]
+fn parse_rejects_a_queue_or_group_range_no_machine_can_serve() {
+    // One Suricata thread per queue or group; 256 already cannot start with Suricata's default memcaps.
+    for text in ["protection = \"ips\"\n[suricata]\nqueue = \"0-65535\"\n", "[suricata]\ngroup = \"1-65535\"\n"] {
+        assert!(parse(text).is_err(), "NOTE S1: accepted {text:?}");
+    }
+}
+
+#[test]
+fn parse_rejects_timeouts_longer_than_any_run() {
+    for key in ["ready_timeout", "stop_timeout"] {
+        let text = format!("[suricata]\n{key} = 9000000000000000000\n");
+        assert!(parse(&text).is_err(), "NOTE S2: accepted {text:?} (285 billion years)");
+    }
+}
+
+fn builtins(top: &str, rest: &str) -> Result<Config, ConfigError> {
+    let file_config = parse(&format!("{top}[ports]\nlan = \"a\"\nwan = \"b\"\n{rest}")).map_err(|message| ConfigError::Parse {
+        path: PathBuf::new(),
+        message,
+    })?;
+    merge(None, file_config, Overrides::default())
+}
+
+#[test]
+fn builtin_features_are_outputs_in_the_order_written() {
+    assert_eq!(builtins("", "").unwrap().builtin_features, []);
+    let config = builtins("builtin_features = [\"connend_conns\", \"perpacket\"]\n", "").unwrap();
+    assert_eq!(config.builtin_features, [Output::ConnendConns, Output::Perpacket]);
+}
+
+#[test]
+fn builtin_features_reject_unknown_repeated_and_taken_names() {
+    let unknown = builtins("builtin_features = [\"flowend\"]\n", "").unwrap_err().to_string();
+    assert!(unknown.contains("unknown built-in feature \"flowend\"") && unknown.contains("flowend_ended"), "{unknown}");
+    let twice = builtins("builtin_features = [\"ladder\", \"ladder\"]\n", "").unwrap_err().to_string();
+    assert!(twice.contains("listed more than once"), "{twice}");
+    let user = FEATURE.replace("\"flows\"\nprogram", "\"ladder\"\nprogram");
+    let taken = builtins("builtin_features = [\"ladder\"]\n", &format!("{user}hook = \"tc-egress\"\n")).unwrap_err().to_string();
+    assert!(taken.contains("also the name of a [[features]] entry"), "{taken}");
+}
+
+fn specs(text: &str) -> Result<Config, ConfigError> {
+    let file_config = parse(&format!("[ports]\nlan = \"a\"\nwan = \"b\"\n{text}")).unwrap();
+    merge(None, file_config, Overrides::default())
+}
+
+#[test]
+fn a_feature_with_a_spec_needs_no_program() {
+    let c = specs("[[features]]\nname = \"events\"\nspec = \"/s.json\"\n").unwrap();
+    assert!(c.features.is_empty());
+    assert_eq!(c.feature_specs.len(), 1);
+    assert_eq!((c.feature_specs[0].name.as_str(), c.feature_specs[0].spec.as_path()), ("events", Path::new("/s.json")));
+    assert_eq!(c.feature_specs[0].interval, crate::features::DEFAULT_INTERVAL);
+    let c = specs("[[features]]\nname = \"t\"\nspec = \"/t.json\"\ninterval = 5\n").unwrap();
+    assert_eq!(c.feature_specs[0].interval, Duration::from_secs(5));
+}
+
+#[test]
+fn a_feature_with_a_spec_refuses_the_program_settings() {
+    let e = specs(&format!("{FEATURE}hook = \"tc-egress\"\nspec = \"/s.json\"\n")).unwrap_err();
+    let text = e.to_string();
+    for key in ["program", "entry", "definition", "hook"] {
+        assert!(text.contains(&format!("features[0].{key} (not with spec")), "{text}");
+    }
+    assert!(matches!(e, ConfigError::Inapplicable { .. }), "{e:?}");
+}
+
+#[test]
+fn spec_names_are_unique_with_programs_and_builtin_outputs() {
+    let both = format!("{FEATURE}hook = \"tc-egress\"\n[[features]]\nname = \"flows\"\nspec = \"/s.json\"\n");
+    assert!(specs(&both).unwrap_err().to_string().contains("name \"flows\" is used more than once"));
+    let e = builtins("builtin_features = [\"perpacket\"]\n", "[[features]]\nname = \"perpacket\"\nspec = \"/s.json\"\n").unwrap_err();
+    assert!(e.to_string().contains("also the name of a [[features]] entry"), "{e}");
+}
+
+#[test]
+fn spec_paths_are_absolute() {
+    let e = parse("[[features]]\nname = \"e\"\nspec = \"s.json\"\n").unwrap_err();
+    assert!(e.contains("absolute"), "{e}");
+}
+
+const SPEC: &str = "[[features]]\nname = \"s\"\nspec = \"/s.json\"\n";
+
+#[test]
+fn a_spec_with_any_one_program_setting_is_refused() {
+    for (key, value) in [("program", "\"/f.o\""), ("entry", "\"f\""), ("definition", "\"/f.json\""), ("hook", "\"tc-ingress\""), ("xdp_mode", "\"generic\"")] {
+        let e = specs(&format!("{SPEC}{key} = {value}\n")).unwrap_err();
+        assert!(
+            matches!(&e, ConfigError::Inapplicable { settings, .. } if settings == &[format!("features[0].{key} (not with spec: wnc-gw builds the program)")]),
+            "{key}: {e}"
+        );
+    }
+}
+
+#[test]
+fn a_name_is_refused_when_two_specs_or_a_spec_and_a_later_program_share_it() {
+    let twice = specs(&format!("{SPEC}{SPEC}")).unwrap_err().to_string();
+    assert!(twice.contains("name \"s\" is used more than once"), "{twice}");
+    let program = FEATURE.replace("\"flows\"", "\"s\"");
+    let then_program = specs(&format!("{SPEC}{program}hook = \"tc-egress\"\n")).unwrap_err().to_string();
+    assert!(then_program.contains("name \"s\" is used more than once"), "{then_program}");
+}
+
+#[test]
+fn a_repeated_name_is_refused_even_when_the_first_entry_has_settings_that_do_not_apply() {
+    let e = specs(&format!("{SPEC}hook = \"tc-ingress\"\n{SPEC}"));
+    assert!(e.is_err(), "accepted {:?}", e.map(|c| c.feature_specs));
+}
+
+#[test]
+fn a_spec_cannot_take_the_name_of_a_builtin_output_that_is_on() {
+    for output in Output::ALL {
+        let name = output.name();
+        let rest = format!("[[features]]\nname = \"{name}\"\nspec = \"/s.json\"\n");
+        let e = builtins(&format!("builtin_features = [\"{name}\"]\n"), &rest).unwrap_err().to_string();
+        assert!(e.contains("also the name of a [[features]] entry"), "{name}: {e}");
+        assert!(builtins("", &rest).is_ok(), "{name}: free when the built-in output is off");
+    }
+}
+
+#[test]
+fn a_spec_is_read_every_1_to_3600_seconds() {
+    for (seconds, ok) in [(0, false), (1, true), (3600, true), (3601, false)] {
+        let text = format!("{SPEC}interval = {seconds}\n");
+        assert_eq!(parse(&text).is_ok(), ok, "interval = {seconds}");
+    }
+}
+
+#[test]
+fn a_spec_needs_a_valid_name_and_an_absolute_path() {
+    assert!(parse("[[features]]\nspec = \"/s.json\"\n").is_err(), "no name");
+    let bad = specs("[[features]]\nname = \"Spec\"\nspec = \"/s.json\"\n").unwrap_err().to_string();
+    assert!(bad.contains("invalid name"), "{bad}");
+    for path in ["\"\"", "\"./s.json\"", "\"~/s.json\""] {
+        assert!(parse(&format!("[[features]]\nname = \"s\"\nspec = {path}\n")).is_err(), "spec = {path}");
+    }
+}
+
+#[test]
+fn specs_count_toward_the_limit_of_feature_entries() {
+    let entries: String = (0..=features::MAX_PROGRAMS).map(|i| format!("[[features]]\nname = \"s{i}\"\nspec = \"/s.json\"\n")).collect();
+    let e = specs(&entries).unwrap_err().to_string();
+    assert!(e.contains(&format!("at most {} entries", features::MAX_PROGRAMS)), "{e}");
 }

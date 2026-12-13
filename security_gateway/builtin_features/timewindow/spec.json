@@ -1,0 +1,23 @@
+{
+  "map": "TW_COUNTS",
+  "table": {"entries": 131072},
+  "state": [
+    {"name": "src_gap", "kind": "since", "key": ["ip.src"]}
+  ],
+  "key": [{"name": "saddr", "from": "ip.src"}],
+  "group": {"name": "kind", "value": "val", "by": [
+    {"name": "total", "from": 0},
+    {"name": "dst", "from": "ip.dst"},
+    {"name": "sport", "from": "l4.src_port"},
+    {"name": "dport", "from": "l4.dst_port"},
+    {"name": "len", "from": "ip.total_len"},
+    {"name": "gap", "from": {"op": "bit_length", "args": [{"op": "div", "args": ["src_gap", 1000]}]},
+     "when": {"op": "present", "args": ["src_gap"]}}
+  ]},
+  "value": [
+    {"name": "pkts", "add": 1},
+    {"name": "bytes", "add": "ip.total_len"}
+  ],
+  "overflow": {"key": {"saddr": "0.0.0.0", "kind": 255, "val": 0}, "count": "pkts"},
+  "derived": [{"name": "d_pkts", "op": "delta", "of": "pkts"}, {"name": "d_bytes", "op": "delta", "of": "bytes"}]
+}
