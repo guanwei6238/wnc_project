@@ -15,14 +15,8 @@ fn main() {
     println!("cargo::rerun-if-changed={}", manifest_dir.join("Cargo.lock").display());
 
     build(&manifest_dir, &out_dir, EBPF_PACKAGE, &[], "-Cdebuginfo=2\x1f-Clink-arg=--btf");
-    // The built-in features add and read counters with atomic fetch-add, which needs eBPF v3.
-    build(
-        &manifest_dir,
-        &out_dir,
-        "gw-ebpf-features",
-        &["--features", "builtin-features"],
-        "-Cdebuginfo=2\x1f-Clink-arg=--btf\x1f-Ctarget-cpu=v3",
-    );
+    // The same core with the hand-over to the program generated from feature specs (DECISIONS.md §26).
+    build(&manifest_dir, &out_dir, "gw-ebpf-features", &["--features", "feature-specs"], "-Cdebuginfo=2\x1f-Clink-arg=--btf");
 }
 
 fn build(manifest_dir: &Path, out_dir: &Path, output_name: &str, extra: &[&str], rustflags: &str) {

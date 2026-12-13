@@ -1,15 +1,15 @@
 use super::model::{Output, Packet, run};
 use super::*;
 
-macro_rules! builtin {
+macro_rules! example {
     ($path:literal) => {
-        include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/builtin_features/", $path))
+        include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/spec_examples/", $path, ".json"))
     };
 }
 
-const PERPACKET: &str = builtin!("perpacket/spec.json");
-const FIRSTN: &str = builtin!("firstn/spec.json");
-const TIMEWINDOW: &str = builtin!("timewindow/spec.json");
+const PERPACKET: &str = example!("perpacket");
+const FIRSTN: &str = example!("firstn");
+const TIMEWINDOW: &str = example!("timewindow");
 
 const FIN: u8 = 0x01;
 const SYN: u8 = 0x02;
@@ -87,21 +87,6 @@ fn int(spec: &Spec, bytes: &[u8], name: &str) -> u64 {
 }
 
 #[test]
-fn each_builtin_spec_fills_the_same_map_as_its_hand_written_definition() {
-    for (spec_text, def_text) in [
-        (PERPACKET, builtin!("perpacket/perpacket.json")),
-        (FIRSTN, builtin!("firstn/firstn.json")),
-        (TIMEWINDOW, builtin!("timewindow/timewindow.json")),
-    ] {
-        let s = spec(spec_text);
-        let hand = Definition::parse(def_text).unwrap();
-        let what = &hand.map;
-        assert_eq!((&s.definition.map, &s.definition.key, &s.definition.value), (&hand.map, &hand.key, &hand.value), "{what}");
-        assert_eq!(s.definition.derived[..hand.derived.len()], hand.derived[..], "{what}: the hand-written derived values come first");
-    }
-}
-
-#[test]
 fn a_group_numbers_its_entries_and_names_them_in_a_derived_field() {
     let tw = spec(TIMEWINDOW);
     let derived = tw.definition.derived.last().unwrap();
@@ -118,7 +103,7 @@ fn a_group_numbers_its_entries_and_names_them_in_a_derived_field() {
 }
 
 #[test]
-fn the_builtin_specs_keep_their_sizes() {
+fn the_example_specs_keep_their_sizes() {
     let pp = spec(PERPACKET);
     assert_eq!(pp.ring().map(|r| r.size), Some(4 << 20));
     assert_eq!(pp.state.iter().map(|s| (s.name.as_str(), s.kind, s.entries)).collect::<Vec<_>>(), [("seq", StateKind::Count, 1), ("src_gap", StateKind::Since, 65536)]);
@@ -217,14 +202,14 @@ fn a_ring_gets_drops_only_when_it_does_not_have_them() {
 }
 
 #[test]
-fn every_template_and_builtin_starting_point_parses() {
+fn every_template_and_example_starting_point_parses() {
     for (what, text) in [("ring", TEMPLATE_RING.to_string()), ("table", TEMPLATE_TABLE.to_string())]
         .into_iter()
-        .chain(BUILTIN_SPECS.iter().map(|(n, _)| (*n, template_from(n).unwrap())))
+        .chain(EXAMPLE_SPECS.iter().map(|(n, _)| (*n, template_from(n).unwrap())))
     {
         let s = Spec::parse(&text, "mine").unwrap_or_else(|e| panic!("{what}: {e}"));
         assert!(text.contains(r#""$schema": "feature_spec.schema.json""#), "{what} points at the schema");
-        if BUILTIN_SPECS.iter().any(|(n, _)| *n == what) {
+        if EXAMPLE_SPECS.iter().any(|(n, _)| *n == what) {
             assert_eq!(s.definition.map, "MINE", "{what}: a copy is named after the new feature");
         }
     }

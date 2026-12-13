@@ -1,10 +1,8 @@
-use core::intrinsics::{AtomicOrdering, atomic_xadd};
-
 use aya_ebpf::programs::TcContext;
 
 pub const ETH_HLEN: usize = 14;
 
-/// The IPv4 fields every example uses. Addresses and ports stay in network order.
+/// The IPv4 fields the feature specs read. Addresses and ports stay in network order.
 #[derive(Clone, Copy)]
 pub struct Pkt {
     pub saddr: u32,
@@ -64,64 +62,14 @@ pub fn parse(ctx: &TcContext) -> Option<Pkt> {
     Some(pkt)
 }
 
-/// A 5-tuple with the smaller (address, port) first, so both directions share one key.
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub struct FlowKey {
-    pub a_addr: u32,
-    pub b_addr: u32,
-    pub a_port: u16,
-    pub b_port: u16,
-    pub proto: u8,
-    pub pad8: u8,
-    pub pad16: u16,
-}
-
+/// The TCP or UDP header's length (l4.hdr_len): from the data offset for TCP, 8 for UDP.
 #[inline(always)]
-pub fn flow_key(p: &Pkt) -> FlowKey {
-    let s = (u32::from_be(p.saddr), u16::from_be(p.sport));
-    let d = (u32::from_be(p.daddr), u16::from_be(p.dport));
-    let (a, b) = if s <= d { ((p.saddr, p.sport), (p.daddr, p.dport)) } else { ((p.daddr, p.dport), (p.saddr, p.sport)) };
-    FlowKey { a_addr: a.0, b_addr: b.0, a_port: a.1, b_port: b.1, proto: p.proto, pad8: 0, pad16: 0 }
-}
-
-#[inline(always)]
-pub fn add64(p: *mut u64, v: u64) -> u64 {
-    unsafe { atomic_xadd::<u64, u64, { AtomicOrdering::SeqCst }>(p, v) }
-}
-
-#[inline(always)]
-pub fn add32(p: *mut u32, v: u32) -> u32 {
-    unsafe { atomic_xadd::<u32, u32, { AtomicOrdering::SeqCst }>(p, v) }
-}
-
-pub mod last {
-    use aya_ebpf::btf_maps::HashMap;
-    use aya_ebpf::macros::btf_map;
-
-    /// The time of each source address's previous packet, shared by perpacket and timewindow.
-    #[btf_map]
-    static LAST: HashMap<u32, u64, 65536> = HashMap::new();
-
-    pub const NEW: u64 = u64::MAX;
-    pub const FULL: u64 = u64::MAX - 1;
-    pub const NONE: u64 = u64::MAX - 2;
-
-    /// timewindow computes the gap itself (perpacket is off).
-    pub const ASK: u64 = u64::MAX - 3;
-
-    /// The gap to the source's previous packet, or NEW (first packet) or FULL (could not insert); sets it to now.
-    #[inline(always)]
-    pub fn gap_of(saddr: u32, now: u64) -> u64 {
-        match LAST.get_ptr_mut(&saddr) {
-            Some(last) => unsafe {
-                let gap = now.wrapping_sub(*last);
-                *last = now;
-                gap
-            },
-            None => {
-                if LAST.insert(&saddr, &now, 0).is_err() { FULL } else { NEW }
-            }
-        }
+pub fn l4_hdr_len(ctx: &TcContext, p: &Pkt) -> Option<u64> {
+    if !p.has_l4 {
+        None
+    } else if p.proto == 6 {
+        ctx.load::<u8>(ETH_HLEN + p.ip_len as usize + 12).ok().map(|doff| u64::from(doff >> 2) & 0x3c)
+    } else {
+        Some(8)
     }
 }

@@ -6,7 +6,7 @@ use crate::{
     features::{
         definition::{Field, Layout},
         spec::{
-            Spec, SpecEngine,
+            Spec,
             compile::compile,
             model::{self, Packet},
         },
@@ -14,9 +14,9 @@ use crate::{
     kernel::bpf::user::{Ring, Table},
 };
 
-macro_rules! builtin {
+macro_rules! example {
     ($path:literal) => {
-        include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/builtin_features/", $path))
+        include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/spec_examples/", $path, ".json"))
     };
 }
 
@@ -83,71 +83,6 @@ fn same_records(what: &str, layout: &Layout, ebpf: &[Vec<u8>], model: &[Vec<u8>]
     }
 }
 
-#[test]
-#[ignore = "needs CAP_BPF and CAP_NET_ADMIN"]
-fn the_spec_model_gives_what_the_hand_written_builtin_features_give() {
-    let perpacket = Spec::parse(builtin!("perpacket/spec.json"), "perpacket").unwrap();
-    let firstn = Spec::parse(builtin!("firstn/spec.json"), "firstn").unwrap();
-    let timewindow = Spec::parse(builtin!("timewindow/spec.json"), "timewindow").unwrap();
-    let mut core = CoreProgram::load_with(&[LOOPBACK, OTHER_PORT], Mode::Bridge, &[Output::Perpacket, Output::Firstn, Output::Timewindow], None).unwrap();
-    let frames = frames();
-    for f in &frames {
-        run(&core, f);
-    }
-    let mut ring = |map: &str| Ring::from_map(core.take_map(map).unwrap(), map).unwrap().drain(usize::MAX);
-    let pp = ring("PP_EVENTS");
-    let fn_records = ring("FN_EVENTS");
-    let tw_value = &timewindow.definition.value;
-    let tw_key = timewindow.definition.key.as_ref().unwrap();
-    let mut table = Table::from_map(core.take_map("TW_COUNTS").unwrap(), "TW_COUNTS", tw_key.size, tw_value.size, true).unwrap();
-    table.read(1 << 20).unwrap();
-    let mut tw = BTreeMap::new();
-    for i in 0..table.len() {
-        let mut merged = vec![0u8; tw_value.size];
-        for cpu in 0..table.copies() {
-            for f in &tw_value.fields {
-                let sum = int(&merged, f) + int(table.value(i, cpu), f);
-                merged[f.offset..f.offset + f.size()].copy_from_slice(&sum.to_le_bytes()[..f.size()]);
-            }
-        }
-        tw.insert(table.key(i).to_vec(), merged);
-    }
-
-    // The kernel's clock and skb timestamp of each packet the features saw, taken from perpacket's records.
-    let pp_layout = &perpacket.definition.value;
-    let (seq, ts, tstamp) = (named(pp_layout, "seq"), named(pp_layout, "ts_ns"), named(pp_layout, "skb_tstamp"));
-    let mut clock: Vec<(u64, u64, u64)> = pp.iter().map(|r| (int(r, seq), int(r, ts), int(r, tstamp))).collect();
-    clock.sort();
-    assert!(clock.iter().enumerate().all(|(i, c)| c.0 == i as u64), "perpacket numbers the packets it saw from 0");
-    let mut seen = clock.iter();
-    let packets: Vec<Packet> = frames
-        .iter()
-        .map(|f| match model::seen(&f.bytes) {
-            true => {
-                let &(_, time_ns, tstamp) = seen.next().expect("the model sees no more packets than the core");
-                Packet { bytes: &f.bytes, time_ns, tstamp }
-            }
-            false => Packet { bytes: &f.bytes, time_ns: 0, tstamp: 0 },
-        })
-        .collect();
-    assert!(seen.next().is_none(), "the core sees no more packets than the model");
-
-    same_records("perpacket", pp_layout, &pp, &model::run(&perpacket, &packets).records);
-    let fn_model = model::run(&firstn, &packets).records;
-    let index = named(&firstn.definition.value, "index");
-    let fifth = fn_model.iter().filter(|r| int(r, index) == 4).count();
-    assert!(fifth >= 30, "most flows reach their fifth packet ({fifth})");
-    same_records("firstn", &firstn.definition.value, &fn_records, &fn_model);
-    let tw_model = model::run(&timewindow, &packets).table;
-    assert!(tw_model.len() > 100, "timewindow fills its table ({})", tw_model.len());
-    let kind = named(tw_key, "kind");
-    assert!(tw_model.keys().filter(|k| int(k, kind) == 5).count() >= 10, "timewindow has gap buckets");
-    assert_eq!(tw.keys().collect::<Vec<_>>(), tw_model.keys().collect::<Vec<_>>(), "timewindow: the same keys");
-    for (k, v) in &tw {
-        assert_eq!(v, &tw_model[k], "timewindow: key {k:?}");
-    }
-}
-
 /// Records each packet's clock: a spec put first in every program the interpreter tests run, so the
 /// model gets the same times (the interpreter reads the clock once per packet for every spec).
 const CLOCK: &str = r#"{
@@ -178,22 +113,20 @@ fn merged(table: &Table, value: &Layout) -> BTreeMap<Vec<u8>, Vec<u8>> {
 
 /// Runs the frames through the core program with the clock and these specs compiled in; returns
 /// what the interpreter gave for each spec, and the model's packets with the interpreter's clock.
-pub(super) const ENGINES: [SpecEngine; 2] = [SpecEngine::Generated, SpecEngine::Interpreter];
-
-fn run_specs<'f>(specs: &[&Spec], frames: &'f [Frame], engine: SpecEngine) -> (Vec<Got>, Vec<Packet<'f>>) {
-    run_specs_on(specs, frames, engine, Mode::Bridge)
+fn run_specs<'f>(specs: &[&Spec], frames: &'f [Frame]) -> (Vec<Got>, Vec<Packet<'f>>) {
+    run_specs_on(specs, frames, Mode::Bridge)
 }
 
 /// The same, in a forwarding mode.
-pub(super) fn run_specs_on<'f>(specs: &[&Spec], frames: &'f [Frame], engine: SpecEngine, mode: Mode) -> (Vec<Got>, Vec<Packet<'f>>) {
+pub(super) fn run_specs_on<'f>(specs: &[&Spec], frames: &'f [Frame], mode: Mode) -> (Vec<Got>, Vec<Packet<'f>>) {
     let clock = Spec::parse(CLOCK, "clock").unwrap();
     let all: Vec<&Spec> = std::iter::once(&clock).chain(specs.iter().copied()).collect();
     let compiled = compile(&all).unwrap();
     let start = std::time::Instant::now();
-    let mut core = CoreProgram::load_engine(&[LOOPBACK, OTHER_PORT], mode, &[], Some(&compiled), engine).unwrap();
+    let mut core = CoreProgram::load_with(&[LOOPBACK, OTHER_PORT], mode, Some(&compiled)).unwrap();
     if std::env::var_os("SPEC_TIMES").is_some() {
         let verified = core.generated.as_ref().and_then(|g| g.verifier_cost().0);
-        eprintln!("LOAD {engine:?}: {} ms, generated verified {verified:?}", start.elapsed().as_millis());
+        eprintln!("LOAD: {} ms, generated verified {verified:?}", start.elapsed().as_millis());
     }
     for f in frames {
         run(&core, f);
@@ -223,29 +156,24 @@ pub(super) fn run_specs_on<'f>(specs: &[&Spec], frames: &'f [Frame], engine: Spe
         .iter()
         .map(|f| match model::seen(&f.bytes) {
             true => {
-                let &(_, time_ns, tstamp) = seen.next().expect("the model sees no more packets than the interpreter");
+                let &(_, time_ns, tstamp) = seen.next().expect("the model sees no more packets than the generated program");
                 Packet { bytes: &f.bytes, time_ns, tstamp }
             }
             false => Packet { bytes: &f.bytes, time_ns: 0, tstamp: 0 },
         })
         .collect();
-    assert!(seen.next().is_none(), "the interpreter sees no more packets than the model");
+    assert!(seen.next().is_none(), "the generated program sees no more packets than the model");
     (got, packets)
 }
 
-/// The interpreter's output for each spec is the model's, field by field.
+/// The generated program's output for each spec is the model's, field by field.
 pub(super) fn same_as_model(what: &str, specs: &[&Spec], frames: &[Frame]) {
     same_as_model_on(what, specs, frames, Mode::Bridge);
 }
 
 pub(super) fn same_as_model_on(what: &str, specs: &[&Spec], frames: &[Frame], mode: Mode) {
-    for engine in ENGINES {
-        same_as_model_with(&format!("{what} ({engine:?}, {mode:?})"), specs, frames, engine, mode);
-    }
-}
-
-fn same_as_model_with(what: &str, specs: &[&Spec], frames: &[Frame], engine: SpecEngine, mode: Mode) {
-    let (got, packets) = run_specs_on(specs, frames, engine, mode);
+    let what = format!("{what} ({mode:?})");
+    let (got, packets) = run_specs_on(specs, frames, mode);
     for ((spec, got), i) in specs.iter().zip(&got).zip(0..) {
         let want = model::run(spec, &packets);
         match got {
@@ -262,13 +190,13 @@ fn same_as_model_with(what: &str, specs: &[&Spec], frames: &[Frame], engine: Spe
 
 #[test]
 #[ignore = "needs CAP_BPF and CAP_NET_ADMIN"]
-fn both_spec_engines_give_what_the_model_gives_for_the_builtin_specs() {
-    let pp = Spec::parse(builtin!("perpacket/spec.json"), "perpacket").unwrap();
-    let firstn = Spec::parse(builtin!("firstn/spec.json"), "firstn").unwrap();
-    let tw = Spec::parse(builtin!("timewindow/spec.json"), "timewindow").unwrap();
+fn the_example_specs_give_what_the_model_gives() {
+    let pp = Spec::parse(example!("perpacket"), "perpacket").unwrap();
+    let firstn = Spec::parse(example!("firstn"), "firstn").unwrap();
+    let tw = Spec::parse(example!("timewindow"), "timewindow").unwrap();
     let frames = frames();
-    same_as_model("builtin specs", &[&pp, &firstn, &tw], &frames);
-    let (got, _) = run_specs(&[&pp, &firstn, &tw], &frames, SpecEngine::Generated);
+    same_as_model("example specs", &[&pp, &firstn, &tw], &frames);
+    let (got, _) = run_specs(&[&pp, &firstn, &tw], &frames);
     let counts: Vec<usize> = got.iter().map(|g| match g {
         Got::Ring(r) => r.len(),
         Got::Table(t) => t.len(),
@@ -339,62 +267,51 @@ fn every_operation_gives_what_the_model_gives() {
 
 #[test]
 #[ignore = "needs CAP_BPF and CAP_NET_ADMIN"]
-fn both_spec_engines_pass_the_verifier_with_every_slot_in_use() {
+fn the_generated_program_passes_the_verifier_with_every_slot_in_use() {
     let ring = Spec::parse(crate::features::spec::TEMPLATE_RING, "r").unwrap();
     let table = Spec::parse(crate::features::spec::TEMPLATE_TABLE, "t").unwrap();
-    let flows = Spec::parse(&builtin!("firstn/spec.json"), "f").unwrap();
+    let flows = Spec::parse(&example!("firstn"), "f").unwrap();
     let all = [&ring, &flows, &ring, &flows, &table, &table, &table, &table];
     let compiled = compile(&all).unwrap();
-    for engine in ENGINES {
-        for mode in [Mode::Bridge, Mode::Routed] {
-            let core = CoreProgram::load_engine(&[LOOPBACK, OTHER_PORT], mode, &Output::ALL, Some(&compiled), engine);
-            assert!(core.is_ok(), "{engine:?} {mode:?}: {}", core.err().unwrap());
-        }
+    for mode in [Mode::Bridge, Mode::Routed] {
+        let core = CoreProgram::load_with(&[LOOPBACK, OTHER_PORT], mode, Some(&compiled));
+        assert!(core.is_ok(), "{mode:?}: {}", core.err().unwrap());
     }
 }
 
 #[test]
 #[ignore = "needs CAP_BPF and CAP_NET_ADMIN"]
 fn how_much_the_verifier_goes_through() {
-    let pp = Spec::parse(builtin!("perpacket/spec.json"), "perpacket").unwrap();
-    let firstn = Spec::parse(builtin!("firstn/spec.json"), "firstn").unwrap();
-    let tw = Spec::parse(builtin!("timewindow/spec.json"), "timewindow").unwrap();
+    let pp = Spec::parse(example!("perpacket"), "perpacket").unwrap();
+    let firstn = Spec::parse(example!("firstn"), "firstn").unwrap();
+    let tw = Spec::parse(example!("timewindow"), "timewindow").unwrap();
     let three = compile(&[&pp, &firstn, &tw]).unwrap();
-    let (generated, interp) = (SpecEngine::Generated, SpecEngine::Interpreter);
-    for (what, outputs, specs, engine) in [
-        ("core only", &[][..], None, generated),
-        ("7 built-in features", &Output::ALL[..], None, generated),
-        ("3 specs interpreted", &[][..], Some(&three), interp),
-        ("3 specs generated", &[][..], Some(&three), generated),
-        ("perpacket+firstn+timewindow built in", &[Output::Perpacket, Output::Firstn, Output::Timewindow][..], None, generated),
-        ("firstn built in", &[Output::Firstn][..], None, generated),
-        ("7 built-in features and 3 specs interpreted", &Output::ALL[..], Some(&three), interp),
-        ("7 built-in features and 3 specs generated", &Output::ALL[..], Some(&three), generated),
-    ] {
+    let one = compile(&[&firstn]).unwrap();
+    for (what, specs) in [("core only", None), ("firstn spec", Some(&one)), ("3 specs", Some(&three))] {
         let start = std::time::Instant::now();
-        let core = CoreProgram::load_engine(&[LOOPBACK, OTHER_PORT], Mode::Bridge, outputs, specs, engine).unwrap();
+        let core = CoreProgram::load_with(&[LOOPBACK, OTHER_PORT], Mode::Bridge, specs).unwrap();
         let (verified, jited) = core.program.verifier_cost();
         let generated = core.generated.as_ref().map(|g| (g.instructions(), g.verifier_cost()));
         eprintln!("COST {what}: core verified {verified:?}, jited {jited:?} bytes; generated (instructions, (verified, jited)) {generated:?}; load {} ms", start.elapsed().as_millis());
     }
 }
 
-/// The eBPF time per packet, hand-written built-in features against the same features as specs.
-/// Prints; nothing to assert (run with --nocapture, on the machine to measure).
+/// The eBPF time per packet of the example specs, alone and together. Prints; nothing to assert
+/// (run with --nocapture, on the machine to measure).
 #[test]
 #[ignore = "needs CAP_BPF and CAP_NET_ADMIN"]
 fn cost_per_packet() {
     let parse = |n: &str, t: &str| Spec::parse(t, n).unwrap();
-    let pp = parse("perpacket", builtin!("perpacket/spec.json"));
-    let firstn = parse("firstn", builtin!("firstn/spec.json"));
-    let tw = parse("timewindow", builtin!("timewindow/spec.json"));
+    let pp = parse("perpacket", example!("perpacket"));
+    let firstn = parse("firstn", example!("firstn"));
+    let tw = parse("timewindow", example!("timewindow"));
     let rounds = std::env::var("COST_ROUNDS").ok().and_then(|r| r.parse().ok()).unwrap_or(5usize);
     let repeat = 2000u32;
     let packet = Frame::tcp("10.0.1.2:40000", "10.0.2.2:80", ACK);
-    let rings = ["PP_EVENTS", "FN_EVENTS", "SP_RING0", "SP_RING1", "SP_RING2"];
-    let measure = |what: &str, outputs: &[Output], specs: &[&Spec], engine: SpecEngine| {
+    let rings = ["SP_RING0", "SP_RING1", "SP_RING2"];
+    let measure = |what: &str, specs: &[&Spec]| {
         let compiled = (!specs.is_empty()).then(|| compile(specs).unwrap());
-        let mut core = CoreProgram::load_engine(&[LOOPBACK, OTHER_PORT], Mode::Bridge, outputs, compiled.as_ref(), engine).unwrap();
+        let mut core = CoreProgram::load_with(&[LOOPBACK, OTHER_PORT], Mode::Bridge, compiled.as_ref()).unwrap();
         let mut drains: Vec<Ring> =
             rings.iter().filter_map(|r| core.take_map(r).ok().and_then(|m| Ring::from_map(m, r).ok())).collect();
         let mut ns: Vec<u32> = (0..rounds)
@@ -406,29 +323,12 @@ fn cost_per_packet() {
         ns.sort_unstable();
         eprintln!("COST {what}: {} ns per packet (median of {rounds} x {repeat}; {ns:?})", ns[ns.len() / 2]);
     };
-    let (generated, interp) = (SpecEngine::Generated, SpecEngine::Interpreter);
-    measure("core only", &[], &[], generated);
+    measure("core only", &[]);
     let idle = parse("idle", r#"{"ring": {}, "when": 0, "value": [{"name": "x", "type": "u8", "from": 0}]}"#);
-    measure("generated, emits nothing", &[], &[&idle], generated);
-    if std::env::var_os("COST_PARTS").is_some() {
-        let mut v: serde_json::Value = serde_json::from_str(builtin!("perpacket/spec.json")).unwrap();
-        v["value"].as_array_mut().unwrap().retain(|f| f["name"] != "proto_code");
-        let no_case = parse("perpacket", &v.to_string());
-        measure("generated perpacket without proto_code", &[], &[&no_case], generated);
-        v["value"].as_array_mut().unwrap().retain(|f| f["name"] != "ipd_ns");
-        v["state"].as_array_mut().unwrap().retain(|f| f["name"] != "src_gap");
-        let no_gap = parse("perpacket", &v.to_string());
-        measure("generated perpacket without proto_code, src_gap", &[], &[&no_gap], generated);
-        let ring_only = parse("r", r#"{"ring": {}, "value": [{"name": "x", "type": "u64", "from": "ip.src"}]}"#);
-        measure("generated ring with one field", &[], &[&ring_only], generated);
-    }
-    measure("built-in perpacket+firstn+timewindow", &[Output::Perpacket, Output::Firstn, Output::Timewindow], &[], generated);
-    measure("interpreted perpacket+firstn+timewindow", &[], &[&pp, &firstn, &tw], interp);
-    measure("generated perpacket+firstn+timewindow", &[], &[&pp, &firstn, &tw], generated);
-    for (name, output, spec) in [("perpacket", Output::Perpacket, &pp), ("firstn", Output::Firstn, &firstn), ("timewindow", Output::Timewindow, &tw)] {
-        measure(&format!("built-in {name}"), &[output], &[], generated);
-        measure(&format!("interpreted {name}"), &[], &[spec], interp);
-        measure(&format!("generated {name}"), &[], &[spec], generated);
+    measure("generated, emits nothing", &[&idle]);
+    measure("perpacket+firstn+timewindow", &[&pp, &firstn, &tw]);
+    for (name, spec) in [("perpacket", &pp), ("firstn", &firstn), ("timewindow", &tw)] {
+        measure(name, &[spec]);
     }
 }
 
@@ -561,13 +461,13 @@ mod random {
 
         #[test]
         #[ignore = "needs CAP_BPF and CAP_NET_ADMIN"]
-        fn both_spec_engines_give_what_the_model_gives_for_random_specs(ring in ring_spec(), table in table_spec()) {
+        fn the_generated_program_gives_what_the_model_gives_for_random_specs(ring in ring_spec(), table in table_spec()) {
             let parsed: Vec<Spec> = [&ring, &table].iter().filter_map(|t| Spec::parse(t, "random").ok()).collect();
             prop_assume!(parsed.len() == 2, "both specs parse");
             let frames: Vec<Frame> = frames().into_iter().take(400).collect();
             same_as_model(&format!("ring {ring}\ntable {table}\n"), &[&parsed[0], &parsed[1]], &frames);
             if std::env::var_os("SPEC_STATS").is_some() {
-                let (_, packets) = run_specs(&[&parsed[0], &parsed[1]], &frames, SpecEngine::Generated);
+                let (_, packets) = run_specs(&[&parsed[0], &parsed[1]], &frames);
                 let (r, t) = (model::run(&parsed[0], &packets), model::run(&parsed[1], &packets));
                 let table = parsed[1].table().unwrap();
                 // The overflow key the generator writes: every key field 0, the group field 255.

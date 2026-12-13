@@ -40,10 +40,10 @@ fn a_map_reference_takes_two_instructions_with_the_fd() {
 }
 
 #[test]
-fn every_template_and_builtin_spec_generates() {
+fn every_template_and_example_spec_generates() {
     let ring = Spec::parse(TEMPLATE_RING, "r").unwrap();
     let table = Spec::parse(TEMPLATE_TABLE, "t").unwrap();
-    for spec in crate::features::spec::BUILTIN_SPECS {
+    for spec in crate::features::spec::EXAMPLE_SPECS {
         let s = Spec::parse(spec.1, spec.0).unwrap();
         let c = compile(&[&s, &ring, &table]).unwrap();
         let insns = generate(&c, fds).unwrap();
@@ -80,7 +80,7 @@ fn code_no_path_reaches_is_dropped_and_jumps_still_land() {
 #[ignore = "prints the generated code"]
 fn print_generated() {
     let name = std::env::var("SPEC").unwrap_or("perpacket".into());
-    let text = match crate::features::spec::BUILTIN_SPECS.iter().find(|s| s.0 == name) {
+    let text = match crate::features::spec::EXAMPLE_SPECS.iter().find(|s| s.0 == name) {
         Some(b) => b.1.to_string(),
         None => std::fs::read_to_string(&name).unwrap(),
     };
@@ -117,7 +117,7 @@ fn scratch_check_lands_on_the_tail_call(insns: &[u64]) -> Result<(), String> {
 fn every_jump_goes_forward_and_lands_inside_the_program() {
     let ring = Spec::parse(TEMPLATE_RING, "r").unwrap();
     let table = Spec::parse(TEMPLATE_TABLE, "t").unwrap();
-    for (name, text) in crate::features::spec::BUILTIN_SPECS {
+    for (name, text) in crate::features::spec::EXAMPLE_SPECS {
         let s = Spec::parse(text, name).unwrap();
         let insns = generate(&compile(&[&s, &ring, &table]).unwrap(), fds).unwrap();
         for at in 0..insns.len() {

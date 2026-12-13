@@ -277,32 +277,9 @@ wnc-gw 從 suricata.yaml 設定的 eve-log 檔讀 alert，每 `eve_interval` 秒
 - 程式要在沒有 `CAP_PERFMON` 的情況下通過 verifier（和核心程式一樣；privd 也不會有這個權限）：不能做指標相減、堆疊或 map value 上用變數當索引這類指標運算。Docker 驗證時測試程式改過三處（`tests/features/README.md`）。
 - 限制：aya 0.16 只認 section `classifier` 和 `xdp`（libbpf 的 `SEC("tc")`、`SEC("tcx/egress")` 讀不到）。
 
-**`builtin_features`：內建特徵**（DECISIONS.md §25）〔已實作〕
+**`builtin_features`：內建特徵**（DECISIONS.md §25）〔2026-12-13 移除〕：七種特徵編進核心程式、設定列輸出的做法已移除（最後的版本在 commit `0425683`），由下面的 feature spec 取代：perpacket、firstn、timewindow 是 `spec_examples/` 的範例 spec（`features init --from`），其他四種（ladder、window、flowend、connend）可以用 `tests/features/examples/` 的程式照上面的 `[[features]]` 掛。設定裡還寫 `builtin_features` 時讀設定就報錯，並說明怎麼改。
 
-七種特徵（`tests/features/examples` 的範例：perpacket、firstn、ladder、timewindow、window、flowend、connend）編進核心 eBPF 程式，使用者不用自己寫 eBPF。設定列的是**輸出**（一個輸出讀一個 map、寫一個 `features/<name>.jsonl`，和一個 `[[features]]` 相同，名稱不能和 `[[features]]` 重複）：
-
-```toml
-builtin_features = ["flowend_ended", "connend_ended"]   # 頂層，要寫在所有 [表格] 前面
-```
-
-| 輸出 | 內容 | 讀取 |
-|---|---|---|
-| `perpacket` | 每個封包一筆（大小、flag、和同一來源上一個封包的間隔） | 有記錄就讀 |
-| `firstn` | 每條 flow 前 5 個封包的 IP、TCP/UDP header | 有記錄就讀 |
-| `ladder` | 每條 flow 在第 1、2、4、8… 個封包時的大小、間隔統計 | 有記錄就讀 |
-| `timewindow` | 每個來源依目的地、port、大小、間隔的計數 | 每 10 秒 |
-| `window`、`window_partial` | 每 10 個封包的統計；還沒滿的那一個 | 有記錄就讀；每 1 秒 |
-| `flowend_ended`、`flowend_open`、`flowend_lost` | flow 結束時一筆 CICFlowMeter 式的記錄；還沒結束的 flow；記不下的 | 有記錄就讀；每 1 秒；每 10 秒 |
-| `connend_ended`、`connend_conns`、`connend_stats` | 連線結束時一筆 Zeek conn.log 式的記錄；閒置到期的連線；計數 | 有記錄就讀；每 1 秒；每 10 秒 |
-
-- 有列任何一個輸出時，run 載入「編了特徵的核心程式」（另一個 ELF），把用到的特徵的開關（`.rodata` 的 global）打開，沒開的特徵的程式碼 verifier 會刪掉、它們的 map 建成最小（hash／array 1 筆、ringbuf 64 KiB）。**一個都沒列時載入的核心程式和以前完全相同**（反組譯逐行相同），沒有特徵的程式碼。
-- 特徵在 tcx ingress、核心程式查 trust 之前算，所以信任和不信任的封包、之後被 kernel 或 Suricata 丟掉的封包都看得到（和 `[[features]]` 的 `xdp` 一樣；`tc-egress` 只看得到送出去的）。交回 kernel 的封包另外留了一個呼叫點，目前是空的（之後「只算沒信任的」特徵用）。
-- perpacket 和 timewindow 共用一張「每個來源上一個封包的時間」的 map（perpacket 開著時由它查、把間隔交給 timewindow）；firstn 和 ladder 都開時，firstn 用 ladder 的封包數當序號，不用自己的 map。輸出和分開的範例相同（`tests/features/builtin/README.md`）。
-- 核心程式掛不上時（D001）每個內建輸出記 ERROR G011，其他照常；`wnc-gw doctor` 印每個輸出的排列，並把定義檔對核心程式比對。`wnc-gw features test <輸出名稱> <pcap>` 用設定檔的 `builtin_features` 載入核心程式（不掛）試跑。
-- 範例的 pcap 時間（`features test` 讀 pcap 裡的時間）沒有放進來：內建特徵只用 `bpf_ktime_get_ns()`。map 大小、讀取頻率目前不能改。
-- 成本（DECISIONS.md §25，Pi）：有列內建輸出時，只給 `CAP_BPF` 的 verifier 多 0.4–0.6 秒；特徵全關時每個封包多約 18 ns（root）；perpacket＋timewindow 約 2.0 µs、7 種全開約 4.7 µs（root，test_run，1000 MHz）。真的流量上（batch W）同樣 9 個輸出，內建比分開掛（每個特徵一個 ELF）整台每封包少 0.96–2.36 µs（50 kpps，4 種情境 × 2 輪都是內建比較省）。拆開來看（batch Y、Zn、Zi）：穩定省下來的是共用 map；只放進核心程式沒有穩定的差；沒有信任時內建少 0.4–16 µs，多出來的部分來自掛點（內建在 ingress 算，分開的程式要看得到信任的封包只能掛 tc-egress）。
-
-**feature spec：用 JSON 描述特徵，由 wnc-gw 產生 eBPF**（DECISIONS.md §26）〔已實作：run 用 wnc-gw 產生的專用指令（A）；通用直譯程式（B）留給 `features test` 和比較〕
+**feature spec：用 JSON 描述特徵，由 wnc-gw 產生 eBPF**（DECISIONS.md §26）〔已實作〕
 
 格式沿用 `[[features]]` 的定義檔（`map`、`key`、`value`、`derived`），欄位多寫「值從哪裡來」，wnc-gw 依此自己建 map 和 eBPF，使用者不用寫 eBPF。setting 裡寫成 `[[features]]` 的 `name`＋`spec`（不寫 `program`、`entry`、`definition`、`hook`、`xdp_mode`，寫了是 C004）：
 
@@ -312,7 +289,7 @@ name = "events"
 spec = "/etc/wnc-gw/features/events.json"
 interval = 1          # table 的讀取間隔（秒），預設 1
 ```
-之後內建特徵也改寫成這種檔案（`builtin_features/{perpacket,firstn,timewindow}/spec.json` 是前三種）。
+`spec_examples/` 有三份範例（perpacket：每個封包一筆，Whisper 的欄位；firstn：每條 flow 前 5 個封包的 header；timewindow：每個來源依目的地、port、大小、間隔的計數）。
 
 ```json
 {
@@ -334,16 +311,17 @@ interval = 1          # table 的讀取間隔（秒），預設 1
   - ring：大小 4 MiB，沒寫 `ring.drops` 時自動在最後加 `drops`（ring 塞不下的筆數）；
   - table：65,536 筆、per-CPU、value `u64`、`merge` 為 `sum`；`group` 的值 `u32`；
   - state：65,536 筆；`map` 名稱用特徵名稱的大寫。
-- `wnc-gw features init <檔案> --ring|--table|--from <內建特徵>` 寫一份可以直接用的起始檔，旁邊放 `feature_spec.schema.json`（JSON Schema，編輯器用它自動完成、顯示說明和預設值、標出打錯的欄位名稱）。schema 在 repo 是 `feature_spec_schema.json`，由測試從程式的型別產生並比對（`WNC_GW_WRITE_SCHEMA=1 cargo test --target x86_64-unknown-linux-musl features::spec::tests::the_schema_file` 重新產生）。schema 只檢查格式，名稱存不存在、型別合不合由 `features check` 檢查。
-- 怎麼跑：wnc-gw 把所有 spec 編成一段中間指令（`src/features/spec/compile.rs`，格式在 `gw-common/src/spec.rs`），再由它產生專用的 eBPF 指令（`src/features/spec/codegen.rs`：偏移、大小、map 都是常數，常數折疊、同一個運算式只算一次），用 `BPF_PROG_LOAD` 直接載入（不經編譯器）。core 程式（有特徵的那份 ELF）每個封包最先解析 header 放進 `__sk_buff.cb`，tail call 產生的程式，它做完再 tail call 回 core 的其餘部分（內建特徵、查 trust）。好幾份 spec 有相同的 state 時只算一次、共用一個 map。輸出用 core 程式裡預先宣告的通用 map：state 8 個、ring 4 個、table 4 個（shared 和 per-CPU 各一份），沒用到的建成最小；key、value 的大小在載入前改寫進 ELF 的 map 定義。上限：ring 和 table 的 spec 各 4 份、有 key 的 state 共 8 個、沒有 key 的 8 個；一筆記錄最多 16 個欄位、512 bytes；table 的 key 最多 8 個欄位、64 bytes，value 最多 8 個欄位、64 bytes；同時存在的值 32 個；全部 spec 共 1,023 條中間指令。超過時 `features check`、doctor 會說明。另有一支通用直譯程式（B，`gw-ebpf/src/features/spec_vm.rs`，`bpf_loop` 一次一條中間指令），`features test` 用它試跑，輸出和 A 相同。
-- doctor 讀每個 spec、印出補完的結果，並把全部 spec 一起編一次、產生指令（和 run 一樣，印出指令數）；spec 檔也列進「非 root 能不能改」的檢查。`wnc-gw features test <name> <pcap>` 也接受 spec（只編入這一份，載入 core 不掛上，試跑）。
+- `wnc-gw features init <檔案> --ring|--table|--from perpacket|firstn|timewindow` 寫一份可以直接用的起始檔，旁邊放 `feature_spec.schema.json`（JSON Schema，編輯器用它自動完成、顯示說明和預設值、標出打錯的欄位名稱）。schema 在 repo 是 `feature_spec_schema.json`，由測試從程式的型別產生並比對（`WNC_GW_WRITE_SCHEMA=1 cargo test --target x86_64-unknown-linux-musl features::spec::tests::the_schema_file` 重新產生）。schema 只檢查格式，名稱存不存在、型別合不合由 `features check` 檢查。
+- 怎麼跑：wnc-gw 把所有 spec 編成一段中間指令（`src/features/spec/compile.rs`，格式在 `gw-common/src/spec.rs`），再由它產生專用的 eBPF 指令（`src/features/spec/codegen.rs`：偏移、大小、map 都是常數，常數折疊、同一個運算式只算一次），用 `BPF_PROG_LOAD` 直接載入（不經編譯器）。core 程式（有特徵的那份 ELF）每個封包最先解析 header 放進 `__sk_buff.cb`，tail call 產生的程式，它做完再 tail call 回 core 的其餘部分（內建特徵、查 trust）。好幾份 spec 有相同的 state 時只算一次、共用一個 map。輸出用 core 程式裡預先宣告的通用 map：state 8 個、ring 4 個、table 4 個（shared 和 per-CPU 各一份），沒用到的建成最小；key、value 的大小在載入前改寫進 ELF 的 map 定義。上限：ring 和 table 的 spec 各 4 份、有 key 的 state 共 8 個、沒有 key 的 8 個；一筆記錄最多 16 個欄位、512 bytes；table 的 key 最多 8 個欄位、64 bytes，value 最多 8 個欄位、64 bytes；同時存在的值 32 個；全部 spec 共 1,023 條中間指令。超過時 `features check`、doctor 會說明。
+- doctor 讀每個 spec、印出補完的結果，並把全部 spec 一起編一次、產生指令（和 run 一樣，印出指令數）；spec 檔也列進「非 root 能不能改」的檢查。`wnc-gw features test <name> <pcap>` 也接受 spec（只產生這一份，載入 core 和產生的程式、不掛上，試跑）。
+- 帶 spec 的 core 載入失敗時（例如記憶體不夠建 map），run 記 ERROR G011 後改掛沒有 spec 的 core，trust 照常。spec 的檢查擋掉 kernel 一定會拒絕的大小（`entries` 最多 2^24、ring 最多 2^30）。
 - 驗證（`src/features/spec/`、`src/datapath/ingress/tests/spec.rs`，後者要 `CAP_BPF`）：
-  - 參考模型（`spec/model.rs`，只在測試用）照 spec 一個封包一個封包算出 eBPF 該給的記錄和 table。三種內建特徵寫成 spec 時，參考模型和手寫的內建特徵逐筆相同；A 和 B 都和參考模型逐筆相同（三份內建 spec、每種運算各一欄的 spec、隨機產生的 spec 和封包：每次 48 組，`SPEC_CASES` 可加，最多跑過 300 組）。
-  - 故意改壞參考模型這邊的 spec 9 種、通用程式 6 處、產生器 10 處（2 處是等價的），其餘都會讓測試失敗。
-  - 只給 `CAP_BPF`＋`CAP_NET_ADMIN`：筆電 kernel 7.0（容器）和 Pi 6.18 都載得進，所有 slot 都用上、7 種內建特徵全開時也一樣；產生的程式 verifier 處理的指令數，300 組隨機 spec 中位數 988、最大 38,483。
+  - 參考模型（`spec/model.rs`，只在測試用）照 spec 一個封包一個封包算出 eBPF 該給的記錄和 table（移除之前驗證過：三份範例 spec 的參考模型和手寫的內建特徵逐筆相同）。產生的程式和參考模型逐筆相同：三份範例 spec、每種運算各一欄、隨機產生的 spec 和封包（每次 48 組，`SPEC_CASES` 可加，最多跑過 300 組）、刁鑽的設定和封包（`tests/spec_edge.rs`：IP option、截斷、TCP header 長度 0、立即值邊界、共用 state、所有 slot、bridge 和 routed）。
+  - 故意改壞產生器 10 處（2 處是等價的），其餘都會讓測試失敗。
+  - 只給 `CAP_BPF`＋`CAP_NET_ADMIN`：筆電 kernel 7.0（容器）和 Pi 6.18 都載得進，所有 slot 都用上時也一樣；產生的程式 verifier 處理的指令數，300 組隨機 spec 中位數 988、最大 38,483。
   - 整合測試 `tests/integration/scenarios/feature_spec.sh`：`features init --from` 的兩份 spec 掛在 `wnc-gw run` 上，UDP 流量的每個封包都有記錄、table 計數和分組名稱正確、停止時乾淨卸下。
-- 成本（Pi 4、鎖 1000 MHz、只給 CAP_BPF；perpacket＋firstn＋timewindow；`BPF_PROG_TEST_RUN`，同一個沒被信任的 TCP 封包）：eBPF 每個封包，手寫內建 2.26–2.43 µs、A 2.20–2.33 µs、B 11.6–11.7 µs；載入，手寫 1.7 s、A 5.2 s、B 4.2 s（Pi 上沒有 CAP_PERFMON 時 verifier 會走過關掉的程式碼，DECISIONS §26）。真的流量（整台 CPU 每封包，減手寫）：A 有信任 −2.7…+2.2 µs、沒有信任 +0.3…+2.0 µs；B 有信任 +7.1…+20.4、沒有信任 +11.3…+17.4（`tests/features/builtin/README.md`）。
-- 還沒做：其餘四種內建特徵要的機制（第 2^k 個送出、全部封包共用一個窗、每個方向的狀態、結束規則、TCP 狀態機）、一份 spec 帶好幾個輸出、counter 模式、XDP、ring 塞不下時的參考模型。
+- 成本（Pi 4、鎖 1000 MHz、只給 CAP_BPF；perpacket＋firstn＋timewindow；`BPF_PROG_TEST_RUN`，同一個沒被信任的 TCP 封包）：eBPF 每個封包 2.17–2.23 µs（移除前量的：手寫內建 2.26–2.43 µs、通用直譯程式 11.6–11.7 µs）；載入 0.24 s。真的流量（整台 CPU 每封包，減手寫）：A 有信任 −2.7…+2.2 µs、沒有信任 +0.3…+2.0 µs；B 有信任 +7.1…+20.4、沒有信任 +11.3…+17.4（`tests/features/builtin/README.md`）。
+- 還沒做：ladder、window、flowend、connend 要的機制（第 2^k 個送出、全部封包共用一個窗、每個方向的狀態、結束規則、TCP 狀態機）、一份 spec 帶好幾個輸出、counter 模式、XDP、ring 塞不下時的參考模型。
 
 ### 3. 誰控制什麼
 
@@ -424,7 +402,7 @@ flowchart LR
 | alert 怎麼到 wnc-gw | 讀 suricata.yaml 設定的 **eve-log 檔**，只讀新增的部分；每 `eve_interval` 秒（預設 0.5）讀一次 | unix_stream、wnc-gw 強制 Suricata 另外輸出、inotify | 〔已實作〕 | unix_stream 在 live 模式讀取端跟不上時默默丟事件、沒有計數；inotify 在 Pi 上每筆 alert 51 µs（poll 16 µs）（O22，2026-11-04） |
 | log | stderr，用 tracing；`--log-format json`、`--log-level`。只放重要資訊和出事時能定位的資訊：alert 細節是 DEBUG、每 60 秒一行摘要，講到連線的都帶五元組和 `flow_id` | 自己寫檔 | 〔已實作〕；Debian 的 systemd `LogNamespace` 〔已決定，未實作〕 | O15，2026-10-26；O22，2026-11-04 |
 | 特徵 | 使用者提供 eBPF 和 JSON 定義檔（排列＋衍生運算），wnc-gw 載入前比對格式；`hook` 可選 xdp、tc-ingress、tc-egress | 預先定義特徵、用 JSON Schema 描述 map 的排列、運算式語言（CEL） | 〔已實作〕 | JSON Schema 沒有整數寬度、byte order、欄位順序；運算寫成 JSON 物件不需要 parser（§23，2026-11-18）。定義檔本身的格式另外附 `feature_schema.json`（2026-11-29） |
-| 內建特徵 | 七種範例特徵編進核心程式，`builtin_features` 列輸出、`.rodata` 開關；沒列時核心程式不變 | 只有使用者的程式（§23）、目錄做成另一支程式、開關放在 map | 〔已實作〕 | 一次掛載、沒有掛在 core 前後的順序問題，特徵之間能共用 map（branch 的 E9：Pi 上四個一起每封包少 12–13%）；分開掛和 in-core 的 CPU、記憶體做到最好時相同（§25，2026-12-12） |
+| 內建特徵 | 七種範例特徵編進核心程式，`builtin_features` 列輸出、`.rodata` 開關；沒列時核心程式不變 | 只有使用者的程式（§23）、目錄做成另一支程式、開關放在 map | 〔2026-12-13 移除，改用 feature spec〕 | 一次掛載、沒有掛在 core 前後的順序問題，特徵之間能共用 map（branch 的 E9：Pi 上四個一起每封包少 12–13%）；分開掛和 in-core 的 CPU、記憶體做到最好時相同（§25，2026-12-12） |
 
 **還沒決定的**
 
@@ -447,11 +425,11 @@ flowchart LR
 | `src/issue.rs` | doctor 結果和 `run` 的 WARN／ERROR log 的代碼（`Issue`），以及 `explain` 印的說明 |
 | `src/config/` | 讀設定檔，CLI 參數可以蓋過（`mod.rs`）；依名稱或 MAC 找出 LAN、WAN 是哪張網卡（`ports.rs`）；ids／ips（`protection.rs`） |
 | `src/forwarding/` | bridge、routed 兩種模式各自的環境檢查（trait） |
-| `gw-ebpf/`、`build.rs` | 在 kernel 裡跑的 eBPF 程式（`no_std`，用 nightly 編）；`build.rs` 編兩份（只有核心、加上 `builtin-features` 的 `src/features/`），由 `src/datapath/ingress.rs` 嵌進 wnc-gw |
+| `gw-ebpf/`、`build.rs` | 在 kernel 裡跑的 eBPF 程式（`no_std`，用 nightly 編）；`build.rs` 編兩份（只有核心、加上 `feature-specs` 的 `src/features/`：把封包交給 feature spec 產生的程式），由 `src/datapath/ingress.rs` 嵌進 wnc-gw |
 | `src/datapath/` | 封包怎麼走：核心 eBPF 程式掛在哪（`hook.rs`：xdp 設定的判斷）、載入並掛到兩個 port 的 TCX ingress 第一位和 trust map（`ingress.rs`）、`[trust] backend` 和兩種信任方式共用的 `TrustStore` trait（`trust.rs`）、我們的 nft table 和 ct mark 信任（`firewall.rs`） |
 | `src/agent/` | 3d：自動信任的狀態機（`trust.rs`）、`Privd` trait 和 `LocalPrivd`（持有核心程式；之後拆出有權限的 process 時，換成跨 process 的實作）、`wnc-gw trust` 和 `run` 之間的 unix socket（`control.rs`，一行 JSON 的請求和回應） |
 | `src/ids/` | 啟動和監督 Suricata、讀 Suricata 的資訊和 EVE 檔裡的 alert |
-| `src/features/` | 使用者的特徵程式：JSON 定義檔和排列（`definition.rs`）、解碼和 per-CPU 合併（`record.rs`）、衍生運算（`derive.rs`）、把兩者和 JSON 輸出串起來的 `plan.rs`、讀 ELF（`elf.rs`，用 aya-obj）和 BTF（`btf.rs`）、定義檔對程式的比對（`check.rs`）、run 時的讀取和輸出（`runtime.rs`）、試跑用的 pcap（`pcap.rs`）、內建特徵的目錄（`builtin.rs`：輸出、開關、map 大小；定義檔在 `builtin_features/`）；載入、掛上和讀 map（batch，不支援時一次一個 key）的 syscall 在 `src/kernel/bpf/user.rs` |
+| `src/features/` | 使用者的特徵程式：JSON 定義檔和排列（`definition.rs`）、解碼和 per-CPU 合併（`record.rs`）、衍生運算（`derive.rs`）、把兩者和 JSON 輸出串起來的 `plan.rs`、讀 ELF（`elf.rs`，用 aya-obj）和 BTF（`btf.rs`）、定義檔對程式的比對（`check.rs`）、run 時的讀取和輸出（`runtime.rs`）、試跑用的 pcap（`pcap.rs`）、feature spec（`spec.rs` 格式和檢查、`spec/compile.rs` 中間指令、`spec/codegen.rs` 產生 eBPF 指令、`spec/model.rs` 測試用的參考模型；範例在 `spec_examples/`）；載入、掛上和讀 map（batch，不支援時一次一個 key）的 syscall 在 `src/kernel/bpf/user.rs`，用指令直接載入產生的程式在 `src/kernel/bpf/raw.rs` |
 | `src/kernel/` | 和 kernel 溝通：nft、ctnetlink、NFLOG／NFQUEUE、eBPF（`bpf.rs`，包住 aya）、模組、sysctl、netlink |
 | `gw-common/` | kernel 和 user space 共用的 trust map key、value（`#[repr(C)]`） |
 | `src/system/` | 檔案能不能被非 root 修改（`access.rs`）、執行外部程式（`command.rs`）、同一台機器只跑一個 wnc-gw（`instance.rs`） |

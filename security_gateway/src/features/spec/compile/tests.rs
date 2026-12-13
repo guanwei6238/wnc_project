@@ -1,20 +1,19 @@
 use super::*;
-use crate::features::spec::{BUILTIN_SPECS, TEMPLATE_RING, TEMPLATE_TABLE};
+use crate::features::spec::{EXAMPLE_SPECS, TEMPLATE_RING, TEMPLATE_TABLE};
 
 fn spec(text: &str) -> Spec {
     Spec::parse(text, "t").unwrap()
 }
 
-fn builtin(name: &str) -> Spec {
-    let (_, text) = BUILTIN_SPECS.iter().find(|(n, _)| *n == name).unwrap();
+fn example(name: &str) -> Spec {
+    let (_, text) = EXAMPLE_SPECS.iter().find(|(n, _)| *n == name).unwrap();
     Spec::parse(text, name).unwrap()
 }
 
 #[test]
-fn the_three_builtin_specs_compile_into_one_program() {
-    let (pp, firstn, tw) = (builtin("perpacket"), builtin("firstn"), builtin("timewindow"));
+fn the_three_example_specs_compile_into_one_program() {
+    let (pp, firstn, tw) = (example("perpacket"), example("firstn"), example("timewindow"));
     let c = compile(&[&pp, &firstn, &tw]).unwrap();
-    assert_eq!(c.program.on, 1);
     assert_eq!(c.outputs.iter().map(|o| o.map.as_str()).collect::<Vec<_>>(), ["SP_RING0", "SP_RING1", "SP_PTAB0"]);
     assert_eq!(c.maps["SP_RING0"], MapSize { entries: 4 << 20, key_value: None });
     assert_eq!(c.maps["SP_STATE0"], MapSize { entries: 65536, key_value: Some((8, 8)) }, "src_gap of perpacket and timewindow, once");
@@ -45,9 +44,9 @@ fn states_two_specs_have_the_same_are_computed_once_and_kept_for_both() {
 }
 
 #[test]
-fn no_spec_leaves_the_interpreter_off() {
+fn no_spec_compiles_to_no_instructions() {
     let c = compile(&[]).unwrap();
-    assert_eq!((c.program.on, c.instructions()), (0, 0));
+    assert_eq!(c.instructions(), 0);
 }
 
 #[test]
@@ -265,7 +264,6 @@ fn per_cpu_and_shared_tables_take_the_slot_by_order_not_by_kind() {
     let c = compile(&[&shared, &per_cpu]).unwrap();
     assert_eq!(c.outputs.iter().map(|o| (o.map.as_str(), o.per_cpu)).collect::<Vec<_>>(), [("SP_TAB0", false), ("SP_PTAB1", true)]);
     assert_eq!(c.maps["SP_PTAB0"].entries, 1, "the per-CPU map of slot 0 stays unused");
-    assert_eq!(c.program.table_value[..2], [16, 16]);
 }
 
 fn u64_fields(prefix: &str, n: usize, from: &str) -> String {

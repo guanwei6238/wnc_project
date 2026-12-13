@@ -1,4 +1,4 @@
-use std::borrow::Cow;
+use std::collections::BTreeMap;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 
 use gw_common::{
@@ -7,10 +7,7 @@ use gw_common::{
 };
 
 use crate::config::ports::Port;
-use crate::features::{
-    builtin::{self, Output},
-    spec::{SpecEngine, codegen, compile::Compiled},
-};
+use crate::features::spec::{codegen, compile::Compiled};
 use crate::forwarding::Mode;
 use crate::kernel::{
     bpf::{BpfError, ObjectOptions, TcxProgram, raw::{RawProgram, put_program}, resize_legacy_maps, user::BpfMap},
@@ -22,7 +19,7 @@ use super::trust::TrustStore;
 struct Aligned<T: ?Sized>(T);
 
 static ELF: &Aligned<[u8]> = &Aligned(*include_bytes!(concat!(env!("OUT_DIR"), "/gw-ebpf")));
-/// The same core with the built-in features compiled in (switched on by globals before loading).
+/// The same core with the hand-over to the program generated from feature specs (switched on by a global).
 static FEATURES_ELF: &Aligned<[u8]> = &Aligned(*include_bytes!(concat!(env!("OUT_DIR"), "/gw-ebpf-features")));
 
 pub const CORE_PROGRAM_NAME: &str = "wnc_gw_ingress";
@@ -101,11 +98,11 @@ pub struct CoreProgram {
 }
 
 impl CoreProgram {
-    /// With built-in outputs, loads the core that has the features compiled in, with their
-    /// switches on; without, the core alone (no feature code at all).
-    pub fn attach(ports: &[Port], mode: Mode, builtin: &[Output], specs: Option<&Compiled>) -> Result<Self, BpfError> {
+    /// With feature specs, loads the core that hands packets to the program generated from them
+    /// and that program; without, the core alone (no feature code at all).
+    pub fn attach(ports: &[Port], mode: Mode, specs: Option<&Compiled>) -> Result<Self, BpfError> {
         let ifindexes: Vec<u32> = ports.iter().map(|port| port.interface.index).collect();
-        let mut core = Self::load_with(&ifindexes, mode, builtin, specs)?;
+        let mut core = Self::load_with(&ifindexes, mode, specs)?;
         for &ifindex in &ifindexes {
             core.program.attach_ingress_first(ifindex)?;
         }
@@ -114,42 +111,23 @@ impl CoreProgram {
 
     #[cfg(test)]
     fn load(ports: &[u32], mode: Mode) -> Result<Self, BpfError> {
-        Self::load_with(ports, mode, &[], None)
+        Self::load_with(ports, mode, None)
     }
 
-    fn load_with(ports: &[u32], mode: Mode, builtin: &[Output], specs: Option<&Compiled>) -> Result<Self, BpfError> {
-        Self::load_engine(ports, mode, builtin, specs, SpecEngine::Generated)
-    }
-
-    /// Feature specs run either as generated instructions (tail-called) or by the interpreter
-    /// compiled into the core program.
-    pub(crate) fn load_engine(ports: &[u32], mode: Mode, builtin: &[Output], specs: Option<&Compiled>, engine: SpecEngine) -> Result<Self, BpfError> {
-        let generated = specs.filter(|_| engine == SpecEngine::Generated);
-        let mut program = if builtin.is_empty() && specs.is_none() {
-            TcxProgram::load(&ELF.0, CORE_PROGRAM_NAME)?
-        } else {
-            let (mut globals, mut max_entries) = builtin::object_options(builtin);
-            if generated.is_some() {
-                globals.insert("SPEC_TAIL".to_string(), 1);
+    /// Loads without attaching (tests and `wnc-gw features test`).
+    pub fn load_with(ports: &[u32], mode: Mode, specs: Option<&Compiled>) -> Result<Self, BpfError> {
+        let (mut program, generated) = match specs {
+            None => (TcxProgram::load(&ELF.0, CORE_PROGRAM_NAME)?, None),
+            Some(c) => {
+                let globals = BTreeMap::from([("SPEC_TAIL".to_string(), 1)]);
+                let max_entries: BTreeMap<String, u32> = c.maps.iter().map(|(name, size)| (name.clone(), size.entries)).collect();
+                let sizes = c.maps.iter().filter_map(|(name, size)| size.key_value.map(|kv| (name.clone(), kv))).collect();
+                let elf = resize_legacy_maps(&FEATURES_ELF.0, &sizes)?;
+                let options = ObjectOptions { globals: Some(&globals), max_entries: Some(&max_entries) };
+                let mut program = TcxProgram::load_with(&elf, CORE_PROGRAM_NAME, options)?;
+                let generated = load_generated(&mut program, c)?;
+                (program, Some(generated))
             }
-            let elf = match specs {
-                Some(c) => {
-                    max_entries.extend(c.maps.iter().map(|(name, size)| (name.clone(), size.entries)));
-                    let sizes = c.maps.iter().filter_map(|(name, size)| size.key_value.map(|kv| (name.clone(), kv))).collect();
-                    Cow::Owned(resize_legacy_maps(&FEATURES_ELF.0, &sizes)?)
-                }
-                None => Cow::Borrowed(&FEATURES_ELF.0),
-            };
-            let options = ObjectOptions {
-                globals: Some(&globals),
-                max_entries: Some(&max_entries),
-                spec_program: specs.filter(|_| generated.is_none()).map(|c| &*c.program),
-            };
-            TcxProgram::load_with(&elf, CORE_PROGRAM_NAME, options)?
-        };
-        let generated = match generated {
-            Some(c) => Some(load_generated(&mut program, c)?),
-            None => None,
         };
         let mode = match mode {
             Mode::Bridge => MODE_BRIDGE,
@@ -169,15 +147,15 @@ impl CoreProgram {
         })
     }
 
+    /// Runs the core program (and the generated one) once on a packet, as if it arrived on the
+    /// first port; returns the return value. For `wnc-gw features test`.
+    pub fn run_once(&self, packet: &[u8]) -> Result<u32, BpfError> {
+        self.program.run_once(packet)
+    }
+
     /// The generated program's size (instructions), when specs are generated.
     pub fn generated_instructions(&self) -> Option<usize> {
         self.generated.as_ref().map(RawProgram::instructions)
-    }
-
-    /// The object loaded when built-in outputs are configured, for checking their definitions
-    /// against it and for `wnc-gw features test`.
-    pub fn features_elf() -> &'static [u8] {
-        &FEATURES_ELF.0
     }
 
     /// Moves a map the forwarding and trust do not use out, for a feature reader to own.

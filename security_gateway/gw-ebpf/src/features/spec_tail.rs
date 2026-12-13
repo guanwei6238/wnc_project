@@ -7,12 +7,11 @@ use core::ptr::read_volatile;
 use aya_ebpf::EbpfContext;
 use aya_ebpf::bindings::__sk_buff;
 use aya_ebpf::macros::map;
-use aya_ebpf::maps::ProgramArray;
+use aya_ebpf::maps::{Array, HashMap, PerCpuArray, PerCpuHashMap, ProgramArray, RingBuf};
 use aya_ebpf::programs::TcContext;
-use gw_common::spec::tail;
+use gw_common::spec::{GLOBALS, KEY_MAX, RINGS, VALUE_MAX, tail};
 
-use super::shared::{ETH_HLEN, Pkt, parse};
-use super::spec_vm::l4_hdr_len;
+use super::shared::{ETH_HLEN, Pkt, l4_hdr_len, parse};
 
 const _: () = assert!(offset_of!(__sk_buff, cb) == tail::CB as usize);
 const _: () = assert!(offset_of!(__sk_buff, tstamp) == tail::TSTAMP as usize);
@@ -23,6 +22,61 @@ static SPEC_TAIL: u32 = 0;
 
 #[map]
 static SPEC_PROGS: ProgramArray = ProgramArray::with_max_entries(tail::SLOTS, 0);
+
+// The maps the generated program uses (only it reads and writes them; their fds go into its
+// instructions). wnc-gw sets the entries and the key and value sizes before loading; unused maps get 1 entry.
+type Key = [u8; KEY_MAX];
+type Value = [u8; VALUE_MAX];
+
+/// States without a key, by slot.
+#[map]
+static SP_GLOBAL: Array<u64> = Array::with_max_entries(GLOBALS as u32, 0);
+/// Per ring: records that did not fit, records it was asked to take.
+#[map]
+static SP_STATS: Array<u64> = Array::with_max_entries(2 * RINGS as u32, 0);
+/// Where the validity bits go through when paths join (see codegen.rs).
+#[map]
+static SP_SCRATCH: PerCpuArray<u64> = PerCpuArray::with_max_entries(1, 0);
+#[map]
+static SP_STATE0: HashMap<Key, u64> = HashMap::with_max_entries(1, 0);
+#[map]
+static SP_STATE1: HashMap<Key, u64> = HashMap::with_max_entries(1, 0);
+#[map]
+static SP_STATE2: HashMap<Key, u64> = HashMap::with_max_entries(1, 0);
+#[map]
+static SP_STATE3: HashMap<Key, u64> = HashMap::with_max_entries(1, 0);
+#[map]
+static SP_STATE4: HashMap<Key, u64> = HashMap::with_max_entries(1, 0);
+#[map]
+static SP_STATE5: HashMap<Key, u64> = HashMap::with_max_entries(1, 0);
+#[map]
+static SP_STATE6: HashMap<Key, u64> = HashMap::with_max_entries(1, 0);
+#[map]
+static SP_STATE7: HashMap<Key, u64> = HashMap::with_max_entries(1, 0);
+#[map]
+static SP_RING0: RingBuf = RingBuf::with_byte_size(4096, 0);
+#[map]
+static SP_RING1: RingBuf = RingBuf::with_byte_size(4096, 0);
+#[map]
+static SP_RING2: RingBuf = RingBuf::with_byte_size(4096, 0);
+#[map]
+static SP_RING3: RingBuf = RingBuf::with_byte_size(4096, 0);
+#[map]
+static SP_TAB0: HashMap<Key, Value> = HashMap::with_max_entries(1, 0);
+#[map]
+static SP_TAB1: HashMap<Key, Value> = HashMap::with_max_entries(1, 0);
+#[map]
+static SP_TAB2: HashMap<Key, Value> = HashMap::with_max_entries(1, 0);
+#[map]
+static SP_TAB3: HashMap<Key, Value> = HashMap::with_max_entries(1, 0);
+#[map]
+static SP_PTAB0: PerCpuHashMap<Key, Value> = PerCpuHashMap::with_max_entries(1, 0);
+#[map]
+static SP_PTAB1: PerCpuHashMap<Key, Value> = PerCpuHashMap::with_max_entries(1, 0);
+#[map]
+static SP_PTAB2: PerCpuHashMap<Key, Value> = PerCpuHashMap::with_max_entries(1, 0);
+#[map]
+static SP_PTAB3: PerCpuHashMap<Key, Value> = PerCpuHashMap::with_max_entries(1, 0);
 
 #[inline(always)]
 pub fn on() -> bool {

@@ -4,13 +4,13 @@ use super::packet::*;
 use super::spec::{frames, int, named, same_as_model, same_as_model_on};
 use super::*;
 use crate::{
-    features::spec::{Spec, SpecEngine, TEMPLATE_RING, TEMPLATE_TABLE, compile::compile},
+    features::spec::{Spec, TEMPLATE_RING, TEMPLATE_TABLE, compile::compile},
     kernel::bpf::user::Ring,
 };
 
-macro_rules! builtin {
+macro_rules! example {
     ($path:literal) => {
-        include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/builtin_features/", $path))
+        include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/spec_examples/", $path, ".json"))
     };
 }
 
@@ -215,10 +215,10 @@ fn a_group_with_conditions_and_an_overflow_key_gives_what_the_model_gives() {
 #[test]
 #[ignore = "needs CAP_BPF and CAP_NET_ADMIN"]
 fn every_slot_in_both_modes_gives_what_the_model_gives() {
-    let pp = spec(builtin!("perpacket/spec.json"));
-    let firstn = spec(builtin!("firstn/spec.json"));
+    let pp = spec(example!("perpacket"));
+    let firstn = spec(example!("firstn"));
     let ring = spec(TEMPLATE_RING);
-    let tw = spec(builtin!("timewindow/spec.json"));
+    let tw = spec(example!("timewindow"));
     let table = spec(TEMPLATE_TABLE);
     let group = spec(&GROUP_WHEN_OVERFLOW.replace("ENTRIES", "7").replace("PER_CPU", "false"));
     let by_path = spec(BY_PATH);
@@ -236,7 +236,7 @@ fn every_slot_in_both_modes_gives_what_the_model_gives() {
 fn a_packet_that_makes_no_record_is_not_counted_as_dropped_when_the_ring_is_full() {
     let s = spec(r#"{"ring": {"size": 4096}, "value": [{"name": "h", "type": "u8", "len": 20, "from": "bytes.ip"}, {"name": "seq", "from": "ring.seq"}]}"#);
     let c = compile(&[&s]).unwrap();
-    let mut core = CoreProgram::load_engine(&[LOOPBACK, OTHER_PORT], Mode::Bridge, &[], Some(&c), SpecEngine::Generated).unwrap();
+    let mut core = CoreProgram::load_with(&[LOOPBACK, OTHER_PORT], Mode::Bridge, Some(&c)).unwrap();
     let mut ring = Ring::from_map(core.take_map(&c.outputs[0].map).unwrap(), &c.outputs[0].map).unwrap();
     let good = Frame::tcp("10.0.1.2:40000", "10.0.2.2:80", ACK);
     for _ in 0..100 {

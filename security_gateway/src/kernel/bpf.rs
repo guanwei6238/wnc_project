@@ -41,7 +41,6 @@ pub enum BpfError {
     Generated(String),
     #[error("cannot list the loaded eBPF programs: {0}")]
     List(String),
-    #[cfg(test)]
     #[error("cannot test-run program {name:?}: {error}")]
     TestRun { name: &'static str, error: String },
 }
@@ -51,8 +50,6 @@ pub enum BpfError {
 pub struct ObjectOptions<'a> {
     pub globals: Option<&'a BTreeMap<String, u32>>,
     pub max_entries: Option<&'a BTreeMap<String, u32>>,
-    /// The feature-spec program, written over the object's `SPEC_PROGRAM`.
-    pub spec_program: Option<&'a gw_common::spec::Program>,
 }
 
 impl<'a> ObjectOptions<'a> {
@@ -63,9 +60,6 @@ impl<'a> ObjectOptions<'a> {
         }
         for (name, size) in self.max_entries.into_iter().flatten() {
             loader.map_max_entries(name.as_str(), *size);
-        }
-        if let Some(program) = self.spec_program {
-            loader.override_global("SPEC_PROGRAM", program, true);
         }
         loader
     }
@@ -180,6 +174,17 @@ impl TcxProgram {
         let result = program.test_run(opts).map_err(|e| failed(&e))?;
         out.truncate(result.data_size_out as usize);
         Ok((result.return_value, out))
+    }
+
+    /// Runs the loaded program once on `packet` (BPF_PROG_TEST_RUN); returns its return value.
+    pub fn run_once(&self, packet: &[u8]) -> Result<u32, BpfError> {
+        use aya::programs::{TestRun, TestRunOptions};
+        let name = self.name;
+        let failed = |e: &dyn std::error::Error| BpfError::TestRun { name, error: error_chain(e) };
+        let program: &SchedClassifier =
+            self.ebpf.program(name).ok_or(BpfError::NoProgram(name))?.try_into().map_err(|e| failed(&e))?;
+        let opts = TestRunOptions { data_in: Some(packet), ..TestRunOptions::new() };
+        Ok(program.test_run(opts).map_err(|e| failed(&e))?.return_value)
     }
 
     /// Runs the program `repeat` times on one packet in the kernel; returns its average time per run (ns).

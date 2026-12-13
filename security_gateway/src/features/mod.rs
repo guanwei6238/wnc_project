@@ -1,5 +1,4 @@
 pub mod btf;
-pub mod builtin;
 pub mod check;
 pub mod definition;
 pub mod derive;

@@ -1,5 +1,5 @@
-//! The program wnc-gw compiles feature specs into, which the core program's spec interpreter runs
-//! (DECISIONS.md §26), one instruction per bpf_loop step.
+//! The intermediate program wnc-gw compiles feature specs into, which it then generates eBPF
+//! instructions from (DECISIONS.md §26), and how the core program hands a packet over to them.
 
 pub const MAX_INSNS: usize = 1024;
 pub const MAX_FIELDS: usize = 512;
@@ -12,7 +12,6 @@ pub const RINGS: usize = 4;
 pub const TABLES: usize = 4;
 pub const KEY_MAX: usize = 64;
 pub const VALUE_MAX: usize = 64;
-/// A ring record is built in scratch memory of this size, then copied into the ring.
 pub const RECORD_MAX: usize = 512;
 /// The fields one ring record has; the key and value fields one table update or state has.
 pub const RING_FIELDS: usize = 16;
@@ -24,9 +23,6 @@ pub const NONE: u8 = 0xff;
 pub const KEY_GLOBAL: u8 = 0xfe;
 pub const KEY_FLOW: u8 = 0xfd;
 pub const FLOW_KEY_LEN: usize = 16;
-/// Not 0, so the program stays in .rodata (read only, so the verifier knows a value read at a
-/// constant offset, as the table value sizes are).
-pub const MAGIC: u32 = 0x5350_4543;
 
 pub mod op {
     pub const END: u8 = 0;
@@ -171,11 +167,6 @@ impl Field {
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct Program {
-    pub magic: u32,
-    /// Not 0 when there is a program to run.
-    pub on: u32,
-    /// Each table slot's value size (the map's), which value offsets are checked against.
-    pub table_value: [u32; TABLES],
     pub insns: [Insn; MAX_INSNS],
     pub fields: [Field; MAX_FIELDS],
     pub consts: [u64; MAX_CONSTS],
@@ -183,9 +174,6 @@ pub struct Program {
 
 impl Program {
     pub const EMPTY: Self = Self {
-        magic: MAGIC,
-        on: 0,
-        table_value: [0; TABLES],
         insns: [Insn::ZERO; MAX_INSNS],
         fields: [Field::ZERO; MAX_FIELDS],
         consts: [0; MAX_CONSTS],
@@ -193,12 +181,9 @@ impl Program {
 }
 
 #[cfg(feature = "user")]
-unsafe impl aya::Pod for Program {}
-
-#[cfg(feature = "user")]
 impl core::fmt::Debug for Program {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         let n = self.insns.iter().take_while(|i| i.op != op::END).count();
-        f.debug_struct("Program").field("on", &self.on).field("insns", &&self.insns[..n]).finish()
+        f.debug_struct("Program").field("insns", &&self.insns[..n]).finish()
     }
 }

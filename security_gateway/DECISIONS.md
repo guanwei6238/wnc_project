@@ -49,8 +49,8 @@
 | 22 | 信任方式 `[trust] backend`：tc〔預設〕／ctmark，二選一 | 開發者要求＋Pi 量測（實驗 13、14） | 〔已實作〕 |
 | 23 | 特徵：使用者載入自己的 eBPF，JSON 定義檔描述格式和運算，wnc-gw 驗證格式、解碼、計算 | 開發者要求＋設計＋Docker 驗證（掛點、run、試跑） | 〔已實作〕（Pi 的載入確認和成本未量） |
 | 24 | trust 的正確性修正（REVIEW A1–A9） | review＋Docker、Pi 驗證 | 〔已實作〕 |
-| 25 | 內建特徵：七種範例特徵編進核心程式（`builtin_features`） | 開發者要求＋Pi 量測（batch W、Y、Zn、Zi 等） | 〔已實作〕 |
-| 26 | 宣告式特徵：用 JSON 描述特徵，wnc-gw 產生 map 和 eBPF（feature spec） | 開發者要求＋oracle、差分、隨機差分測試＋Pi 量測 | 〔已實作：通用程式（B）〕 |
+| 25 | 內建特徵：七種範例特徵編進核心程式（`builtin_features`） | 開發者要求＋Pi 量測（batch W、Y、Zn、Zi 等） | 〔2026-12-13 移除，由 §26 取代〕 |
+| 26 | 宣告式特徵：用 JSON 描述特徵，wnc-gw 產生 map 和 eBPF（feature spec） | 開發者要求＋oracle、差分、隨機差分測試＋Pi 量測 | 〔已實作：wnc-gw 產生指令（A）〕 |
 
 ---
 
@@ -772,7 +772,9 @@ interval = 1                  # 讀 hash／array map 的間隔，1–3600 秒，
 
 ## 25. 內建特徵：特徵編進核心程式（`builtin_features`）
 
-**決定**（2026-12-12，開發者）〔已實作〕：
+**移除**（2026-12-13，開發者：「如果沒有要實驗那個數據可以把他刪除」）〔已移除〕：feature spec（§26）上線、batch SGa／SGu 量完之後，手寫的七種特徵、頂層 `builtin_features`、`src/features/builtin*`、`builtin_features/` 都刪掉（最後的版本在 commit `0425683`，實驗資料和結果照舊在 `tests/features/builtin/`）。理由：依 dataset 分組、整組開關的做法和「依使用者要的欄位剪枝」（§26）衝突；三種已經能寫成 spec（`spec_examples/`，產生的程式在 Pi 上和手寫一樣快），另外四種可以用 `tests/features/examples/` 的程式照 §23 掛。設定裡還寫 `builtin_features` 時讀設定就報錯並說明怎麼改。以下是當時的紀錄。
+
+**決定**（2026-12-12，開發者）〔2026-12-13 移除〕：
 - 七種範例特徵（perpacket、firstn、ladder、timewindow、window、flowend、connend）編進核心 eBPF 程式，使用者在設定列要的輸出，不用自己寫 eBPF。取代 12/05「in-core 不 merge」的決定（branch `incore-features` 留作紀錄）。`[[features]]`（§23）照樣保留，給目錄裡沒有的特徵。
 - 開發者的理由：只要一次掛載（TC 上沒有「特徵程式排在 core 前或後」的問題：排後面看不到 trusted 封包，排前面它的回傳值能繞過 core，掛 tc-egress 看不到被丟的封包）；特徵之間能共用 map；之後有 native XDP 的硬體時寫另一份 core、依設定載入（「兩份 core 根據 setting 載入」）。
 - 「一定要算的特徵」（trusted 也要算，給先好後壞的攻擊）**先不支援**：還沒研究（開發者 12/12）。特徵照現在一樣每個封包都算（(a)）；交回 kernel 的封包另外留了一個呼叫點（`features::handed_back`，目前是空的），之後做「只算沒信任的」（(b)）再量。
@@ -821,7 +823,7 @@ interval = 1                  # 讀 hash／array map 的間隔，1–3600 秒，
 
 ## 26. 宣告式特徵：用 JSON 描述特徵，由 wnc-gw 產生 map 和 eBPF（feature spec）
 
-**決定**（2026-12-13，開發者）〔通用程式（B）已實作；A 還沒做〕：
+**決定**（2026-12-13，開發者）〔已實作：wnc-gw 產生指令（A）；通用程式（B）做過、量過後移除〕：
 - wnc-gw 是框架，特徵要彈性：依使用者寫的特徵檔（JSON）**只算、只輸出用得到的**，沒用到的剪掉（開發者：「應該根據使用者要的來優化與剪支」）。§25 的內建特徵選的單位是整組輸出（例如 `flowend_ended` 一開就是 78 個累加欄位），不符合這個要求。
 - 做法（開發者提出）：框架先定義好每個欄位怎麼從封包取得（例如 `dst_ip`），使用者在 JSON 裡指定哪些欄位當 key（找唯一的那筆）、哪些當 value（累加），框架依這些需求和 user space 的運算動態建出 map 和 eBPF。JSON 一開始描述不了的（TCP 狀態機、CICFlowMeter 的結束規則、全部封包共用一個窗…）也做成 eBPF 的機制、由 JSON 啟用；目標是七種內建特徵都能寫成這種檔案。
 - 設定放在特徵檔（JSON），不放 setting.toml：要什麼、怎麼算放在同一個檔（開發者同意）。
@@ -878,6 +880,7 @@ interval = 1                  # 讀 hash／array map 的間隔，1–3600 秒，
 
   Pi 上 A 和手寫一樣快（三個一起時略快：共用 state）；筆電上 A 是手寫的 1.5 倍，其中約 110 ns 是固定的（兩次 tail call、交接），筆電的差在 Pi 上看不到（推測和 CPU 的間接跳躍成本有關，沒有量）。載入（Pi）：手寫 1.7 s，A 5.2 s（core 36 萬條＋產生的 2,356 條），B 4.2 s。
 - Pi 上的 verifier 會走過 `.rodata` 關掉的程式碼（〔已驗證〕，影響 §25）：只開 firstn 時 core 的 verifier 處理 179,766 條、開三個 178,923 條（root 時 1,548 和 5,242，筆電 CAP_BPF 時 2,187 和 6,208）；JIT 後的大小和 root 相同（5,344 對 5,312 bytes），所以沒開的程式碼最後還是被拿掉、不會執行，只是載入時間不會因為關掉而變短。原因推測是沒有 CAP_PERFMON 時 kernel 為了 Spectre v1 也檢查不會走的分支（沒查原始碼）。A 的載入因此包含 B 直譯器的程式碼（關著）和 core 的第二個入口。
-- 用 B 的地方：`wnc-gw features test` 的試跑（輸出和 A 相同，由 oracle 保證）。
+- **B 移除**（2026-12-13，和 §25 一起）：`spec_vm.rs`、`SpecEngine`、`.rodata` 的 `SPEC_PROGRAM` 都刪掉（最後的版本在 commit `0425683`），`features test` 改成載入 core 和產生的程式試跑。有特徵的 core 只多 A 的交接，不再需要 `-Ctarget-cpu=v3`（原本為了內建特徵的 atomic），v3 引起的 IPv6 位址權宜寫法也拿掉，和沒有特徵的 core 只差 `hand_over` 和第二個入口。移除後（Pi 1000 MHz、CAP_BPF）：3 份 spec 載入 5.2 s → **0.24 s**（core 的 verifier 處理 360,231 → 3,403 條：不再有關著的 B 和內建特徵讓 verifier 走過），eBPF 每封包 2.17–2.23 µs（不變）；Pi 上的 spec 特權測試 12 個 7 秒跑完（之前約 8 分鐘）；筆電沒有特徵的 core 仍是 verified 1,323、JIT 3,101 bytes（和加特徵之前相同）。
+- 審查（2026-12-13，subagent 讀程式、補刁鑽設定的測試，`src/features/spec/tests/edge.rs`、`src/datapath/ingress/tests/spec_edge.rs`）找到 8 個問題，都已修；改之前用測試確認過的：(3) 產生的程式超過 32,767 條時跳躍位移被截斷（單元測試看到落點錯）→ 回報錯誤；(4) 指令上限差一；(5) 位址放進 ipv6 欄位到 compile 才擋、訊息錯 → spec 檢查擋；(7) overflow 常數比欄位寬被默默截斷 → 報錯；用修之前的程式跑特權測試確認的：(1) 位址放進 big-endian u32 欄位，A 寫出 `2.1.0.10`、模型 `10.0.1.2` → 位址照封包的順序，spec 拒絕 `endian: big`；(2) TCP data offset 0 時模型送一筆 `bytes.l4` 全 0、eBPF 不送 → 照模型送出；(6) ring 滿時本來就不會產生記錄的封包被算進 drops → 跟 ring 要空間之前先檢查 header 和封包長度；(8) `entries` 40 億時 kernel 回 E2BIG（測過），而 run 原本會因此整個不掛 core、trust 跟著沒了 → spec 加上限（`entries` 2^24、ring 2^30），run 在帶 spec 的 core 掛不上時記 ERROR、改掛沒有 spec 的 core（這條退路沒有測試觸發得到，靠讀程式）。
 
-**還沒做**：要不要把 B 從正式的 ELF 拿掉（Pi 上的載入時間會少 B 的那部分；B 留在測試或 git 歷史）；其餘四種內建特徵要的機制（第 2^k 個送出、全部封包共用一個窗、每個方向的狀態、結束規則、TCP 狀態機），以及一份 spec 帶好幾個輸出（flowend 的 ended／open／lost 共用一份狀態）；counter 模式（`flowend_lost` 這種固定幾個計數）；hook 不同時哪些欄位不能用（XDP 沒有 skb）；ring 塞不下時的模擬。
+**還沒做**：ladder、window、flowend、connend 要的機制（第 2^k 個送出、全部封包共用一個窗、每個方向的狀態、結束規則、TCP 狀態機），以及一份 spec 帶好幾個輸出（flowend 的 ended／open／lost 共用一份狀態）；counter 模式（`flowend_lost` 這種固定幾個計數）；hook 不同時哪些欄位不能用（XDP 沒有 skb）；ring 塞不下時的模擬。

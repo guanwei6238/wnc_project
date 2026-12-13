@@ -1,5 +1,7 @@
 # tests/features/builtin — 內建特徵和範例程式的輸出相同
 
+> 2026-12-13：這裡量的內建特徵（`builtin_features`）和 feature spec 的直譯程式（B）已從 wnc-gw 移除（DECISIONS.md §25、§26），要重跑請用 commit `0425683`。
+
 `builtin_features`（`security_gateway/DECISIONS.md` §25）的每個輸出，和它來源的範例程式（`../examples`，當成 `[[features]]` 掛在 tc-ingress）用 `wnc-gw features test` 跑同一個 pcap，逐筆比較。
 
 標記：〔已驗證〕在 Docker 跑過、有數字；〔推論〕沒有驗證。

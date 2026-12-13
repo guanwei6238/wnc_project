@@ -11,13 +11,6 @@ use super::definition::{self, Definition, DefinitionError, Endian, Field, FileDe
 pub(crate) mod model;
 pub mod codegen;
 
-/// How the core program runs feature specs (DECISIONS.md §26): instructions wnc-gw generates (A,
-/// what run uses) or the interpreter compiled into the core program (B).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum SpecEngine {
-    Generated,
-    Interpreter,
-}
 pub mod compile;
 
 pub const DEFAULT_RING_SIZE: u32 = 1 << 22;
@@ -56,17 +49,18 @@ pub const TEMPLATE_TABLE: &str = r#"{
 }
 "#;
 
-/// The built-in features written as specs, by name (`features init --from`).
-pub const BUILTIN_SPECS: [(&str, &str); 3] = [
-    ("perpacket", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/builtin_features/perpacket/spec.json"))),
-    ("firstn", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/builtin_features/firstn/spec.json"))),
-    ("timewindow", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/builtin_features/timewindow/spec.json"))),
+/// Example specs to start from, by name (`features init --from`): features of earlier datasets'
+/// tools (Whisper's per-packet record, the first packets of a flow, per-host counts in a window).
+pub const EXAMPLE_SPECS: [(&str, &str); 3] = [
+    ("perpacket", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/spec_examples/perpacket.json"))),
+    ("firstn", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/spec_examples/firstn.json"))),
+    ("timewindow", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/spec_examples/timewindow.json"))),
 ];
 
-/// A built-in spec to start from: its map name is left out (it then follows the new feature's
+/// An example spec to start from: its map name is left out (it then follows the new feature's
 /// name) and it points at the schema.
-pub fn template_from(builtin: &str) -> Option<String> {
-    let (_, text) = BUILTIN_SPECS.iter().find(|(n, _)| *n == builtin)?;
+pub fn template_from(example: &str) -> Option<String> {
+    let (_, text) = EXAMPLE_SPECS.iter().find(|(n, _)| *n == example)?;
     let kept: Vec<&str> = text.lines().filter(|l| !l.trim_start().starts_with("\"map\":")).collect();
     let body = kept.join("\n");
     Some(body.replacen('{', "{\n  \"$schema\": \"feature_spec.schema.json\",", 1) + "\n")

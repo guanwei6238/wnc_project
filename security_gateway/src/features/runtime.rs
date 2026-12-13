@@ -10,10 +10,8 @@ use tokio::io::unix::AsyncFd;
 use tokio::time::{self, Interval, MissedTickBehavior};
 use tracing::{debug, error, info, warn};
 
-use super::builtin::Output;
-use super::check::check as check_definition;
 use super::definition::Definition;
-use super::elf::{Elf, MapInfo, MapKind};
+use super::elf::{MapInfo, MapKind};
 use super::hook::{Hook, XdpMode};
 use super::load;
 use super::plan::Plan;
@@ -31,14 +29,6 @@ pub struct Spec<'a> {
     pub definition: &'a Path,
     pub hook: Hook,
     pub interval: Duration,
-}
-
-/// The built-in outputs' maps, taken from the core program, and that program's object (to check
-/// each definition against before reading).
-pub struct Builtins {
-    pub elf: Elf,
-    pub entry: &'static str,
-    pub maps: Vec<(Output, BpfMap)>,
 }
 
 /// A feature spec's map, taken from the core program, and what it holds (DECISIONS.md §26).
@@ -77,7 +67,7 @@ pub struct Features {
 }
 
 impl Features {
-    pub fn start(specs: &[Spec<'_>], builtins: Option<Builtins>, spec_outputs: Vec<SpecOutput>, ifindexes: &[u32], out_dir: &Path) -> Self {
+    pub fn start(specs: &[Spec<'_>], spec_outputs: Vec<SpecOutput>, ifindexes: &[u32], out_dir: &Path) -> Self {
         let checked: Vec<(&Spec<'_>, load::Loaded)> = specs.iter().filter_map(|spec| check(spec).map(|loaded| (spec, loaded))).collect();
         let groups = shared(
             &checked
@@ -90,9 +80,6 @@ impl Features {
             .into_iter()
             .flat_map(|group| start_group(group.iter().filter_map(|&i| checked[i].take()).collect(), ifindexes, out_dir))
             .collect();
-        if let Some(builtins) = builtins {
-            running.extend(start_builtins(builtins, out_dir));
-        }
         running.extend(start_spec_outputs(spec_outputs, out_dir));
         Self { running }
     }
@@ -216,42 +203,6 @@ fn start_group(members: Vec<(&Spec<'_>, load::Loaded)>, ifindexes: &[u32], out_d
     }
     let program = Arc::new(program);
     opened.into_iter().map(|one| Running::new(one, Some(Arc::clone(&program)))).collect()
-}
-
-fn start_builtins(builtins: Builtins, out_dir: &Path) -> Vec<Running> {
-    let mut running = Vec::new();
-    for (output, map) in builtins.maps {
-        let name = output.name();
-        let definition = match Definition::parse(output.definition()) {
-            Ok(definition) => definition,
-            Err(e) => {
-                failed(name, &e);
-                continue;
-            }
-        };
-        let problems = check_definition(&definition, &builtins.elf, builtins.entry, Hook::TcIngress);
-        if let Some(problem) = problems.iter().find(|p| p.blocks_loading()) {
-            failed(name, problem);
-            continue;
-        }
-        let Some(&info) = builtins.elf.maps.get(&definition.map) else {
-            failed(name, &format_args!("the core program has no map {:?}", definition.map));
-            continue;
-        };
-        match open(name, &definition, info, output.interval(), map, out_dir) {
-            Ok(one) => {
-                info!(
-                    feature = name,
-                    map = definition.map.as_str(),
-                    output = %one.sink.path.display(),
-                    "built-in feature started in the core ebpf program"
-                );
-                running.push(Running::new(one, None));
-            }
-            Err(e) => failed(name, &e),
-        }
-    }
-    running
 }
 
 fn start_spec_outputs(outputs: Vec<SpecOutput>, out_dir: &Path) -> Vec<Running> {

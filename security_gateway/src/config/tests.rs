@@ -587,21 +587,9 @@ fn builtins(top: &str, rest: &str) -> Result<Config, ConfigError> {
 }
 
 #[test]
-fn builtin_features_are_outputs_in_the_order_written() {
-    assert_eq!(builtins("", "").unwrap().builtin_features, []);
-    let config = builtins("builtin_features = [\"connend_conns\", \"perpacket\"]\n", "").unwrap();
-    assert_eq!(config.builtin_features, [Output::ConnendConns, Output::Perpacket]);
-}
-
-#[test]
-fn builtin_features_reject_unknown_repeated_and_taken_names() {
-    let unknown = builtins("builtin_features = [\"flowend\"]\n", "").unwrap_err().to_string();
-    assert!(unknown.contains("unknown built-in feature \"flowend\"") && unknown.contains("flowend_ended"), "{unknown}");
-    let twice = builtins("builtin_features = [\"ladder\", \"ladder\"]\n", "").unwrap_err().to_string();
-    assert!(twice.contains("listed more than once"), "{twice}");
-    let user = FEATURE.replace("\"flows\"\nprogram", "\"ladder\"\nprogram");
-    let taken = builtins("builtin_features = [\"ladder\"]\n", &format!("{user}hook = \"tc-egress\"\n")).unwrap_err().to_string();
-    assert!(taken.contains("also the name of a [[features]] entry"), "{taken}");
+fn builtin_features_was_removed_and_says_what_replaced_it() {
+    let e = builtins("builtin_features = [\"perpacket\"]\n", "").unwrap_err().to_string();
+    assert!(e.contains("builtin_features was removed") && e.contains("features init"), "{e}");
 }
 
 fn specs(text: &str) -> Result<Config, ConfigError> {
@@ -631,11 +619,9 @@ fn a_feature_with_a_spec_refuses_the_program_settings() {
 }
 
 #[test]
-fn spec_names_are_unique_with_programs_and_builtin_outputs() {
+fn spec_names_are_unique_with_programs() {
     let both = format!("{FEATURE}hook = \"tc-egress\"\n[[features]]\nname = \"flows\"\nspec = \"/s.json\"\n");
     assert!(specs(&both).unwrap_err().to_string().contains("name \"flows\" is used more than once"));
-    let e = builtins("builtin_features = [\"perpacket\"]\n", "[[features]]\nname = \"perpacket\"\nspec = \"/s.json\"\n").unwrap_err();
-    assert!(e.to_string().contains("also the name of a [[features]] entry"), "{e}");
 }
 
 #[test]
@@ -670,17 +656,6 @@ fn a_name_is_refused_when_two_specs_or_a_spec_and_a_later_program_share_it() {
 fn a_repeated_name_is_refused_even_when_the_first_entry_has_settings_that_do_not_apply() {
     let e = specs(&format!("{SPEC}hook = \"tc-ingress\"\n{SPEC}"));
     assert!(e.is_err(), "accepted {:?}", e.map(|c| c.feature_specs));
-}
-
-#[test]
-fn a_spec_cannot_take_the_name_of_a_builtin_output_that_is_on() {
-    for output in Output::ALL {
-        let name = output.name();
-        let rest = format!("[[features]]\nname = \"{name}\"\nspec = \"/s.json\"\n");
-        let e = builtins(&format!("builtin_features = [\"{name}\"]\n"), &rest).unwrap_err().to_string();
-        assert!(e.contains("also the name of a [[features]] entry"), "{name}: {e}");
-        assert!(builtins("", &rest).is_ok(), "{name}: free when the built-in output is off");
-    }
 }
 
 #[test]

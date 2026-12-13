@@ -1,10 +1,8 @@
 use security_gateway::config::{Config, FeatureSettings, FeatureSpecSettings, ports::Port};
-use security_gateway::datapath::{CORE_PROGRAM_NAME, CoreProgram};
 use security_gateway::features::{
-    builtin::Output,
-    check::{Problem, check},
+    check::Problem,
     definition::{Definition, Derived, Layout, Op},
-    elf::{self, Elf},
+    elf::Elf,
     hook::{Hook, XdpMode},
     load::{self, LoadError},
     spec::{Spec, codegen, compile::compile},
@@ -15,7 +13,7 @@ use security_gateway::kernel::netdev::Netdev;
 use super::{Finding, Severity};
 
 pub(super) async fn check_features(config: &Config, ports: &[Port]) -> Vec<Finding> {
-    if config.features.is_empty() && config.builtin_features.is_empty() && config.feature_specs.is_empty() {
+    if config.features.is_empty() && config.feature_specs.is_empty() {
         out!("features: none");
         return Vec::new();
     }
@@ -23,7 +21,6 @@ pub(super) async fn check_features(config: &Config, ports: &[Port]) -> Vec<Findi
     for feature in &config.features {
         findings.extend(check_one(feature, ports).await);
     }
-    findings.extend(check_builtins(&config.builtin_features));
     findings.extend(check_specs(&config.feature_specs));
     findings
 }
@@ -61,45 +58,6 @@ fn check_specs(settings: &[FeatureSpecSettings]) -> Vec<Finding> {
             }
         }
         Ok(_) => {}
-    }
-    findings
-}
-
-/// The built-in outputs' definitions against the core program they are compiled into (a mismatch
-/// here is a wnc-gw build error, not the administrator's).
-fn check_builtins(outputs: &[Output]) -> Vec<Finding> {
-    if outputs.is_empty() {
-        return Vec::new();
-    }
-    let elf = match elf::inspect(CoreProgram::features_elf()) {
-        Ok(elf) => elf,
-        Err(e) => {
-            return vec![Finding {
-                severity: Severity::Error,
-                issue: Issue::FeatureProgramInvalid,
-                message: format!("built-in features: the core program cannot be read: {e}"),
-            }];
-        }
-    };
-    let mut findings = Vec::new();
-    for output in outputs {
-        let name = output.name();
-        let read = match elf.maps.get(output.map()) {
-            Some(info) if info.kind.is_events() => "read as records arrive".to_string(),
-            _ => format!("read every {} s", output.interval().as_secs()),
-        };
-        out!("built-in feature {name}: in the core ebpf program (tcx ingress, before the trust lookup), {read}");
-        match Definition::parse(output.definition()) {
-            Ok(definition) => {
-                print_loaded(&definition, &elf);
-                findings.extend(problem_findings(name, &check(&definition, &elf, CORE_PROGRAM_NAME, Hook::TcIngress)));
-            }
-            Err(e) => findings.push(Finding {
-                severity: Severity::Error,
-                issue: Issue::FeatureDefinitionInvalid,
-                message: format!("built-in feature {name}: {e}"),
-            }),
-        }
     }
     findings
 }

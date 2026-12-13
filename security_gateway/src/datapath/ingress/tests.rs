@@ -1,6 +1,5 @@
 use super::*;
 
-mod builtin;
 mod capacity;
 mod control;
 mod elf;

@@ -13,7 +13,7 @@ use serde::Deserialize;
 use crate::agent::trust;
 use crate::config::{ports::{PortSelector, PortSpec, Role}, protection::Protection};
 use crate::datapath::{TrustBackend, XdpPolicy, firewall::WhenUnavailable};
-use crate::features::{self, builtin::Output, hook::{Hook, HookName, XdpMode}};
+use crate::features::{self, hook::{Hook, HookName, XdpMode}};
 use crate::forwarding::Mode;
 use crate::ids::{delivery::Delivery, eve::EveInterval, lifecycle, suricata};
 use crate::kernel::{nflog::GroupRange, nfqueue::QueueRange, nft};
@@ -102,8 +102,6 @@ pub struct Config {
     pub features: Vec<FeatureSettings>,
     /// The [[features]] entries with `spec`: wnc-gw builds their eBPF side (DECISIONS.md §26).
     pub feature_specs: Vec<FeatureSpecSettings>,
-    /// Outputs of the features compiled into the core program, in the order written.
-    pub builtin_features: Vec<Output>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -213,8 +211,8 @@ struct FileConfig {
     trust: FileTrust,
     #[serde(default)]
     features: Vec<FileFeature>,
-    #[serde(default)]
-    builtin_features: Vec<Output>,
+    /// Removed on 2026-12-13 (DECISIONS.md §25); read only to say what replaced it.
+    builtin_features: Option<toml::Value>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -326,8 +324,13 @@ fn merge(file: Option<PathBuf>, file_config: FileConfig, overrides: Overrides) -
     let mut inapplicable = Vec::new();
     let delivery = delivery(protection.value, &file_config.suricata, &mut inapplicable);
     let trust = trust_settings(&file_config.trust, &mut inapplicable);
-    let feature_settings = feature_settings(file_config.features, &mut inapplicable)
-        .and_then(|features| builtin_settings(&file_config.builtin_features, &features).map(|()| features))
+    let removed = file_config.builtin_features.is_some().then(|| {
+        "builtin_features was removed: write each feature as [[features]] with spec \
+         (wnc-gw features init <file> --from perpacket|firstn|timewindow writes one to start from)"
+            .to_string()
+    });
+    let feature_settings = removed
+        .map_or_else(|| feature_settings(file_config.features, &mut inapplicable), Err)
         .map_err(|message| ConfigError::Parse {
             path: file.clone().unwrap_or_default(),
             message,
@@ -360,28 +363,11 @@ fn merge(file: Option<PathBuf>, file_config: FileConfig, overrides: Overrides) -
         trust,
         features: feature_settings.0,
         feature_specs: feature_settings.1,
-        builtin_features: file_config.builtin_features,
         file,
     })
 }
 
 type Features = (Vec<FeatureSettings>, Vec<FeatureSpecSettings>);
-
-fn builtin_settings(outputs: &[Output], features: &Features) -> Result<(), String> {
-    for (i, output) in outputs.iter().enumerate() {
-        if outputs[..i].contains(output) {
-            return Err(format!("builtin_features: {output:?} is listed more than once", output = output.name()));
-        }
-        if features.0.iter().any(|f| f.name == output.name()) || features.1.iter().any(|f| f.name == output.name()) {
-            return Err(format!(
-                "builtin_features: {:?} is also the name of a [[features]] entry; both would write features/{}.jsonl",
-                output.name(),
-                output.name()
-            ));
-        }
-    }
-    Ok(())
-}
 
 fn feature_settings(files: Vec<FileFeature>, inapplicable: &mut Vec<String>) -> Result<Features, String> {
     if files.len() > features::MAX_PROGRAMS {

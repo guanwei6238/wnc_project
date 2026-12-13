@@ -1,5 +1,5 @@
-//! Compiles feature specs into the program the core program's spec interpreter runs (gw-common's
-//! `spec`), and says which map each spec fills and how big each map is.
+//! Compiles feature specs into one intermediate program (gw-common's `spec`), which codegen turns
+//! into eBPF instructions, and says which map each spec fills and how big each map is.
 
 use std::collections::BTreeMap;
 
@@ -307,7 +307,6 @@ pub fn compile(specs: &[&Spec]) -> Result<Compiled, CompileError> {
     let mut maps = BTreeMap::new();
     let mut outputs = Vec::new();
     let (mut states, mut globals, mut rings, mut tables) = (0usize, 0usize, 0usize, 0usize);
-    let mut table_values = Vec::new();
     // States more than one spec has (the same kind, key, condition and size, reading no other
     // state): computed once, before the specs, into registers every spec keeps.
     let mut shared: Vec<&State> = Vec::new();
@@ -449,7 +448,6 @@ pub fn compile(specs: &[&Spec]) -> Result<Compiled, CompileError> {
                     })?;
                     g.next = mark;
                 }
-                table_values.push(layout.value.size as u32);
                 let map = table_map(tables, table.per_cpu);
                 maps.insert(map.clone(), MapSize { entries: table.entries, key_value: Some((key.size as u32, layout.value.size as u32)) });
                 outputs.push(Output { map, ring: false, per_cpu: table.per_cpu, entries: table.entries });
@@ -470,11 +468,6 @@ pub fn compile(specs: &[&Spec]) -> Result<Compiled, CompileError> {
         }
     }
     let mut program = Box::new(Program::EMPTY);
-    program.on = u32::from(!specs.is_empty());
-    program.table_value = [VALUE_MAX as u32; TABLES];
-    for (slot, size) in table_values.iter().enumerate() {
-        program.table_value[slot] = *size;
-    }
     program.insns[..g.insns.len()].copy_from_slice(&g.insns);
     program.fields[..g.fields.len()].copy_from_slice(&g.fields);
     program.consts[..g.consts.len()].copy_from_slice(&g.consts);

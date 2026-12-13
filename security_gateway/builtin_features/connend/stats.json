@@ -1,7 +1,0 @@
-{
-  "map": "STATS",
-  "key": [{"name": "index", "type": "u32"}],
-  "value": [
-    {"name": "count", "type": "u64"}
-  ]
-}

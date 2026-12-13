@@ -6,20 +6,20 @@ use std::process::ExitCode;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use clap::{ArgGroup, Args, Subcommand};
-use security_gateway::config::{self, Config, Overrides};
-use security_gateway::datapath::{CORE_PROGRAM_NAME, CoreProgram};
+use security_gateway::config::{self, Overrides};
+use security_gateway::datapath::CoreProgram;
 use security_gateway::features::{
-    builtin::{self, Output},
-    check::{Problem, check},
+    check::Problem,
     definition::Definition,
-    elf::{self, MapInfo, MapKind},
+    elf::{MapInfo, MapKind},
     hook::Hook,
     load, pcap,
     plan::Plan,
     runtime::attach_of,
     spec::{self, SOURCES, Spec},
 };
-use security_gateway::kernel::bpf::{ObjectOptions, resize_legacy_maps, user::{Attach, UserProgram}};
+use security_gateway::forwarding::Mode;
+use security_gateway::kernel::bpf::user::{Ring, Table, UserProgram};
 
 #[derive(Debug, Args)]
 pub struct FeaturesArgs {
@@ -93,7 +93,7 @@ fn feature_name(path: &Path) -> String {
 fn init(args: &InitArgs) -> Result<(), String> {
     let text = match (&args.from, args.table) {
         (Some(name), _) => spec::template_from(name).ok_or_else(|| {
-            let known: Vec<&str> = spec::BUILTIN_SPECS.iter().map(|(n, _)| *n).collect();
+            let known: Vec<&str> = spec::EXAMPLE_SPECS.iter().map(|(n, _)| *n).collect();
             format!("no built-in spec named {name:?} (known: {})", known.join(", "))
         })?,
         (None, true) => spec::TEMPLATE_TABLE.to_string(),
@@ -193,11 +193,11 @@ fn test(config_path: Option<&Path>, overrides: Overrides, args: &TestArgs) -> Re
             report(&args.name, &loaded.problems)?;
             let info = loaded.elf.maps[&loaded.definition.map];
             let program = UserProgram::load(&loaded.bytes, &feature.entry, attach_of(feature.hook)).map_err(|e| e.to_string())?;
-            (loaded.definition, info, program, feature.hook)
+            (loaded.definition, info, Runner::User(program), feature.hook)
         }
         None => match config.feature_specs.iter().find(|f| f.name == args.name) {
             Some(feature) => spec_program(&feature.name, feature.spec.as_path())?,
-            None => builtin_program(&config, &args.name)?,
+            None => return Err(format!("the config has no [[features]] named {:?}", args.name)),
         },
     };
     let file = File::open(&args.pcap).map_err(|e| format!("cannot open {}: {e}", args.pcap.display()))?;
@@ -206,10 +206,10 @@ fn test(config_path: Option<&Path>, overrides: Overrides, args: &TestArgs) -> Re
     let mut returns: BTreeMap<u32, usize> = BTreeMap::new();
     let mut plan = Plan::new(&definition, &args.name, info.kind.per_cpu(), info.kind.is_array());
     let bad = if info.kind.is_events() {
-        let mut ring = program.take_ring(&definition.map).map_err(|e| e.to_string())?;
+        let mut ring = program.take_ring(&definition.map)?;
         let mut records = Vec::new();
         for (i, packet) in packets.iter().enumerate() {
-            *returns.entry(program.test_run(packet).map_err(|e| e.to_string())?).or_default() += 1;
+            *returns.entry(program.test_run(packet)?).or_default() += 1;
             if i % RING_DRAIN_EVERY == RING_DRAIN_EVERY - 1 {
                 records.extend(ring.drain(usize::MAX));
             }
@@ -218,11 +218,9 @@ fn test(config_path: Option<&Path>, overrides: Overrides, args: &TestArgs) -> Re
         plan.round(&records[..], Instant::now())
     } else {
         let key_size = definition.key.as_ref().map_or(0, |k| k.size);
-        let mut table = program
-            .take_table(&definition.map, key_size, definition.value.size, info.kind.per_cpu())
-            .map_err(|e| e.to_string())?;
+        let mut table = program.take_table(&definition.map, key_size, definition.value.size, info.kind.per_cpu())?;
         for packet in &packets {
-            *returns.entry(program.test_run(packet).map_err(|e| e.to_string())?).or_default() += 1;
+            *returns.entry(program.test_run(packet)?).or_default() += 1;
         }
         table.read(info.max_entries as usize).map_err(|e| format!("cannot read map {}: {e}", definition.map))?;
         plan.round(&table, Instant::now())
@@ -255,19 +253,14 @@ fn report(name: &str, problems: &[Problem]) -> Result<(), String> {
     Ok(())
 }
 
-/// A feature spec: the core with only this spec compiled in, loaded but not attached. The
-/// definition returned names the core's map that holds the spec's output.
-fn spec_program(name: &str, path: &Path) -> Result<(Definition, MapInfo, UserProgram, Hook), String> {
+/// A feature spec: the core with only this spec's generated program, loaded but not attached.
+/// The definition returned names the core's map that holds the spec's output.
+fn spec_program(name: &str, path: &Path) -> Result<(Definition, MapInfo, Runner, Hook), String> {
     let text = std::fs::read_to_string(path).map_err(|e| format!("cannot read {}: {e}", path.display()))?;
     let spec = Spec::parse(&text, name).map_err(|e| format!("feature {name}: {}: {e}", path.display()))?;
     let compiled = spec::compile::compile(&[&spec]).map_err(|e| format!("feature {name}: {e}"))?;
     let out = compiled.outputs[0].clone();
-    let (globals, mut max_entries) = builtin::object_options(&[]);
-    max_entries.extend(compiled.maps.iter().map(|(map, size)| (map.clone(), size.entries)));
-    let sizes = compiled.maps.iter().filter_map(|(map, size)| size.key_value.map(|kv| (map.clone(), kv))).collect();
-    let elf = resize_legacy_maps(CoreProgram::features_elf(), &sizes).map_err(|e| e.to_string())?;
-    let options = ObjectOptions { globals: Some(&globals), max_entries: Some(&max_entries), spec_program: Some(&compiled.program) };
-    let program = UserProgram::load_with(&elf, CORE_PROGRAM_NAME, Attach::TcxIngressLast, options).map_err(|e| e.to_string())?;
+    let core = CoreProgram::load_with(&[], Mode::Bridge, Some(&compiled)).map_err(|e| e.to_string())?;
     let kind = match (out.ring, out.per_cpu) {
         (true, _) => MapKind::RingBuf,
         (false, true) => MapKind::PerCpuHash,
@@ -281,27 +274,36 @@ fn spec_program(name: &str, path: &Path) -> Result<(Definition, MapInfo, UserPro
         max_entries: out.entries.max(1),
     };
     definition.map = out.map;
-    Ok((definition, info, program, Hook::TcIngress))
+    Ok((definition, info, Runner::Core(core), Hook::TcIngress))
 }
 
-/// A built-in output: the core with the config's built-in features switched on, loaded but not
-/// attached (no trusted connection, so every packet comes back as TCX_NEXT).
-fn builtin_program(config: &Config, name: &str) -> Result<(Definition, MapInfo, UserProgram, Hook), String> {
-    let output: Output = name
-        .parse()
-        .map_err(|_| format!("the config has no [[features]] named {name:?}, and it is not a built-in feature"))?;
-    if !config.builtin_features.contains(&output) {
-        return Err(format!("{name:?} is a built-in feature, but builtin_features does not list it"));
+/// What a test run runs: a user's program, or the core program with a spec's generated program.
+enum Runner {
+    User(UserProgram),
+    Core(CoreProgram),
+}
+
+impl Runner {
+    fn test_run(&self, packet: &[u8]) -> Result<u32, String> {
+        match self {
+            Self::User(p) => p.test_run(packet).map_err(|e| e.to_string()),
+            Self::Core(c) => c.run_once(packet).map_err(|e| e.to_string()),
+        }
     }
-    let definition = Definition::parse(output.definition()).map_err(|e| format!("built-in feature {name}: {e}"))?;
-    let bytes = CoreProgram::features_elf();
-    let elf = elf::inspect(bytes).map_err(|e| format!("built-in feature {name}: {e}"))?;
-    report(name, &check(&definition, &elf, CORE_PROGRAM_NAME, Hook::TcIngress))?;
-    let info = *elf.maps.get(&definition.map).ok_or_else(|| format!("the core program has no map {:?}", definition.map))?;
-    let (globals, max_entries) = builtin::object_options(&config.builtin_features);
-    let options = ObjectOptions { globals: Some(&globals), max_entries: Some(&max_entries), spec_program: None };
-    let program = UserProgram::load_with(bytes, CORE_PROGRAM_NAME, Attach::TcxIngressLast, options).map_err(|e| e.to_string())?;
-    Ok((definition, info, program, Hook::TcIngress))
+
+    fn take_ring(&mut self, map: &str) -> Result<Ring, String> {
+        match self {
+            Self::User(p) => p.take_ring(map).map_err(|e| e.to_string()),
+            Self::Core(c) => Ring::from_map(c.take_map(map).map_err(|e| e.to_string())?, map).map_err(|e| e.to_string()),
+        }
+    }
+
+    fn take_table(&mut self, map: &str, key_size: usize, value_size: usize, per_cpu: bool) -> Result<Table, String> {
+        match self {
+            Self::User(p) => p.take_table(map, key_size, value_size, per_cpu).map_err(|e| e.to_string()),
+            Self::Core(c) => Table::from_map(c.take_map(map).map_err(|e| e.to_string())?, map, key_size, value_size, per_cpu).map_err(|e| e.to_string()),
+        }
+    }
 }
 
 fn print_line(line: &str) {
