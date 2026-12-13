@@ -107,8 +107,7 @@
     node(enclose: (<core>, <feat>), stroke: 0.8pt + c-stage1, corner-radius: 4pt, inset: 7pt, snap: -1),
     node((0.78, 1.58), text(size: 0.7em, weight: "bold", fill: c-stage1)[eBPF], inset: 0pt),
     sn((1, 1), [core eBPF program \ #v(1.15cm)], color: c-stage1, width: 5.4cm, size: 0.76em, inset: 6pt, height: 2.7cm, name: <core>),
-    new-node((0.82, 1.2), [built-in \ feature], width: 2.3cm, height: 1.1cm, name: <bf>),
-    new-node((1.16, 1.2), [feature \ spec], width: 2.3cm, height: 1.1cm, name: <spec>),
+    new-node((1, 1.2), [feature spec \ #text(weight: "regular")[（產生的程式）]], size: 0.7em, width: 3.8cm, height: 1.15cm, name: <spec>),
     sn((2, 1), [netfilter], color: c-stage2, width: 5.4cm, size: 0.76em, inset: 6pt, height: 1.9cm),
     sn((3, 1), [Suricata 8], color: c-stage3, width: 3.2cm, size: 0.76em, inset: 6pt, height: 1.9cm),
     sn((1, 2), [feature program], color: c-stage1, width: 5.4cm, size: 0.76em, inset: 6pt, height: 1.6cm, name: <feat>),
@@ -125,8 +124,7 @@
     edge((2, 2), (2, 1), "-|>", lbl[trust（#m("ctmark")）], label-side: right, label-size: 0.7em, stroke: ln(c-stage3)),
     edge((1.85, 1.778), (1.285, 1.156), "-|>", lbl[trust（#m("tc")）], label-side: right, label-pos: 50%, label-size: 0.7em, stroke: ln(c-stage3)),
     edge((1, 2), (2, 2), "-|>", lbl[讀 map], label-side: right, label-size: 0.7em, stroke: ln(c-stage1)),
-    node(enclose: (<bf>, <spec>), stroke: none, inset: 0pt, snap: false, name: <newpair>),
-    edge(<newpair>, (1.735, 1.908), "-|>", lbl(c: c-stage1)[特徵], label-side: right, label-pos: 35%, label-size: 0.7em, stroke: ln(c-stage1), layer: 1),
+    edge(<spec>, (1.735, 1.908), "-|>", lbl(c: c-stage1)[特徵], label-side: right, label-pos: 35%, label-size: 0.7em, stroke: ln(c-stage1), layer: 1),
     edge((2, 2), (3, 2), "<|-|>", lbl[特徵], label-side: left, label-size: 0.7em, stroke: dln(c-stage3)),
     edge((2, 2), (2, 3.4), "<|-|>", lbl[特徵], label-side: right, label-size: 0.7em, stroke: dln(c-cloud)),
   )
@@ -136,7 +134,9 @@
 #align(center)[#text(size: 0.72em, fill: c-muted)[#new-sample  綠底：這次新增　　#sample()  實線：已實作　　#sample(planned: true)  虛線：還沒實作]]
 
 // =====================================================================
-= built-in feature
+
+// =====================================================================
+= feature spec
 
 == feature program 分開掛的問題
 
@@ -165,80 +165,9 @@
 )
 
 // =====================================================================
-== built-in feature 有哪些
-
-#lead[11/23 介紹的常用特徵，現在都編進 core eBPF program]
-
-#v(0.2em)
-#align(center)[
-  #small-tbl(size: 0.72em)[
-    #set table(inset: (x: 10pt, y: 6.5pt))
-    #tbl(
-      columns: (auto, auto, auto),
-      align: (left + horizon, left + horizon, left + horizon),
-      [built-in feature], [對應的特徵], [output],
-      [#m("flowend")], [CICFlowMeter 的 76 個特徵 \ （CIC-IDS2017、CIC-DDoS2019）], [#m("flowend_ended")、#m("flowend_open")、 \ #m("flowend_lost")],
-      [#m("connend")], [Zeek #m("conn.log")（IoT-23）], [#m("connend_ended")、#m("connend_conns")、 \ #m("connend_stats")],
-      [#m("window")], [CICIoT2023 的 39 個特徵（每 10 個 packet）], [#m("window")、#m("window_partial")],
-      [#m("perpacket")], [Whisper（每個 packet）], [#m("perpacket")],
-      [#m("firstn")], [nPrint（前 5 個 packet）], [#m("firstn")],
-      [#m("ladder")], [NetBeacon（第 2#super[k] 個 packet）], [#m("ladder")],
-      [#m("timewindow")], [host aggregation（每 10 秒）], [#m("timewindow")],
-    )
-  ]
-]
-
-#v(0.3em)
-#align(center)[#note[7 種 built-in feature、12 個 output。沒有的：entropy、衰減統計（Kitsune）、payload／應用層欄位]]
-
-// =====================================================================
-== 怎麼用
-
-#v(0.2em)
-#grid(
-  columns: (0.45fr, 0.55fr), column-gutter: 1.4em, align: horizon,
-  [
-    #[
-      #show raw: set text(size: 14pt)
-      ```toml
-      # setting.toml
-      builtin_features = [
-        "flowend_ended",
-        "connend_ended",
-      ]
-
-      # 沒有內建的特徵：照舊
-      [[features]]
-      name = "my_feature"
-      ...
-      ```
-    ]
-  ],
-  [
-    #set text(size: 0.85em)
-    #enum(
-      spacing: 1em,
-      [#m("wnc-gw doctor") \ #text(size: 0.9em, fill: c-muted)[列出每個 output 的欄位]],
-      [#m("wnc-gw features test <output> <pcap>") \ #text(size: 0.9em, fill: c-muted)[用 pcap 試跑]],
-      [#m("wnc-gw run") \ #text(size: 0.9em, fill: c-muted)[寫到 #m("/var/log/wnc-gw/features/<output>.jsonl")]],
-    )
-  ],
-)
-
-#v(0.6em)
-#note[#m("flowend_ended") 的一筆（節錄，CIC-IDS2017 Benign）]
-#v(-0.3em)
-#[
-  #show raw: set text(size: 0.62em)
-  #block(width: 100%, fill: luma(245), inset: 8pt, radius: 3pt)[
-    #raw("{\"ts_ms\":1797062048756,\"feature\":\"flowend_ended\",\"saddr\":\"72.5.205.26\",\"daddr\":\"192.168.10.5\",\n \"fwd_pkts\":6,\"bwd_pkts\":6,\"sport\":443,\"dport\":55989,\"proto\":6,\"duration_s\":0.000098,\"pkts\":12,\"bytes\":5321, …}", lang: "json", block: true)
-  ]
-]
-
-// =====================================================================
 == feature spec：用 JSON 描述特徵
 
-#lead[built-in 沒有的特徵：不用寫 eBPF，寫一份 JSON]
+#lead[不用寫 eBPF：寫一份 JSON，wnc-gw 建 map、產生 eBPF]
 
 #grid(
   columns: (0.5fr, 0.5fr), column-gutter: 1.4em, align: horizon,
@@ -291,34 +220,73 @@
 ]
 
 // =====================================================================
-== feature spec 的成本
+== 範例 spec
 
-#v(0.1em)
-#align(center)[#note[Pi 4、1000 MHz、只給 CAP_BPF；#m("perpacket")＋#m("firstn")＋#m("timewindow") 三種，feature spec 是把它們寫成 JSON]]
+#lead[11/23 的範例特徵：三種改寫成 spec，另外四種照舊用 feature program]
 
-#v(0.3em)
+#v(0.2em)
 #align(center)[
-  #small-tbl(size: 0.78em)[
-    #set table(inset: (x: 9pt, y: 9pt))
+  #small-tbl(size: 0.74em)[
+    #set table(inset: (x: 10pt, y: 6.5pt))
     #tbl(
-      columns: (auto, auto, auto, auto),
-      align: (left + horizon, center + horizon, center + horizon, center + horizon),
-      [做法], [eBPF 每個 packet \ #text(size: 0.85em, weight: "regular")[#m("BPF_PROG_TEST_RUN")]], [整台 CPU（µs／packet） \ #text(size: 0.85em, weight: "regular")[− built-in feature]], [載入],
-      [built-in feature（手寫 eBPF）], [2.26–2.43 µs], [—], [1.7 s],
-      [通用程式照 JSON 執行（B）], [11.6–11.7 µs], [有 trust +7.1…+20.4 \ 沒有 trust +11.3…+17.4 #super[\*]], [4.2 s],
-      [wnc-gw 依 JSON 產生專用程式（A）], [2.20–2.33 µs], [有 trust −2.7…+2.2 \ 沒有 trust +0.3…+2.0], [5.2 s],
+      columns: (auto, auto, auto),
+      align: (left + horizon, left + horizon, left + horizon),
+      [特徵], [對應的特徵], [現在怎麼用],
+      [#m("perpacket")], [Whisper（每個 packet 一筆）], [範例 spec（#m("ring")）],
+      [#m("firstn")], [nPrint（每條 connection 前 5 個 packet）], [範例 spec（#m("ring")）],
+      [#m("timewindow")], [host aggregation（每個來源 IP 的計數）], [範例 spec（#m("table")）],
+      [#m("ladder")], [NetBeacon（第 2#super[k] 個 packet）], [feature program],
+      [#m("window")], [CICIoT2023 的 39 個特徵（每 10 個 packet）], [feature program],
+      [#m("flowend")], [CICFlowMeter 的 76 個特徵（CIC-IDS2017）], [feature program],
+      [#m("connend")], [Zeek #m("conn.log")（IoT-23）], [feature program],
     )
   ]
 ]
 
-#v(0.2em)
-#align(center)[#note[#super[\*] 改成「相同的 state 只算一次」之前的版本]]
-
-#v(0.5em)
+#v(0.4em)
 #points(
-  [wnc-gw 用的是 A：packet 處理和手寫一樣快，代價是載入比較久],
-  [A、B 都和參考模型逐筆相同；只給 CAP_BPF＋CAP_NET_ADMIN 在筆電、Pi 都通過],
+  [範例 spec：#m("wnc-gw features init <檔案> --from perpacket")],
+  [下面四種：JSON 還寫不出，用 #m("tests/features/examples/") 的 feature program],
 )
+
+// =====================================================================
+== 怎麼用
+
+#v(0.2em)
+#grid(
+  columns: (0.45fr, 0.55fr), column-gutter: 1.4em, align: horizon,
+  [
+    #[
+      #show raw: set text(size: 14pt)
+      ```toml
+      # setting.toml
+      [[features]]
+      name = "perpacket"
+      spec = "/etc/wnc-gw/features/perpacket.json"
+      ```
+    ]
+  ],
+  [
+    #set text(size: 0.8em)
+    #enum(
+      spacing: 0.8em,
+      [#m("wnc-gw features init <檔案> --from perpacket") \ #text(size: 0.9em, fill: c-muted)[寫起始檔和 JSON Schema（也有 #m("--ring")、#m("--table")）]],
+      [#m("wnc-gw features check <檔案>") \ #text(size: 0.9em, fill: c-muted)[列出 wnc-gw 補了什麼]],
+      [#m("wnc-gw features test <name> <pcap>") \ #text(size: 0.9em, fill: c-muted)[用 pcap 試跑]],
+      [#m("wnc-gw run") \ #text(size: 0.9em, fill: c-muted)[寫到 #m("/var/log/wnc-gw/features/<name>.jsonl")]],
+    )
+  ],
+)
+
+#v(0.6em)
+#note[#m("perpacket") 的一筆（CIC-IDS2017 Benign）]
+#v(-0.3em)
+#[
+  #show raw: set text(size: 0.62em)
+  #block(width: 100%, fill: luma(245), inset: 8pt, radius: 3pt)[
+    #raw("{\"ts_ms\":1797062006770,\"feature\":\"perpacket\",\"saddr\":\"192.33.31.192\",\"total_len\":78,\"proto\":6,\"tcp_flags\":24,\n \"proto_code\":1000,\"seq\":1,\"ts_ns\":17383007373078,\"ipd_ns\":8790,\"skb_tstamp\":0,\"drops\":0,\"ipd_s\":8.79e-6,\"proto_name\":\"tcp\"}", lang: "json", block: true)
+  ]
+]
 
 // =====================================================================
 == 在 core eBPF program 裡怎麼跑
@@ -326,34 +294,20 @@
 #v(0.2em)
 #align(center)[
   #diagram(
-    spacing: (1.1cm, 1.0cm),
+    spacing: (1.7cm, 1.0cm),
     node-stroke: none,
-    sn((0, 0), [packet], color: c-muted, size: 1em, width: 2.6cm),
-    node(
-      (1, 0),
-      align(center)[
-        #text(size: 0.95em)[built-in feature]
-        #v(0.25em)
-        #grid(
-          columns: 3, column-gutter: 5pt, row-gutter: 5pt,
-          ..("perpacket", "ladder", "firstn", "timewindow", "window", "flowend").map(s => inner(text(size: 0.8em, m(s)))),
-          grid.cell(colspan: 3, align: center, inner(text(size: 0.8em, m("connend")))),
-        )
-      ],
-      shape: rect,
-      fill: tint(c-stage1, amount: 90%),
-      stroke: 1.2pt + c-stage1,
-      corner-radius: 3pt,
-      inset: 9pt,
-    ),
-    sn((2, 0), [trust map], color: c-stage1, size: 1em, width: 4.0cm),
-    sn((3, -0.6), [fast path \ （#m("redirect")）], color: c-stage1, size: 1em, width: 4.4cm),
-    sn((3, 0.6), [交回 kernel], color: c-muted, size: 1em, width: 4.4cm),
+    sn((0, 0), [packet], color: c-muted, size: 0.72em),
+    sn((1, 0), [core eBPF program \ 解析 header], color: c-stage1, size: 0.72em),
+    sn((2, 0), [產生的程式 \ （feature spec）], color: c-stage1, size: 0.72em),
+    sn((3, 0), [core eBPF program \ 查 trust map], color: c-stage1, size: 0.72em),
+    sn((4, -0.6), [fast path \ （#m("redirect")）], color: c-stage1, size: 0.72em),
+    sn((4, 0.6), [交回 kernel], color: c-muted, size: 0.72em),
 
     edge((0, 0), (1, 0), "-|>", stroke: ln(c-stage1)),
-    edge((1, 0), (2, 0), "-|>", stroke: ln(c-stage1)),
-    edge((2, 0), (3, -0.6), "-|>", stroke: 1.8pt + c-stage1),
-    edge((2, 0), (3, 0.6), "-|>", stroke: ln(c-muted)),
+    edge((1, 0), (2, 0), "-|>", lbl(c: c-stage1)[tail call], label-side: left, label-size: 0.65em, stroke: ln(c-stage1)),
+    edge((2, 0), (3, 0), "-|>", lbl(c: c-stage1)[tail call], label-side: left, label-size: 0.65em, stroke: ln(c-stage1)),
+    edge((3, 0), (4, -0.6), "-|>", stroke: 1.8pt + c-stage1),
+    edge((3, 0), (4, 0.6), "-|>", stroke: ln(c-muted)),
   )
 ]
 
@@ -361,69 +315,16 @@
 #points(
   [只掛一次：兩個 port 的 TCX ingress],
   [查 trust map 之前算：trusted packet、之後被 drop 的 packet 都算得到],
-  [map sharing：#m("perpacket")＋#m("timewindow")、#m("firstn")＋#m("ladder")],
+  [好幾份 spec 有相同的 state 時只算一次（例：#m("perpacket")、#m("timewindow") 的「上一個 packet 的時間」）],
+  [沒有寫 spec：載入的 core eBPF program 和之前相同],
 )
-
-// =====================================================================
-== 沒開的不花成本
-
-#lead[wnc-gw 內嵌兩份 core eBPF program，依 setting 載入其中一份]
-
-#v(0.2em)
-#align(center)[
-  #small-tbl(size: 0.82em)[
-    #set table(inset: (x: 10pt, y: 7pt))
-    #tbl(
-      columns: (auto, auto, auto),
-      align: (left + horizon, left + horizon, center + horizon),
-      [#m("builtin_features")], [載入的程式], [eBPF 每個 packet],
-      [沒有列], [原本的 core eBPF program \ （和之前逐行相同）], [252 ns],
-      [有列、但那種 feature 沒開], [有 built-in feature 的 core], [270 ns（+18）],
-      [7 種全開], [同上], [4,712 ns],
-    )
-  ]
-]
-
-#v(0.3em)
-#align(center)[#note[#m("BPF_PROG_TEST_RUN")、root、#m("bridge")、沒被 trust 的 packet、1000 MHz]]
-
-#v(0.6em)
-#points(
-  [開關寫在 #m(".rodata")，載入前設定：verifier 會刪掉沒開的 feature 的程式碼],
-  [沒開的 feature 的 map 縮到最小],
-)
-
-// =====================================================================
-== output 和 feature program 相同
-
-#lead[12 個 output 和範例 feature program 逐筆比對（Docker、同一個 pcap）]
-
-#v(0.2em)
-#align(center)[
-  #small-tbl(size: 0.8em)[
-    #set table(inset: (x: 12pt, y: 5.5pt))
-    #tbl(
-      columns: (auto, auto, auto),
-      align: (left + horizon, left + horizon, right + horizon),
-      [output], [pcap], [筆數],
-      [#m("perpacket")], [CIC-IDS2017 Benign], [198,361],
-      [#m("firstn")], [CIC-IDS2017 Benign], [48,799],
-      [#m("ladder")], [CIC-IDS2017 Benign], [31,693],
-      [#m("timewindow")], [CIC-IDS2017 Portscan], [33,667],
-      [#m("window")／#m("window_partial")], [CIC-IDS2017 Benign], [19,932／1],
-      [#m("flowend_ended")／#m("open")／#m("lost")], [CIC-IDS2017 Benign], [8,392／11,185／0],
-      [#m("connend_ended")／#m("conns")／#m("stats")], [CIC-IDS2017 Benign], [4,848／11,287／4],
-    )
-  ]
-]
-
-#v(0.3em)
-#align(center)[#note[時間相關的欄位（timestamp、IAT、duration、rate）每次跑都不同，不比；其他欄位和筆數完全相同]]
 
 // =====================================================================
 = 效能比較
 
 == 怎麼比
+
+#lead[特徵放進 core 值不值得：用 12/12 的 built-in feature（已移除）和分開掛比]
 
 #v(0.1em)
 #align(center)[#note[Pi 4 Model B（4 GB）、1000 MHz、#m("ids")、同一段 pcap 重複送； \ 整台 Pi 的 CPU 時間 ÷ packet 數（µs／packet）；每個值 2 輪]]
@@ -450,71 +351,17 @@
 #align(center)[#note[流量：CIC-IDS2017 Benign（5,079 條 connection）、IoT-23 60-1 (Gafgyt)（59 條 connection）；#m("bridge")、#m("routed")]]
 
 // =====================================================================
-== map 的記憶體
+== 有 trust：省在哪裡
 
 #v(0.1em)
-#align(center)[#note[map 佔的 kernel 記憶體（MB）；9 個 output、CIC-IDS2017 Benign]]
+#align(center)[#note[9 個 output、packet 全部 trusted；µs／packet]]
 
-#v(0.4em)
-#align(center)[
-  #small-tbl(size: 0.95em)[
-    #set table(inset: (x: 16pt, y: 10pt))
-    #tbl(
-      columns: (auto, auto),
-      align: (left + horizon, center + horizon),
-      [比較對象], [map 的記憶體],
-      [只有 trust 轉送], [5.8 MB],
-      [feature program], [198.4 MB],
-      [built-in（no map sharing）], [198.0 MB],
-      [built-in], [186.9 MB（比上一列 −11.1）],
-    )
-  ]
-]
-
-#v(0.5em)
-#align(center)[#note[feature program 如果照 11/23 的範例把四種 feature 編在同一個 ELF：375 MB（每載入一次就建一整份 map）]]
-
-// =====================================================================
-== 每個 packet 的 CPU：有 trust
-
-#v(0.1em)
-#align(center)[#note[50 kpps、packet 全部 trusted；µs／packet，2 輪平均]]
+#v(0.2em)
+#align(center)[#text(size: 0.9em)[built-in − feature program：前後兩批、20 與 50 kpps、共 32 個值全部省（−0.3…−3.1）]]
 
 #v(0.3em)
 #align(center)[
-  #small-tbl(size: 0.8em)[
-    #set table(inset: (x: 7pt, y: 8pt))
-    #tbl(
-      columns: (auto, 1fr, 1fr, 1fr, 1fr),
-      align: (left + horizon, center + horizon, center + horizon, center + horizon, center + horizon),
-      [],
-      [#m("bridge") \ CIC-IDS2017 Benign],
-      [#m("bridge") \ IoT-23 60-1 (Gafgyt)],
-      [#m("routed") \ CIC-IDS2017 Benign],
-      [#m("routed") \ IoT-23 60-1 (Gafgyt)],
-      [只有 trust 轉送], [28.3], [10.2], [29.2], [10.6],
-      [feature program], [58.5], [32.8], [57.8], [34.5],
-      [built-in], [56.6], [31.1], [57.2], [32.6],
-      [*built-in − feature program*], [*−1.9*], [*−1.7*], [*−0.6*], [*−1.9*],
-    )
-  ]
-]
-
-#v(0.6em)
-#points(
-  [前後兩批量測、20 與 50 kpps、共 32 個值： \ built-in 全部比較省（−0.3…−3.1）],
-  [省的量是 9 個 output 成本的 1–10%],
-)
-
-// =====================================================================
-== 差在哪裡
-
-#v(0.1em)
-#align(center)[#note[9 個 output、packet 全部 trusted、4 種情境 × 20／50 kpps × 2 輪＝16 個值]]
-
-#v(0.3em)
-#align(center)[
-  #small-tbl(size: 0.8em)[
+  #small-tbl(size: 0.78em)[
     #set table(inset: (x: 10pt, y: 9pt))
     #tbl(
       columns: (auto, auto, auto),
@@ -528,7 +375,10 @@
   ]
 ]
 
-#v(0.6em)
+#v(0.2em)
+#align(center)[#note[拆開的兩欄：4 種情境 × 20／50 kpps × 2 輪＝16 個值]]
+
+#v(0.4em)
 #align(center)[#text(size: 0.95em, weight: "bold")[有 trust 時，穩定省下來的是 map sharing；它只有放在同一支程式裡才做得到]]
 
 // =====================================================================
@@ -558,36 +408,58 @@
 )
 
 // =====================================================================
-== 每種 feature 單獨
+== feature spec 的成本
 
 #v(0.1em)
-#align(center)[#note[#m("bridge")、20 kpps、packet 全部 trusted；µs／packet，2 輪平均]]
+#align(center)[#note[Pi 4、1000 MHz、只給 CAP_BPF；#m("perpacket")＋#m("firstn")＋#m("timewindow")，feature spec 是把它們寫成 JSON]]
 
 #v(0.3em)
 #align(center)[
-  #small-tbl(size: 0.8em)[
-    #set table(inset: (x: 12pt, y: 6.5pt))
+  #small-tbl(size: 0.76em)[
+    #set table(inset: (x: 9pt, y: 9pt))
     #tbl(
-      columns: (auto, auto, auto),
-      align: (left + horizon, center + horizon, center + horizon),
-      [只開一種], [CIC-IDS2017 Benign \ #text(size: 0.85em, weight: "regular")[built-in − feature program]], [IoT-23 60-1 (Gafgyt) \ #text(size: 0.85em, weight: "regular")[built-in − feature program]],
-      [#m("perpacket")], [−0.6], [−0.5],
-      [#m("firstn")], [−0.3], [−0.3],
-      [#m("ladder")], [−0.4], [−0.3],
-      [#m("timewindow")], [−0.2], [−0.1],
-      [#m("window")], [−0.6], [+0.2],
-      [#m("flowend")], [−0.8], [−0.3],
-      [#m("connend")], [−0.0], [−0.3],
+      columns: (auto, auto, auto, auto),
+      align: (left + horizon, center + horizon, center + horizon, center + horizon),
+      [做法], [eBPF 每個 packet \ #text(size: 0.85em, weight: "regular")[#m("BPF_PROG_TEST_RUN")]], [整台 CPU（µs／packet） \ #text(size: 0.85em, weight: "regular")[− built-in feature]], [載入],
+      [built-in feature（手寫 eBPF）#super[†]], [2.26–2.43 µs], [—], [1.7 s],
+      [通用程式照 JSON 執行（B）#super[†]], [11.6–11.7 µs], [有 trust +7.1…+20.4 \ 沒有 trust +11.3…+17.4 #super[\*]], [4.2 s],
+      [wnc-gw 依 JSON 產生專用程式（A）], [2.17–2.23 µs], [有 trust −2.7…+2.2 \ 沒有 trust +0.3…+2.0 #super[†]], [0.24 s],
     )
   ]
 ]
 
-#v(0.4em)
-#align(center)[#text(size: 0.95em)[只開一種時沒有 map 可以 share：差都在 1 µs 左右以內，built-in 沒有比較貴]]
+#v(0.2em)
+#align(center)[#note[#super[†] 移除 built-in feature 和 B 之前量的（commit #m("0425683")）　#super[\*] B 改成「相同的 state 只算一次」之前的版本]]
+
+#v(0.5em)
+#points(
+  [wnc-gw 用 A：eBPF 和手寫一樣快，整台 CPU 和手寫差在 ±2 µs 內],
+  [A 和參考模型逐筆相同；只給 CAP_BPF＋CAP_NET_ADMIN 在筆電、Pi 都通過],
+)
 
 // =====================================================================
-= 代價與下一步
+= 決策與下一步
 
+== 這兩週的決策與實驗
+
+#v(0.2em)
+#align(center)[
+  #small-tbl(size: 0.7em)[
+    #set table(inset: (x: 7pt, y: 7pt))
+    #tbl(
+      columns: (auto, auto, 1fr, auto),
+      align: (left + horizon, left + horizon, left + horizon, left + horizon),
+      [問題], [試了什麼], [量到什麼（Pi）], [決定],
+      [特徵要放在哪], [built-in feature： \ 7 種手寫 eBPF 編進 core], [比分開掛省（µs／packet）： \ 有 trust −0.3…−3.1 \ 沒有 trust −0.4…−16.0 \ （map sharing、掛點）], [放進 core 對；但只能整組選 \ → 改 feature spec，built-in 移除],
+      [不寫 eBPF， \ JSON 怎麼跑], [B：通用程式照 JSON 執行], [eBPF 11.6 µs（手寫 2.3）； \ 整台多 7–20 µs], [不採用，已移除],
+      [], [A：wnc-gw 產生專用指令], [eBPF 2.2–2.3 µs； \ 整台和手寫差 ±2 µs], [採用],
+      [verifier 過不過得了], [A 產生的程式， \ 300 組隨機 spec], [最多要驗 76 萬條（上限 100 萬） \ → 改寫後最多 3.8 萬條], [比較不用分支等改寫],
+      [載入多久], [3 份 spec，只給 CAP_BPF], [沒有 CAP_PERFMON 時 verifier 也走過關掉的程式碼： \ 5.2 s → 移除後 0.24 s], [移除 B 和 built-in feature],
+    )
+  ]
+]
+
+// =====================================================================
 == 代價
 
 #v(0.4em)
@@ -598,10 +470,10 @@
       columns: (auto, auto),
       align: (left + horizon, left + horizon),
       [代價], [現況],
-      [載入比較久], [45 ms → 0.71–0.84 s（Pi、只給 CAP_BPF）； \ 只在啟動時一次],
-      [新的 built-in feature 要改 core、 \ 重編 wnc-gw], [沒有的特徵先用 #m("[[features]]")： \ feature program 或 feature spec],
+      [JSON 還寫不出 #m("ladder")、#m("window")、 \ #m("flowend")、#m("connend")], [先用 feature program \ （#m("tests/features/examples/")）],
       [trusted packet 也算特徵], [和 feature program 掛 #m("tc-egress") 相同； \ 只算沒被 trust 的還沒做],
-      [map 的大小、讀取頻率固定], [還不能設定],
+      [產生 eBPF 的程式要自己保證正確], [和參考模型逐筆比對、隨機 spec],
+      [啟動時要產生、載入], [3 份 spec 0.24 s（Pi、只給 CAP_BPF）； \ 只在啟動時一次],
     )
   ]
 ]
@@ -615,10 +487,10 @@
     #set align(left)
     #grid(
       columns: (auto, 1fr), column-gutter: 0.9em, row-gutter: 1.1em, align: top,
+      todo-tag, [JSON 寫得出另外四種：第 2#super[k] 個 packet、共用一個窗、 \ 每個方向的 state、connection 結束的規則、TCP 狀態機],
       todo-tag, [只算沒被 trust 的 packet：trusted packet 走 fast path 時不算特徵],
       todo-tag, [「一定要算」的特徵：trusted packet 也要算， \ 用來發現先正常、後攻擊的 connection],
-      todo-tag, [XDP 版的 core eBPF program：有 native XDP 的硬體],
-      todo-tag, [map 的大小、讀取頻率的設定],
+      todo-tag, [XDP：有 native XDP 的硬體],
     )
   ]
 ]

@@ -12,9 +12,9 @@ parts = re.split(r"^### (.+)$", body, flags=re.M)[1:]
 sections = list(zip(parts[0::2], parts[1::2]))
 
 CHAPTER = {
-    "built-in feature": "先講 built-in feature：為什麼做、怎麼做。",
-    "效能比較": "接著是在 Pi 上和 feature program 比效能。",
-    "代價與下一步": "最後是代價和下一步。",
+    "feature spec": "先講 feature spec：是什麼、怎麼用、怎麼跑。",
+    "效能比較": "接著是在 Pi 上量的效能：特徵放進 core 和分開掛比，以及 feature spec 的成本。",
+    "決策與下一步": "最後整理這兩週的決策，以及代價和下一步。",
 }
 QA = "以上是這次的報告，謝謝，歡迎提問。"
 
