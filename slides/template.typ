@@ -144,6 +144,16 @@
   ..cells,
 )
 
+// 檔案框：上方一條標檔名，框內是檔案內容
+#let file-box(name, body) = block(
+  width: 100%, stroke: 0.8pt + c-line, radius: 4pt, clip: true, breakable: false,
+  stack(
+    block(width: 100%, fill: luma(232), inset: (x: 8pt, y: 3pt), above: 0pt, below: 0pt,
+      text(font: font-mono, size: 0.6em, fill: c-muted, name)),
+    block(width: 100%, fill: luma(250), inset: (x: 10pt, y: 5pt), above: 0pt, below: 0pt, body),
+  ),
+)
+
 // ------------------------------------------------------------
 //  架構圖節點（搭配 fletcher 的 diagram() 使用）
 // ------------------------------------------------------------
