@@ -1,0 +1,1756 @@
+dataset	label	metric	window	n	p50	p90	p99	p99.9	max
+ciciot2023	Benign	arp_reply	1	33730	1	2	3	4	7
+ciciot2023	Benign	arp_reply	10	12221	3	7	11	15	21
+ciciot2023	Benign	arp_reply	60	5993	1	32	40	74	77
+ciciot2023	Benign	arp_who_has_targets	1	106923	1	1	2	3	254
+ciciot2023	Benign	arp_who_has_targets	10	91515	1	1	3	4	254
+ciciot2023	Benign	arp_who_has_targets	60	30706	1	2	4	5	254
+ciciot2023	Benign	dst_flows[tcp]	1	53081	1	1	2	3	16
+ciciot2023	Benign	dst_flows[tcp]	10	25245	1	6	7	8	18
+ciciot2023	Benign	dst_flows[tcp]	60	18958	1	2	38	39	39
+ciciot2023	Benign	dst_flows[udp]	1	95420	1	3	6	8	26
+ciciot2023	Benign	dst_flows[udp]	10	57152	1	5	22	28	67
+ciciot2023	Benign	dst_flows[udp]	60	24430	1	9	117	131	209
+ciciot2023	Benign	dst_pkts[frag]	1	3	2	2	2	2	2
+ciciot2023	Benign	dst_pkts[frag]	10	2	2	4	4	4	4
+ciciot2023	Benign	dst_pkts[frag]	60	1	6	6	6	6	6
+ciciot2023	Benign	dst_pkts[http_req_pkt]	1	18836	1	1	1	3	16
+ciciot2023	Benign	dst_pkts[http_req_pkt]	10	4874	6	7	7	7	17
+ciciot2023	Benign	dst_pkts[http_req_pkt]	60	2180	2	38	38	39	39
+ciciot2023	Benign	dst_pkts[icmp]	1	47426	1	2	4	6	31
+ciciot2023	Benign	dst_pkts[icmp]	10	19293	2	8	16	23	56
+ciciot2023	Benign	dst_pkts[icmp]	60	8246	3	25	52	68	80
+ciciot2023	Benign	dst_pkts[icmp_echo]	1	19809	1	2	3	4	5
+ciciot2023	Benign	dst_pkts[icmp_echo]	10	7631	2	8	16	20	26
+ciciot2023	Benign	dst_pkts[icmp_echo]	60	3518	3	20	35	44	45
+ciciot2023	Benign	dst_pkts[icmp_echo_d0]	1	1320	1	1	1	1	1
+ciciot2023	Benign	dst_pkts[icmp_echo_d0]	10	1320	1	1	1	1	1
+ciciot2023	Benign	dst_pkts[icmp_echo_d0]	60	990	1	2	2	2	2
+ciciot2023	Benign	dst_pkts[ipproto2]	1	1947	1	2	2	4	4
+ciciot2023	Benign	dst_pkts[ipproto2]	10	1185	2	2	4	9	14
+ciciot2023	Benign	dst_pkts[ipproto2]	60	789	2	4	7	20	20
+ciciot2023	Benign	dst_pkts[tcp]	1	635509	2	15	86	218	6900
+ciciot2023	Benign	dst_pkts[tcp]	10	267231	2	22	377	549	56161
+ciciot2023	Benign	dst_pkts[tcp]	60	104827	5	36	1378	2172	94940
+ciciot2023	Benign	dst_pkts[tcp_ack]	1	428859	2	22	106	229	6889
+ciciot2023	Benign	dst_pkts[tcp_ack]	10	194308	2	24	388	541	53920
+ciciot2023	Benign	dst_pkts[tcp_ack]	60	77240	4	26	1600	2086	89962
+ciciot2023	Benign	dst_pkts[tcp_psh_ack]	1	424799	1	6	9	35	3296
+ciciot2023	Benign	dst_pkts[tcp_psh_ack]	10	204750	2	7	81	155	23479
+ciciot2023	Benign	dst_pkts[tcp_psh_ack]	60	92675	3	16	159	527	29623
+ciciot2023	Benign	dst_pkts[tcp_rst_any]	1	6639	2	3	4	6	286
+ciciot2023	Benign	dst_pkts[tcp_rst_any]	10	6365	2	3	5	10	286
+ciciot2023	Benign	dst_pkts[tcp_rst_any]	60	5855	2	3	6	20	286
+ciciot2023	Benign	dst_pkts[tcp_syn]	1	53175	1	2	2	3	16
+ciciot2023	Benign	dst_pkts[tcp_syn]	10	24825	1	12	14	14	18
+ciciot2023	Benign	dst_pkts[tcp_syn]	60	18550	1	3	76	77	77
+ciciot2023	Benign	dst_pkts[tcp_win512_noopt]	1	61	2	4	4	4	4
+ciciot2023	Benign	dst_pkts[tcp_win512_noopt]	10	46	3	4	6	6	6
+ciciot2023	Benign	dst_pkts[tcp_win512_noopt]	60	17	8	13	14	14	14
+ciciot2023	Benign	dst_pkts[udp]	1	359549	2	6	14	40	379
+ciciot2023	Benign	dst_pkts[udp]	10	162029	2	24	42	184	596
+ciciot2023	Benign	dst_pkts[udp]	60	48717	7	45	236	288	3279
+ciciot2023	Benign	dst_pkts[udp_d1-7]	1	44026	1	1	1	2	4
+ciciot2023	Benign	dst_pkts[udp_d1-7]	10	43538	1	1	2	2	4
+ciciot2023	Benign	dst_pkts[udp_d1-7]	60	9883	6	6	7	7	7
+ciciot2023	Benign	dst_pkts[udp_d512]	1	1	1	1	1	1	1
+ciciot2023	Benign	dst_pkts[udp_d512]	10	1	1	1	1	1	1
+ciciot2023	Benign	dst_pkts[udp_d512]	60	1	1	1	1	1	1
+ciciot2023	Benign	dst_pkts[udp_d8]	1	17136	3	13	50	69	83
+ciciot2023	Benign	dst_pkts[udp_d8]	10	11239	3	25	25	525	596
+ciciot2023	Benign	dst_pkts[udp_d8]	60	3964	9	99	100	2860	3279
+ciciot2023	Benign	src_hosts[icmp]	1	2044	1	1	1	4	12
+ciciot2023	Benign	src_hosts[icmp]	10	2030	1	1	1	8	18
+ciciot2023	Benign	src_hosts[icmp]	60	2024	1	1	1	8	26
+ciciot2023	Benign	src_hosts[tcp]	1	51143	1	1	2	3	11
+ciciot2023	Benign	src_hosts[tcp]	10	22209	1	2	3	5	18
+ciciot2023	Benign	src_hosts[tcp]	60	13130	1	3	5	9	32
+ciciot2023	Benign	src_hosts[udp]	1	93057	1	1	3	3	6
+ciciot2023	Benign	src_hosts[udp]	10	64235	1	3	3	3	16
+ciciot2023	Benign	src_hosts[udp]	60	38067	1	2	3	3	36
+ciciot2023	Benign	src_new_flows[icmp]	1	2044	1	1	1	4	12
+ciciot2023	Benign	src_new_flows[icmp]	10	2030	1	1	1	8	18
+ciciot2023	Benign	src_new_flows[icmp]	60	2024	1	1	1	8	26
+ciciot2023	Benign	src_new_flows[tcp]	1	39294	1	2	3	6	18
+ciciot2023	Benign	src_new_flows[tcp]	10	19227	1	12	15	17	40
+ciciot2023	Benign	src_new_flows[tcp]	60	11869	1	4	78	80	81
+ciciot2023	Benign	src_new_flows[udp]	1	81011	1	4	6	7	34
+ciciot2023	Benign	src_new_flows[udp]	10	43861	2	7	14	17	60
+ciciot2023	Benign	src_new_flows[udp]	60	21506	2	14	76	79	107
+ciciot2023	Benign	src_pkts[frag]	1	3	2	2	2	2	2
+ciciot2023	Benign	src_pkts[frag]	10	2	2	4	4	4	4
+ciciot2023	Benign	src_pkts[frag]	60	1	6	6	6	6	6
+ciciot2023	Benign	src_pkts[http_req_pkt]	1	18831	1	1	1	3	16
+ciciot2023	Benign	src_pkts[http_req_pkt]	10	4865	6	7	7	7	18
+ciciot2023	Benign	src_pkts[http_req_pkt]	60	2164	2	38	38	39	39
+ciciot2023	Benign	src_pkts[icmp]	1	47420	1	2	4	6	28
+ciciot2023	Benign	src_pkts[icmp]	10	18497	2	9	21	27	56
+ciciot2023	Benign	src_pkts[icmp]	60	9806	3	11	91	124	150
+ciciot2023	Benign	src_pkts[icmp_echo]	1	21026	1	1	3	3	28
+ciciot2023	Benign	src_pkts[icmp_echo]	10	7968	1	8	10	10	56
+ciciot2023	Benign	src_pkts[icmp_echo]	60	4753	3	12	12	26	56
+ciciot2023	Benign	src_pkts[icmp_echo_d0]	1	1320	1	1	1	1	1
+ciciot2023	Benign	src_pkts[icmp_echo_d0]	10	1320	1	1	1	1	1
+ciciot2023	Benign	src_pkts[icmp_echo_d0]	60	991	1	2	2	2	2
+ciciot2023	Benign	src_pkts[ipproto2]	1	1974	1	2	2	3	4
+ciciot2023	Benign	src_pkts[ipproto2]	10	1261	2	2	3	5	6
+ciciot2023	Benign	src_pkts[ipproto2]	60	1113	2	2	4	6	6
+ciciot2023	Benign	src_pkts[tcp]	1	633607	2	15	86	218	6900
+ciciot2023	Benign	src_pkts[tcp]	10	262671	2	25	378	555	56161
+ciciot2023	Benign	src_pkts[tcp]	60	102945	5	36	1344	2223	94906
+ciciot2023	Benign	src_pkts[tcp_ack]	1	440069	2	21	105	228	6889
+ciciot2023	Benign	src_pkts[tcp_ack]	10	211739	1	17	382	539	53920
+ciciot2023	Benign	src_pkts[tcp_ack]	60	84290	4	21	1481	2110	89974
+ciciot2023	Benign	src_pkts[tcp_psh_ack]	1	423080	1	6	10	34	3296
+ciciot2023	Benign	src_pkts[tcp_psh_ack]	10	204058	2	7	81	155	23479
+ciciot2023	Benign	src_pkts[tcp_psh_ack]	60	91807	3	15	184	527	29609
+ciciot2023	Benign	src_pkts[tcp_rst_any]	1	6552	2	3	5	8	286
+ciciot2023	Benign	src_pkts[tcp_rst_any]	10	6097	2	3	6	19	286
+ciciot2023	Benign	src_pkts[tcp_rst_any]	60	4997	2	4	8	45	286
+ciciot2023	Benign	src_pkts[tcp_syn]	1	50086	1	2	3	5	18
+ciciot2023	Benign	src_pkts[tcp_syn]	10	21038	1	12	16	19	42
+ciciot2023	Benign	src_pkts[tcp_syn]	60	11921	1	9	82	85	86
+ciciot2023	Benign	src_pkts[tcp_win512_noopt]	1	61	2	4	4	4	4
+ciciot2023	Benign	src_pkts[tcp_win512_noopt]	10	46	3	4	6	6	6
+ciciot2023	Benign	src_pkts[tcp_win512_noopt]	60	17	8	13	14	14	14
+ciciot2023	Benign	src_pkts[udp]	1	525176	1	3	13	27	378
+ciciot2023	Benign	src_pkts[udp]	10	256622	2	8	27	83	597
+ciciot2023	Benign	src_pkts[udp]	60	65843	9	33	112	189	3278
+ciciot2023	Benign	src_pkts[udp_d1-7]	1	18484	3	3	3	6	9
+ciciot2023	Benign	src_pkts[udp_d1-7]	10	18314	3	3	3	6	9
+ciciot2023	Benign	src_pkts[udp_d1-7]	60	3975	6	18	21	21	21
+ciciot2023	Benign	src_pkts[udp_d512]	1	1	1	1	1	1	1
+ciciot2023	Benign	src_pkts[udp_d512]	10	1	1	1	1	1	1
+ciciot2023	Benign	src_pkts[udp_d512]	60	1	1	1	1	1	1
+ciciot2023	Benign	src_pkts[udp_d8]	1	29880	1	13	25	25	26
+ciciot2023	Benign	src_pkts[udp_d8]	10	17854	2	25	25	244	246
+ciciot2023	Benign	src_pkts[udp_d8]	60	3990	8	99	100	1459	1468
+ciciot2023	Benign	src_ports[tcp]	1	41469	1	2	2	2	4
+ciciot2023	Benign	src_ports[tcp]	10	22757	1	2	2	2	4
+ciciot2023	Benign	src_ports[tcp]	60	18794	1	1	2	2	4
+ciciot2023	Benign	src_ports[udp]	1	105952	1	1	2	6	19
+ciciot2023	Benign	src_ports[udp]	10	78077	1	1	2	6	21
+ciciot2023	Benign	src_ports[udp]	60	38371	1	1	6	12	73
+ciciot2023	Benign	src_refused_cnt	1	19	2	2	2	2	2
+ciciot2023	Benign	src_refused_cnt	10	8	4	7	7	7	7
+ciciot2023	Benign	src_refused_cnt	60	2	8	24	24	24	24
+ciciot2023	Benign	src_unanswered_cnt	1	4931	1	1	1	4	7
+ciciot2023	Benign	src_unanswered_cnt	10	4861	1	1	2	10	11
+ciciot2023	Benign	src_unanswered_cnt	60	2593	1	3	4	17	17
+ciciot2023	Benign	src_unanswered_pct(>=5 flows)	1	8	80	100	100	100	100
+ciciot2023	Benign	src_unanswered_pct(>=5 flows)	10	155	7	7	90	91	91
+ciciot2023	Benign	src_unanswered_pct(>=5 flows)	60	296	50	80	100	100	100
+ciciot2023	Benign	svc_flows[tcp]	1	53098	1	1	2	3	16
+ciciot2023	Benign	svc_flows[tcp]	10	25352	1	6	7	7	18
+ciciot2023	Benign	svc_flows[tcp]	60	19273	1	2	38	39	39
+ciciot2023	Benign	svc_flows[udp]	1	109601	1	2	4	5	25
+ciciot2023	Benign	svc_flows[udp]	10	82452	1	3	13	16	49
+ciciot2023	Benign	svc_flows[udp]	60	45369	1	7	23	78	85
+ciciot2023	Background(attack files)	arp_reply	1	49261	1	2	5	9	59
+ciciot2023	Background(attack files)	arp_reply	10	21408	1	7	16	56	113
+ciciot2023	Background(attack files)	arp_reply	60	11009	1	27	46	209	370
+ciciot2023	Background(attack files)	arp_who_has_targets	1	141261	1	1	3	8	254
+ciciot2023	Background(attack files)	arp_who_has_targets	10	117961	1	1	3	9	254
+ciciot2023	Background(attack files)	arp_who_has_targets	60	40573	1	2	4	10	254
+ciciot2023	Background(attack files)	dst_flows[tcp]	1	80325	1	1	2	18	31
+ciciot2023	Background(attack files)	dst_flows[tcp]	10	34662	1	6	9	25	37
+ciciot2023	Background(attack files)	dst_flows[tcp]	60	22375	1	4	38	39	54
+ciciot2023	Background(attack files)	dst_flows[udp]	1	137580	1	2	5	10	38
+ciciot2023	Background(attack files)	dst_flows[udp]	10	105544	1	2	19	25	200
+ciciot2023	Background(attack files)	dst_flows[udp]	60	73725	1	3	26	118	825
+ciciot2023	Background(attack files)	dst_pkts[frag]	1	14	2	2	2	2	2
+ciciot2023	Background(attack files)	dst_pkts[frag]	10	10	2	4	4	4	4
+ciciot2023	Background(attack files)	dst_pkts[frag]	60	7	4	6	6	6	6
+ciciot2023	Background(attack files)	dst_pkts[http_req_pkt]	1	28867	1	1	1	3	31
+ciciot2023	Background(attack files)	dst_pkts[http_req_pkt]	10	7263	6	7	7	7	31
+ciciot2023	Background(attack files)	dst_pkts[http_req_pkt]	60	3256	1	38	38	39	39
+ciciot2023	Background(attack files)	dst_pkts[icmp]	1	46358	1	2	4	7	34
+ciciot2023	Background(attack files)	dst_pkts[icmp]	10	19414	1	8	16	25	56
+ciciot2023	Background(attack files)	dst_pkts[icmp]	60	9257	2	24	51	78	100
+ciciot2023	Background(attack files)	dst_pkts[icmp_echo]	1	32829	1	2	3	5	10
+ciciot2023	Background(attack files)	dst_pkts[icmp_echo]	10	9915	2	10	17	24	40
+ciciot2023	Background(attack files)	dst_pkts[icmp_echo]	60	4563	2	29	47	66	75
+ciciot2023	Background(attack files)	dst_pkts[icmp_echo_d0]	1	1513	1	1	1	2	2
+ciciot2023	Background(attack files)	dst_pkts[icmp_echo_d0]	10	1513	1	1	1	2	2
+ciciot2023	Background(attack files)	dst_pkts[icmp_echo_d0]	60	1149	1	2	2	4	4
+ciciot2023	Background(attack files)	dst_pkts[ipproto2]	1	1679	1	2	3	6	6
+ciciot2023	Background(attack files)	dst_pkts[ipproto2]	10	1040	2	3	7	9	9
+ciciot2023	Background(attack files)	dst_pkts[ipproto2]	60	747	2	5	14	27	27
+ciciot2023	Background(attack files)	dst_pkts[tcp]	1	691216	2	9	41	384	7301
+ciciot2023	Background(attack files)	dst_pkts[tcp]	10	306153	2	14	94	477	66835
+ciciot2023	Background(attack files)	dst_pkts[tcp]	60	127212	4	30	405	1442	96268
+ciciot2023	Background(attack files)	dst_pkts[tcp_ack]	1	436107	1	5	48	361	7301
+ciciot2023	Background(attack files)	dst_pkts[tcp_ack]	10	217308	1	10	91	516	66835
+ciciot2023	Background(attack files)	dst_pkts[tcp_ack]	60	92595	3	20	178	1409	95396
+ciciot2023	Background(attack files)	dst_pkts[tcp_psh_ack]	1	438568	1	3	10	159	2572
+ciciot2023	Background(attack files)	dst_pkts[tcp_psh_ack]	10	223001	1	8	26	123	22741
+ciciot2023	Background(attack files)	dst_pkts[tcp_psh_ack]	60	107047	2	13	86	484	36038
+ciciot2023	Background(attack files)	dst_pkts[tcp_rst_any]	1	9499	1	3	11	35	275
+ciciot2023	Background(attack files)	dst_pkts[tcp_rst_any]	10	8038	1	4	13	51	275
+ciciot2023	Background(attack files)	dst_pkts[tcp_rst_any]	60	6986	2	4	17	70	275
+ciciot2023	Background(attack files)	dst_pkts[tcp_syn]	1	86529	1	2	3	18	40
+ciciot2023	Background(attack files)	dst_pkts[tcp_syn]	10	34117	2	12	15	35	100
+ciciot2023	Background(attack files)	dst_pkts[tcp_syn]	60	21478	1	11	76	77	106
+ciciot2023	Background(attack files)	dst_pkts[tcp_win512_noopt]	1	109	2	4	6	6	6
+ciciot2023	Background(attack files)	dst_pkts[tcp_win512_noopt]	10	60	2	5	31	31	31
+ciciot2023	Background(attack files)	dst_pkts[tcp_win512_noopt]	60	31	3	12	123	123	123
+ciciot2023	Background(attack files)	dst_pkts[udp]	1	425046	1	5	20	26	702
+ciciot2023	Background(attack files)	dst_pkts[udp]	10	196523	2	15	43	176	3266
+ciciot2023	Background(attack files)	dst_pkts[udp]	60	61152	6	34	241	400	4359
+ciciot2023	Background(attack files)	dst_pkts[udp_d1-7]	1	68572	1	1	1	2	4
+ciciot2023	Background(attack files)	dst_pkts[udp_d1-7]	10	58529	1	2	2	2	6
+ciciot2023	Background(attack files)	dst_pkts[udp_d1-7]	60	13160	6	12	12	12	14
+ciciot2023	Background(attack files)	dst_pkts[udp_d512]	1	1	1	1	1	1	1
+ciciot2023	Background(attack files)	dst_pkts[udp_d512]	10	1	1	1	1	1	1
+ciciot2023	Background(attack files)	dst_pkts[udp_d512]	60	1	1	1	1	1	1
+ciciot2023	Background(attack files)	dst_pkts[udp_d8]	1	18308	3	21	25	44	48
+ciciot2023	Background(attack files)	dst_pkts[udp_d8]	10	11623	3	25	50	246	247
+ciciot2023	Background(attack files)	dst_pkts[udp_d8]	60	4216	9	99	150	1397	1470
+ciciot2023	Background(attack files)	src_hosts[icmp]	1	3078	1	1	2	7	14
+ciciot2023	Background(attack files)	src_hosts[icmp]	10	3003	1	1	2	14	26
+ciciot2023	Background(attack files)	src_hosts[icmp]	60	2881	1	1	2	25	42
+ciciot2023	Background(attack files)	src_hosts[tcp]	1	78098	1	1	2	4	14
+ciciot2023	Background(attack files)	src_hosts[tcp]	10	30754	1	1	3	8	21
+ciciot2023	Background(attack files)	src_hosts[tcp]	60	16201	1	3	5	15	30
+ciciot2023	Background(attack files)	src_hosts[udp]	1	132871	1	1	3	3	9
+ciciot2023	Background(attack files)	src_hosts[udp]	10	109325	1	1	3	3	23
+ciciot2023	Background(attack files)	src_hosts[udp]	60	85450	1	1	3	6	42
+ciciot2023	Background(attack files)	src_new_flows[icmp]	1	3078	1	1	2	7	14
+ciciot2023	Background(attack files)	src_new_flows[icmp]	10	3003	1	1	2	14	26
+ciciot2023	Background(attack files)	src_new_flows[icmp]	60	2881	1	1	2	25	42
+ciciot2023	Background(attack files)	src_new_flows[tcp]	1	59343	1	2	4	19	127
+ciciot2023	Background(attack files)	src_new_flows[tcp]	10	24454	1	13	16	28	210
+ciciot2023	Background(attack files)	src_new_flows[tcp]	60	12998	1	7	79	80	245
+ciciot2023	Background(attack files)	src_new_flows[udp]	1	99526	1	3	6	16	39
+ciciot2023	Background(attack files)	src_new_flows[udp]	10	50020	2	8	21	32	203
+ciciot2023	Background(attack files)	src_new_flows[udp]	60	26356	2	14	102	124	831
+ciciot2023	Background(attack files)	src_pkts[frag]	1	14	2	2	2	2	2
+ciciot2023	Background(attack files)	src_pkts[frag]	10	10	2	4	4	4	4
+ciciot2023	Background(attack files)	src_pkts[frag]	60	7	4	6	6	6	6
+ciciot2023	Background(attack files)	src_pkts[http_req_pkt]	1	28669	1	1	2	3	31
+ciciot2023	Background(attack files)	src_pkts[http_req_pkt]	10	7019	6	7	7	7	31
+ciciot2023	Background(attack files)	src_pkts[http_req_pkt]	60	2994	2	38	38	39	39
+ciciot2023	Background(attack files)	src_pkts[icmp]	1	50693	1	2	4	8	29
+ciciot2023	Background(attack files)	src_pkts[icmp]	10	21170	2	6	10	23	83
+ciciot2023	Background(attack files)	src_pkts[icmp]	60	10338	4	12	26	68	253
+ciciot2023	Background(attack files)	src_pkts[icmp_echo]	1	36640	1	1	3	6	28
+ciciot2023	Background(attack files)	src_pkts[icmp_echo]	10	12302	3	7	10	25	83
+ciciot2023	Background(attack files)	src_pkts[icmp_echo]	60	6171	4	12	19	66	253
+ciciot2023	Background(attack files)	src_pkts[icmp_echo_d0]	1	1513	1	1	1	2	2
+ciciot2023	Background(attack files)	src_pkts[icmp_echo_d0]	10	1513	1	1	1	2	2
+ciciot2023	Background(attack files)	src_pkts[icmp_echo_d0]	60	1149	1	2	2	4	4
+ciciot2023	Background(attack files)	src_pkts[ipproto2]	1	1782	1	2	2	4	4
+ciciot2023	Background(attack files)	src_pkts[ipproto2]	10	1206	2	2	4	5	6
+ciciot2023	Background(attack files)	src_pkts[ipproto2]	60	1031	2	3	6	8	9
+ciciot2023	Background(attack files)	src_pkts[tcp]	1	684148	2	9	42	390	7301
+ciciot2023	Background(attack files)	src_pkts[tcp]	10	297157	2	14	96	491	66839
+ciciot2023	Background(attack files)	src_pkts[tcp]	60	122403	4	32	411	1568	96299
+ciciot2023	Background(attack files)	src_pkts[tcp_ack]	1	443320	1	5	47	361	7301
+ciciot2023	Background(attack files)	src_pkts[tcp_ack]	10	227874	1	9	90	496	66837
+ciciot2023	Background(attack files)	src_pkts[tcp_ack]	60	95738	3	18	177	1466	95408
+ciciot2023	Background(attack files)	src_pkts[tcp_psh_ack]	1	437204	1	3	10	155	2572
+ciciot2023	Background(attack files)	src_pkts[tcp_psh_ack]	10	221764	1	8	28	129	22737
+ciciot2023	Background(attack files)	src_pkts[tcp_psh_ack]	60	105653	2	14	86	485	35942
+ciciot2023	Background(attack files)	src_pkts[tcp_rst_any]	1	9139	1	3	12	35	275
+ciciot2023	Background(attack files)	src_pkts[tcp_rst_any]	10	7493	2	4	16	35	275
+ciciot2023	Background(attack files)	src_pkts[tcp_rst_any]	60	5925	2	5	30	53	275
+ciciot2023	Background(attack files)	src_pkts[tcp_syn]	1	81200	1	2	4	18	127
+ciciot2023	Background(attack files)	src_pkts[tcp_syn]	10	27458	2	13	18	35	210
+ciciot2023	Background(attack files)	src_pkts[tcp_syn]	60	13113	2	17	82	84	247
+ciciot2023	Background(attack files)	src_pkts[tcp_win512_noopt]	1	92	2	4	7	7	7
+ciciot2023	Background(attack files)	src_pkts[tcp_win512_noopt]	10	31	4	18	31	31	31
+ciciot2023	Background(attack files)	src_pkts[tcp_win512_noopt]	60	13	3	53	125	125	125
+ciciot2023	Background(attack files)	src_pkts[udp]	1	599015	1	3	15	25	708
+ciciot2023	Background(attack files)	src_pkts[udp]	10	298352	2	7	25	67	3094
+ciciot2023	Background(attack files)	src_pkts[udp]	60	81027	8	24	116	257	3122
+ciciot2023	Background(attack files)	src_pkts[udp_d1-7]	1	27210	3	3	3	6	9
+ciciot2023	Background(attack files)	src_pkts[udp_d1-7]	10	23827	3	6	6	6	12
+ciciot2023	Background(attack files)	src_pkts[udp_d1-7]	60	5205	15	33	36	36	42
+ciciot2023	Background(attack files)	src_pkts[udp_d512]	1	1	1	1	1	1	1
+ciciot2023	Background(attack files)	src_pkts[udp_d512]	10	1	1	1	1	1	1
+ciciot2023	Background(attack files)	src_pkts[udp_d512]	60	1	1	1	1	1	1
+ciciot2023	Background(attack files)	src_pkts[udp_d8]	1	32346	1	14	25	25	48
+ciciot2023	Background(attack files)	src_pkts[udp_d8]	10	19493	2	25	25	245	247
+ciciot2023	Background(attack files)	src_pkts[udp_d8]	60	4348	7	99	100	1397	1470
+ciciot2023	Background(attack files)	src_ports[tcp]	1	62471	1	2	2	2	3
+ciciot2023	Background(attack files)	src_ports[tcp]	10	30841	1	2	2	2	3
+ciciot2023	Background(attack files)	src_ports[tcp]	60	22155	1	1	2	2	4
+ciciot2023	Background(attack files)	src_ports[udp]	1	132202	1	2	3	6	23
+ciciot2023	Background(attack files)	src_ports[udp]	10	89892	1	2	13	15	27
+ciciot2023	Background(attack files)	src_ports[udp]	60	48852	1	2	12	78	80
+ciciot2023	Background(attack files)	src_refused_cnt	1	351	1	2	35	123	123
+ciciot2023	Background(attack files)	src_refused_cnt	10	247	1	4	70	140	140
+ciciot2023	Background(attack files)	src_refused_cnt	60	209	1	6	106	245	245
+ciciot2023	Background(attack files)	src_unanswered_cnt	1	11639	1	1	3	16	125
+ciciot2023	Background(attack files)	src_unanswered_cnt	10	9591	1	1	9	21	175
+ciciot2023	Background(attack files)	src_unanswered_cnt	60	4262	3	4	12	36	176
+ciciot2023	Background(attack files)	src_unanswered_pct(>=5 flows)	1	130	40	100	100	100	100
+ciciot2023	Background(attack files)	src_unanswered_pct(>=5 flows)	10	731	36	100	100	100	100
+ciciot2023	Background(attack files)	src_unanswered_pct(>=5 flows)	60	1545	66	83	100	100	100
+ciciot2023	Background(attack files)	svc_flows[tcp]	1	80393	1	1	2	18	31
+ciciot2023	Background(attack files)	svc_flows[tcp]	10	34900	1	6	9	24	31
+ciciot2023	Background(attack files)	svc_flows[tcp]	60	22964	1	4	38	39	45
+ciciot2023	Background(attack files)	svc_flows[udp]	1	150987	1	2	4	7	38
+ciciot2023	Background(attack files)	svc_flows[udp]	10	127745	1	2	12	15	200
+ciciot2023	Background(attack files)	svc_flows[udp]	60	94328	1	2	12	78	818
+ciciot2023	Backdoor_Malware	arp_reply	1	14	1	2	2	2	2
+ciciot2023	Backdoor_Malware	arp_reply	10	10	2	3	3	3	3
+ciciot2023	Backdoor_Malware	arp_reply	60	9	2	4	4	4	4
+ciciot2023	Backdoor_Malware	arp_who_has_targets	1	13	1	1	1	1	1
+ciciot2023	Backdoor_Malware	arp_who_has_targets	10	13	1	1	1	1	1
+ciciot2023	Backdoor_Malware	arp_who_has_targets	60	13	1	1	1	1	1
+ciciot2023	Backdoor_Malware	dst_flows[tcp]	1	56	1	1	3	3	3
+ciciot2023	Backdoor_Malware	dst_flows[tcp]	10	30	2	4	4	4	4
+ciciot2023	Backdoor_Malware	dst_flows[tcp]	60	8	7	14	14	14	14
+ciciot2023	Backdoor_Malware	dst_pkts[http_req_pkt]	1	59	1	2	3	3	3
+ciciot2023	Backdoor_Malware	dst_pkts[http_req_pkt]	10	30	2	4	5	5	5
+ciciot2023	Backdoor_Malware	dst_pkts[http_req_pkt]	60	8	8	14	14	14	14
+ciciot2023	Backdoor_Malware	dst_pkts[tcp]	1	70	6	9	18	18	18
+ciciot2023	Backdoor_Malware	dst_pkts[tcp]	10	32	12	24	26	26	26
+ciciot2023	Backdoor_Malware	dst_pkts[tcp]	60	8	44	87	87	87	87
+ciciot2023	Backdoor_Malware	dst_pkts[tcp_ack]	1	68	3	5	9	9	9
+ciciot2023	Backdoor_Malware	dst_pkts[tcp_ack]	10	32	6	12	14	14	14
+ciciot2023	Backdoor_Malware	dst_pkts[tcp_ack]	60	8	21	45	45	45	45
+ciciot2023	Backdoor_Malware	dst_pkts[tcp_psh_ack]	1	59	1	2	3	3	3
+ciciot2023	Backdoor_Malware	dst_pkts[tcp_psh_ack]	10	30	2	4	5	5	5
+ciciot2023	Backdoor_Malware	dst_pkts[tcp_psh_ack]	60	8	9	14	14	14	14
+ciciot2023	Backdoor_Malware	dst_pkts[tcp_syn]	1	57	1	2	3	3	3
+ciciot2023	Backdoor_Malware	dst_pkts[tcp_syn]	10	30	2	4	5	5	5
+ciciot2023	Backdoor_Malware	dst_pkts[tcp_syn]	60	8	9	14	14	14	14
+ciciot2023	Backdoor_Malware	src_hosts[tcp]	1	56	1	1	1	1	1
+ciciot2023	Backdoor_Malware	src_hosts[tcp]	10	30	1	1	1	1	1
+ciciot2023	Backdoor_Malware	src_hosts[tcp]	60	8	1	1	1	1	1
+ciciot2023	Backdoor_Malware	src_new_flows[tcp]	1	56	1	1	3	3	3
+ciciot2023	Backdoor_Malware	src_new_flows[tcp]	10	30	2	4	4	4	4
+ciciot2023	Backdoor_Malware	src_new_flows[tcp]	60	8	7	14	14	14	14
+ciciot2023	Backdoor_Malware	src_pkts[http_req_pkt]	1	59	1	2	3	3	3
+ciciot2023	Backdoor_Malware	src_pkts[http_req_pkt]	10	30	2	4	5	5	5
+ciciot2023	Backdoor_Malware	src_pkts[http_req_pkt]	60	8	8	14	14	14	14
+ciciot2023	Backdoor_Malware	src_pkts[tcp]	1	70	6	9	18	18	18
+ciciot2023	Backdoor_Malware	src_pkts[tcp]	10	32	12	24	26	26	26
+ciciot2023	Backdoor_Malware	src_pkts[tcp]	60	8	44	87	87	87	87
+ciciot2023	Backdoor_Malware	src_pkts[tcp_ack]	1	68	3	5	9	9	9
+ciciot2023	Backdoor_Malware	src_pkts[tcp_ack]	10	32	6	12	14	14	14
+ciciot2023	Backdoor_Malware	src_pkts[tcp_ack]	60	8	21	45	45	45	45
+ciciot2023	Backdoor_Malware	src_pkts[tcp_psh_ack]	1	59	1	2	3	3	3
+ciciot2023	Backdoor_Malware	src_pkts[tcp_psh_ack]	10	30	2	4	5	5	5
+ciciot2023	Backdoor_Malware	src_pkts[tcp_psh_ack]	60	8	9	14	14	14	14
+ciciot2023	Backdoor_Malware	src_pkts[tcp_syn]	1	57	1	2	3	3	3
+ciciot2023	Backdoor_Malware	src_pkts[tcp_syn]	10	30	2	4	5	5	5
+ciciot2023	Backdoor_Malware	src_pkts[tcp_syn]	60	8	9	14	14	14	14
+ciciot2023	Backdoor_Malware	src_ports[tcp]	1	56	1	1	1	1	1
+ciciot2023	Backdoor_Malware	src_ports[tcp]	10	30	1	1	1	1	1
+ciciot2023	Backdoor_Malware	src_ports[tcp]	60	8	1	1	1	1	1
+ciciot2023	Backdoor_Malware	svc_flows[tcp]	1	56	1	1	3	3	3
+ciciot2023	Backdoor_Malware	svc_flows[tcp]	10	30	2	4	4	4	4
+ciciot2023	Backdoor_Malware	svc_flows[tcp]	60	8	7	14	14	14	14
+ciciot2023	BrowserHijacking	arp_reply	1	4	1	3	3	3	3
+ciciot2023	BrowserHijacking	arp_reply	10	3	2	3	3	3	3
+ciciot2023	BrowserHijacking	arp_reply	60	3	2	3	3	3	3
+ciciot2023	BrowserHijacking	arp_who_has_targets	1	8	1	1	1	1	1
+ciciot2023	BrowserHijacking	arp_who_has_targets	10	8	1	1	1	1	1
+ciciot2023	BrowserHijacking	arp_who_has_targets	60	8	1	1	1	1	1
+ciciot2023	BrowserHijacking	dst_flows[tcp]	1	9	2	5	5	5	5
+ciciot2023	BrowserHijacking	dst_flows[tcp]	10	7	2	5	5	5	5
+ciciot2023	BrowserHijacking	dst_flows[tcp]	60	5	5	7	7	7	7
+ciciot2023	BrowserHijacking	dst_pkts[http_req_pkt]	1	349	1	2	9	17	17
+ciciot2023	BrowserHijacking	dst_pkts[http_req_pkt]	10	40	10	24	41	41	41
+ciciot2023	BrowserHijacking	dst_pkts[http_req_pkt]	60	8	63	127	127	127	127
+ciciot2023	BrowserHijacking	dst_pkts[tcp]	1	363	2	6	182	256	256
+ciciot2023	BrowserHijacking	dst_pkts[tcp]	10	42	20	70	1215	1215	1215
+ciciot2023	BrowserHijacking	dst_pkts[tcp]	60	8	151	1702	1702	1702	1702
+ciciot2023	BrowserHijacking	dst_pkts[tcp_ack]	1	352	1	4	180	254	254
+ciciot2023	BrowserHijacking	dst_pkts[tcp_ack]	10	42	10	34	1170	1170	1170
+ciciot2023	BrowserHijacking	dst_pkts[tcp_ack]	60	8	84	1557	1557	1557	1557
+ciciot2023	BrowserHijacking	dst_pkts[tcp_psh_ack]	1	349	1	2	9	17	17
+ciciot2023	BrowserHijacking	dst_pkts[tcp_psh_ack]	10	40	10	24	41	41	41
+ciciot2023	BrowserHijacking	dst_pkts[tcp_psh_ack]	60	8	63	127	127	127	127
+ciciot2023	BrowserHijacking	dst_pkts[tcp_rst_any]	1	1	1	1	1	1	1
+ciciot2023	BrowserHijacking	dst_pkts[tcp_rst_any]	10	1	1	1	1	1	1
+ciciot2023	BrowserHijacking	dst_pkts[tcp_rst_any]	60	1	1	1	1	1	1
+ciciot2023	BrowserHijacking	dst_pkts[tcp_syn]	1	10	1	5	5	5	5
+ciciot2023	BrowserHijacking	dst_pkts[tcp_syn]	10	7	2	5	5	5	5
+ciciot2023	BrowserHijacking	dst_pkts[tcp_syn]	60	5	5	7	7	7	7
+ciciot2023	BrowserHijacking	src_hosts[tcp]	1	9	1	1	1	1	1
+ciciot2023	BrowserHijacking	src_hosts[tcp]	10	7	1	1	1	1	1
+ciciot2023	BrowserHijacking	src_hosts[tcp]	60	5	1	1	1	1	1
+ciciot2023	BrowserHijacking	src_new_flows[tcp]	1	9	2	5	5	5	5
+ciciot2023	BrowserHijacking	src_new_flows[tcp]	10	7	2	5	5	5	5
+ciciot2023	BrowserHijacking	src_new_flows[tcp]	60	5	5	7	7	7	7
+ciciot2023	BrowserHijacking	src_pkts[http_req_pkt]	1	349	1	2	9	17	17
+ciciot2023	BrowserHijacking	src_pkts[http_req_pkt]	10	40	10	24	41	41	41
+ciciot2023	BrowserHijacking	src_pkts[http_req_pkt]	60	8	63	127	127	127	127
+ciciot2023	BrowserHijacking	src_pkts[tcp]	1	363	2	6	182	256	256
+ciciot2023	BrowserHijacking	src_pkts[tcp]	10	42	20	70	1215	1215	1215
+ciciot2023	BrowserHijacking	src_pkts[tcp]	60	8	151	1702	1702	1702	1702
+ciciot2023	BrowserHijacking	src_pkts[tcp_ack]	1	352	1	4	180	254	254
+ciciot2023	BrowserHijacking	src_pkts[tcp_ack]	10	42	10	34	1170	1170	1170
+ciciot2023	BrowserHijacking	src_pkts[tcp_ack]	60	8	84	1557	1557	1557	1557
+ciciot2023	BrowserHijacking	src_pkts[tcp_psh_ack]	1	349	1	2	9	17	17
+ciciot2023	BrowserHijacking	src_pkts[tcp_psh_ack]	10	40	10	24	41	41	41
+ciciot2023	BrowserHijacking	src_pkts[tcp_psh_ack]	60	8	63	127	127	127	127
+ciciot2023	BrowserHijacking	src_pkts[tcp_rst_any]	1	1	1	1	1	1	1
+ciciot2023	BrowserHijacking	src_pkts[tcp_rst_any]	10	1	1	1	1	1	1
+ciciot2023	BrowserHijacking	src_pkts[tcp_rst_any]	60	1	1	1	1	1	1
+ciciot2023	BrowserHijacking	src_pkts[tcp_syn]	1	10	1	5	5	5	5
+ciciot2023	BrowserHijacking	src_pkts[tcp_syn]	10	7	2	5	5	5	5
+ciciot2023	BrowserHijacking	src_pkts[tcp_syn]	60	5	5	7	7	7	7
+ciciot2023	BrowserHijacking	src_ports[tcp]	1	9	1	1	1	1	1
+ciciot2023	BrowserHijacking	src_ports[tcp]	10	7	1	1	1	1	1
+ciciot2023	BrowserHijacking	src_ports[tcp]	60	5	1	1	1	1	1
+ciciot2023	BrowserHijacking	svc_flows[tcp]	1	9	2	5	5	5	5
+ciciot2023	BrowserHijacking	svc_flows[tcp]	10	7	2	5	5	5	5
+ciciot2023	BrowserHijacking	svc_flows[tcp]	60	5	5	7	7	7	7
+ciciot2023	CommandInjection	arp_reply	1	15	1	2	2	2	2
+ciciot2023	CommandInjection	arp_reply	10	12	1	2	2	2	2
+ciciot2023	CommandInjection	arp_reply	60	11	2	2	3	3	3
+ciciot2023	CommandInjection	arp_who_has_targets	1	30	1	1	2	2	2
+ciciot2023	CommandInjection	arp_who_has_targets	10	28	1	1	2	2	2
+ciciot2023	CommandInjection	arp_who_has_targets	60	23	1	1	2	2	2
+ciciot2023	CommandInjection	dst_flows[tcp]	1	37	1	1	2	2	2
+ciciot2023	CommandInjection	dst_flows[tcp]	10	35	1	1	2	2	2
+ciciot2023	CommandInjection	dst_flows[tcp]	60	10	4	5	6	6	6
+ciciot2023	CommandInjection	dst_pkts[http_req_pkt]	1	45	1	1	3	3	3
+ciciot2023	CommandInjection	dst_pkts[http_req_pkt]	10	42	1	1	5	5	5
+ciciot2023	CommandInjection	dst_pkts[http_req_pkt]	60	10	4	7	10	10	10
+ciciot2023	CommandInjection	dst_pkts[tcp]	1	121	2	4	7	8	8
+ciciot2023	CommandInjection	dst_pkts[tcp]	10	53	6	8	14	14	14
+ciciot2023	CommandInjection	dst_pkts[tcp]	60	10	30	38	45	45	45
+ciciot2023	CommandInjection	dst_pkts[tcp_ack]	1	109	1	3	4	4	4
+ciciot2023	CommandInjection	dst_pkts[tcp_ack]	10	53	3	5	6	6	6
+ciciot2023	CommandInjection	dst_pkts[tcp_ack]	60	10	18	23	23	23	23
+ciciot2023	CommandInjection	dst_pkts[tcp_psh_ack]	1	45	1	1	3	3	3
+ciciot2023	CommandInjection	dst_pkts[tcp_psh_ack]	10	42	1	1	4	4	4
+ciciot2023	CommandInjection	dst_pkts[tcp_psh_ack]	60	10	4	7	9	9	9
+ciciot2023	CommandInjection	dst_pkts[tcp_rst_any]	1	1	2	2	2	2	2
+ciciot2023	CommandInjection	dst_pkts[tcp_rst_any]	10	1	2	2	2	2	2
+ciciot2023	CommandInjection	dst_pkts[tcp_rst_any]	60	1	2	2	2	2	2
+ciciot2023	CommandInjection	dst_pkts[tcp_syn]	1	37	1	1	2	2	2
+ciciot2023	CommandInjection	dst_pkts[tcp_syn]	10	35	1	1	2	2	2
+ciciot2023	CommandInjection	dst_pkts[tcp_syn]	60	10	4	5	6	6	6
+ciciot2023	CommandInjection	src_hosts[tcp]	1	37	1	1	1	1	1
+ciciot2023	CommandInjection	src_hosts[tcp]	10	35	1	1	1	1	1
+ciciot2023	CommandInjection	src_hosts[tcp]	60	10	1	1	1	1	1
+ciciot2023	CommandInjection	src_new_flows[tcp]	1	37	1	1	2	2	2
+ciciot2023	CommandInjection	src_new_flows[tcp]	10	35	1	1	2	2	2
+ciciot2023	CommandInjection	src_new_flows[tcp]	60	10	4	5	6	6	6
+ciciot2023	CommandInjection	src_pkts[http_req_pkt]	1	45	1	1	3	3	3
+ciciot2023	CommandInjection	src_pkts[http_req_pkt]	10	42	1	1	5	5	5
+ciciot2023	CommandInjection	src_pkts[http_req_pkt]	60	10	4	7	10	10	10
+ciciot2023	CommandInjection	src_pkts[tcp]	1	121	2	4	7	8	8
+ciciot2023	CommandInjection	src_pkts[tcp]	10	53	6	8	14	14	14
+ciciot2023	CommandInjection	src_pkts[tcp]	60	10	30	38	45	45	45
+ciciot2023	CommandInjection	src_pkts[tcp_ack]	1	109	1	3	4	4	4
+ciciot2023	CommandInjection	src_pkts[tcp_ack]	10	53	3	5	6	6	6
+ciciot2023	CommandInjection	src_pkts[tcp_ack]	60	10	18	23	23	23	23
+ciciot2023	CommandInjection	src_pkts[tcp_psh_ack]	1	45	1	1	3	3	3
+ciciot2023	CommandInjection	src_pkts[tcp_psh_ack]	10	42	1	1	4	4	4
+ciciot2023	CommandInjection	src_pkts[tcp_psh_ack]	60	10	4	7	9	9	9
+ciciot2023	CommandInjection	src_pkts[tcp_rst_any]	1	1	2	2	2	2	2
+ciciot2023	CommandInjection	src_pkts[tcp_rst_any]	10	1	2	2	2	2	2
+ciciot2023	CommandInjection	src_pkts[tcp_rst_any]	60	1	2	2	2	2	2
+ciciot2023	CommandInjection	src_pkts[tcp_syn]	1	37	1	1	2	2	2
+ciciot2023	CommandInjection	src_pkts[tcp_syn]	10	35	1	1	2	2	2
+ciciot2023	CommandInjection	src_pkts[tcp_syn]	60	10	4	5	6	6	6
+ciciot2023	CommandInjection	src_ports[tcp]	1	37	1	1	1	1	1
+ciciot2023	CommandInjection	src_ports[tcp]	10	35	1	1	1	1	1
+ciciot2023	CommandInjection	src_ports[tcp]	60	10	1	1	1	1	1
+ciciot2023	CommandInjection	svc_flows[tcp]	1	37	1	1	2	2	2
+ciciot2023	CommandInjection	svc_flows[tcp]	10	35	1	1	2	2	2
+ciciot2023	CommandInjection	svc_flows[tcp]	60	10	4	5	6	6	6
+ciciot2023	DDoS-ACK_Fragmentation	arp_reply	1	145	1	2	3	4	4
+ciciot2023	DDoS-ACK_Fragmentation	arp_reply	10	52	4	6	8	8	8
+ciciot2023	DDoS-ACK_Fragmentation	arp_reply	60	18	10	17	24	24	24
+ciciot2023	DDoS-ACK_Fragmentation	arp_who_has_targets	1	118	1	1	1	1	1
+ciciot2023	DDoS-ACK_Fragmentation	arp_who_has_targets	10	38	1	1	1	1	1
+ciciot2023	DDoS-ACK_Fragmentation	arp_who_has_targets	60	19	1	1	1	1	1
+ciciot2023	DDoS-ACK_Fragmentation	dst_pkts[frag]	1	131	1235	1675	2414	2551	2551
+ciciot2023	DDoS-ACK_Fragmentation	dst_pkts[frag]	10	14	12088	15295	16402	16402	16402
+ciciot2023	DDoS-ACK_Fragmentation	dst_pkts[frag]	60	3	66938	71562	71562	71562	71562
+ciciot2023	DDoS-ACK_Fragmentation	dst_pkts[tcp]	1	131	617	832	1206	1275	1275
+ciciot2023	DDoS-ACK_Fragmentation	dst_pkts[tcp]	10	14	6036	7624	8183	8183	8183
+ciciot2023	DDoS-ACK_Fragmentation	dst_pkts[tcp]	60	3	33395	35710	35710	35710	35710
+ciciot2023	DDoS-ACK_Fragmentation	dst_pkts[tcp_ack]	1	131	617	832	1206	1275	1275
+ciciot2023	DDoS-ACK_Fragmentation	dst_pkts[tcp_ack]	10	14	6036	7624	8183	8183	8183
+ciciot2023	DDoS-ACK_Fragmentation	dst_pkts[tcp_ack]	60	3	33395	35710	35710	35710	35710
+ciciot2023	DDoS-ACK_Fragmentation	dst_pkts[tcp_win512_noopt]	1	131	617	832	1206	1275	1275
+ciciot2023	DDoS-ACK_Fragmentation	dst_pkts[tcp_win512_noopt]	10	14	6036	7624	8183	8183	8183
+ciciot2023	DDoS-ACK_Fragmentation	dst_pkts[tcp_win512_noopt]	60	3	33395	35710	35710	35710	35710
+ciciot2023	DDoS-ACK_Fragmentation	src_pkts[frag]	1	747	143	519	1003	1325	1325
+ciciot2023	DDoS-ACK_Fragmentation	src_pkts[frag]	10	97	1504	3522	6145	6145	6145
+ciciot2023	DDoS-ACK_Fragmentation	src_pkts[frag]	60	21	6667	17254	19497	19497	19497
+ciciot2023	DDoS-ACK_Fragmentation	src_pkts[tcp]	1	744	71	259	501	662	662
+ciciot2023	DDoS-ACK_Fragmentation	src_pkts[tcp]	10	97	751	1760	3070	3070	3070
+ciciot2023	DDoS-ACK_Fragmentation	src_pkts[tcp]	60	21	3325	8614	9738	9738	9738
+ciciot2023	DDoS-ACK_Fragmentation	src_pkts[tcp_ack]	1	744	71	259	501	662	662
+ciciot2023	DDoS-ACK_Fragmentation	src_pkts[tcp_ack]	10	97	751	1760	3070	3070	3070
+ciciot2023	DDoS-ACK_Fragmentation	src_pkts[tcp_ack]	60	21	3325	8614	9738	9738	9738
+ciciot2023	DDoS-ACK_Fragmentation	src_pkts[tcp_win512_noopt]	1	744	71	259	501	662	662
+ciciot2023	DDoS-ACK_Fragmentation	src_pkts[tcp_win512_noopt]	10	97	751	1760	3070	3070	3070
+ciciot2023	DDoS-ACK_Fragmentation	src_pkts[tcp_win512_noopt]	60	21	3325	8614	9738	9738	9738
+ciciot2023	DDoS-HTTP_Flood	arp_reply	1	57	1	2	3	3	3
+ciciot2023	DDoS-HTTP_Flood	arp_reply	10	30	1	5	9	9	9
+ciciot2023	DDoS-HTTP_Flood	arp_reply	60	19	2	9	17	17	17
+ciciot2023	DDoS-HTTP_Flood	arp_who_has_targets	1	1349	1	1	2	2	2
+ciciot2023	DDoS-HTTP_Flood	arp_who_has_targets	10	194	1	1	2	3	3
+ciciot2023	DDoS-HTTP_Flood	arp_who_has_targets	60	63	1	1	4	4	4
+ciciot2023	DDoS-HTTP_Flood	dst_flows[tcp]	1	722	39	65	371	1232	1232
+ciciot2023	DDoS-HTTP_Flood	dst_flows[tcp]	10	77	405	654	2332	2332	2332
+ciciot2023	DDoS-HTTP_Flood	dst_flows[tcp]	60	17	2408	4234	4313	4313	4313
+ciciot2023	DDoS-HTTP_Flood	dst_pkts[http_req_pkt]	1	722	158	225	313	404	404
+ciciot2023	DDoS-HTTP_Flood	dst_pkts[http_req_pkt]	10	77	1593	1886	2553	2553	2553
+ciciot2023	DDoS-HTTP_Flood	dst_pkts[http_req_pkt]	60	17	9469	10804	11239	11239	11239
+ciciot2023	DDoS-HTTP_Flood	dst_pkts[tcp]	1	722	589	878	1948	2726	2726
+ciciot2023	DDoS-HTTP_Flood	dst_pkts[tcp]	10	77	5878	8527	10968	10968	10968
+ciciot2023	DDoS-HTTP_Flood	dst_pkts[tcp]	60	17	36554	46049	46838	46838	46838
+ciciot2023	DDoS-HTTP_Flood	dst_pkts[tcp_ack]	1	722	222	295	406	648	648
+ciciot2023	DDoS-HTTP_Flood	dst_pkts[tcp_ack]	10	77	2203	2523	3079	3079	3079
+ciciot2023	DDoS-HTTP_Flood	dst_pkts[tcp_ack]	60	17	13094	14478	14953	14953	14953
+ciciot2023	DDoS-HTTP_Flood	dst_pkts[tcp_psh_ack]	1	722	149	224	378	469	469
+ciciot2023	DDoS-HTTP_Flood	dst_pkts[tcp_psh_ack]	10	77	1520	1864	2703	2703	2703
+ciciot2023	DDoS-HTTP_Flood	dst_pkts[tcp_psh_ack]	60	17	8863	10562	11324	11324	11324
+ciciot2023	DDoS-HTTP_Flood	dst_pkts[tcp_rst_any]	1	715	51	78	109	202	202
+ciciot2023	DDoS-HTTP_Flood	dst_pkts[tcp_rst_any]	10	73	497	656	712	712	712
+ciciot2023	DDoS-HTTP_Flood	dst_pkts[tcp_rst_any]	60	13	2934	3532	3858	3858	3858
+ciciot2023	DDoS-HTTP_Flood	dst_pkts[tcp_syn]	1	722	149	341	1407	2076	2076
+ciciot2023	DDoS-HTTP_Flood	dst_pkts[tcp_syn]	10	77	1538	4671	6567	6567	6567
+ciciot2023	DDoS-HTTP_Flood	dst_pkts[tcp_syn]	60	17	11230	16854	18244	18244	18244
+ciciot2023	DDoS-HTTP_Flood	src_hosts[tcp]	1	4388	1	1	1	1	2
+ciciot2023	DDoS-HTTP_Flood	src_hosts[tcp]	10	507	1	1	1	2	2
+ciciot2023	DDoS-HTTP_Flood	src_hosts[tcp]	60	90	1	1	2	2	2
+ciciot2023	DDoS-HTTP_Flood	src_new_flows[tcp]	1	4388	5	15	87	298	337
+ciciot2023	DDoS-HTTP_Flood	src_new_flows[tcp]	10	507	51	180	322	579	579
+ciciot2023	DDoS-HTTP_Flood	src_new_flows[tcp]	60	90	399	719	1859	1859	1859
+ciciot2023	DDoS-HTTP_Flood	src_pkts[http_req_pkt]	1	4815	19	50	111	163	312
+ciciot2023	DDoS-HTTP_Flood	src_pkts[http_req_pkt]	10	508	204	434	947	1117	1117
+ciciot2023	DDoS-HTTP_Flood	src_pkts[http_req_pkt]	60	93	1177	2561	6022	6022	6022
+ciciot2023	DDoS-HTTP_Flood	src_pkts[tcp]	1	4963	70	212	392	532	1182
+ciciot2023	DDoS-HTTP_Flood	src_pkts[tcp]	10	513	808	1680	3673	4684	4684
+ciciot2023	DDoS-HTTP_Flood	src_pkts[tcp]	60	93	4700	9821	23767	23767	23767
+ciciot2023	DDoS-HTTP_Flood	src_pkts[tcp_ack]	1	4898	26	66	146	249	358
+ciciot2023	DDoS-HTTP_Flood	src_pkts[tcp_ack]	10	507	276	611	1409	1749	1749
+ciciot2023	DDoS-HTTP_Flood	src_pkts[tcp_ack]	60	93	1646	3614	9255	9255	9255
+ciciot2023	DDoS-HTTP_Flood	src_pkts[tcp_psh_ack]	1	4787	17	49	115	168	469
+ciciot2023	DDoS-HTTP_Flood	src_pkts[tcp_psh_ack]	10	508	193	407	943	1559	1559
+ciciot2023	DDoS-HTTP_Flood	src_pkts[tcp_psh_ack]	60	93	1146	2420	6537	6537	6537
+ciciot2023	DDoS-HTTP_Flood	src_pkts[tcp_rst_any]	1	4123	6	20	46	70	91
+ciciot2023	DDoS-HTTP_Flood	src_pkts[tcp_rst_any]	10	497	56	147	420	438	438
+ciciot2023	DDoS-HTTP_Flood	src_pkts[tcp_rst_any]	60	88	318	880	2253	2253	2253
+ciciot2023	DDoS-HTTP_Flood	src_pkts[tcp_syn]	1	4908	18	59	296	337	468
+ciciot2023	DDoS-HTTP_Flood	src_pkts[tcp_syn]	10	512	247	660	1093	1432	1432
+ciciot2023	DDoS-HTTP_Flood	src_pkts[tcp_syn]	60	93	1683	2847	5942	5942	5942
+ciciot2023	DDoS-HTTP_Flood	src_ports[tcp]	1	4390	1	1	1	1	1
+ciciot2023	DDoS-HTTP_Flood	src_ports[tcp]	10	509	1	1	1	1	1
+ciciot2023	DDoS-HTTP_Flood	src_ports[tcp]	60	92	1	1	1	1	1
+ciciot2023	DDoS-HTTP_Flood	src_unanswered_cnt	1	3467	3	10	148	293	320
+ciciot2023	DDoS-HTTP_Flood	src_unanswered_cnt	10	500	27	96	320	323	323
+ciciot2023	DDoS-HTTP_Flood	src_unanswered_cnt	60	88	332	437	866	866	866
+ciciot2023	DDoS-HTTP_Flood	src_unanswered_pct(>=5 flows)	1	2133	57	93	100	100	100
+ciciot2023	DDoS-HTTP_Flood	src_unanswered_pct(>=5 flows)	10	490	53	78	100	100	100
+ciciot2023	DDoS-HTTP_Flood	src_unanswered_pct(>=5 flows)	60	84	60	84	98	98	98
+ciciot2023	DDoS-HTTP_Flood	svc_flows[tcp]	1	4390	5	15	87	298	337
+ciciot2023	DDoS-HTTP_Flood	svc_flows[tcp]	10	509	51	180	322	579	579
+ciciot2023	DDoS-HTTP_Flood	svc_flows[tcp]	60	92	397	719	1859	1859	1859
+ciciot2023	DDoS-ICMP_Flood	arp_who_has_targets	1	240	1	1	1	1	1
+ciciot2023	DDoS-ICMP_Flood	arp_who_has_targets	10	37	1	1	1	1	1
+ciciot2023	DDoS-ICMP_Flood	arp_who_has_targets	60	16	1	1	1	1	1
+ciciot2023	DDoS-ICMP_Flood	dst_pkts[icmp]	1	92	22966	25595	27541	27541	27541
+ciciot2023	DDoS-ICMP_Flood	dst_pkts[icmp]	10	10	222270	228453	238614	238614	238614
+ciciot2023	DDoS-ICMP_Flood	dst_pkts[icmp]	60	2	857103	1188382	1188382	1188382	1188382
+ciciot2023	DDoS-ICMP_Flood	dst_pkts[icmp_echo]	1	92	22966	25595	27541	27541	27541
+ciciot2023	DDoS-ICMP_Flood	dst_pkts[icmp_echo]	10	10	222270	228453	238614	238614	238614
+ciciot2023	DDoS-ICMP_Flood	dst_pkts[icmp_echo]	60	2	857103	1188382	1188382	1188382	1188382
+ciciot2023	DDoS-ICMP_Flood	dst_pkts[icmp_echo_d0]	1	92	22966	25595	27541	27541	27541
+ciciot2023	DDoS-ICMP_Flood	dst_pkts[icmp_echo_d0]	10	10	222270	228453	238614	238614	238614
+ciciot2023	DDoS-ICMP_Flood	dst_pkts[icmp_echo_d0]	60	2	857103	1188382	1188382	1188382	1188382
+ciciot2023	DDoS-ICMP_Flood	src_hosts[icmp]	1	8	1	1	1	1	1
+ciciot2023	DDoS-ICMP_Flood	src_hosts[icmp]	10	8	1	1	1	1	1
+ciciot2023	DDoS-ICMP_Flood	src_hosts[icmp]	60	8	1	1	1	1	1
+ciciot2023	DDoS-ICMP_Flood	src_new_flows[icmp]	1	8	1	1	1	1	1
+ciciot2023	DDoS-ICMP_Flood	src_new_flows[icmp]	10	8	1	1	1	1	1
+ciciot2023	DDoS-ICMP_Flood	src_new_flows[icmp]	60	8	1	1	1	1	1
+ciciot2023	DDoS-ICMP_Flood	src_pkts[icmp]	1	458	4382	7547	9504	12221	12221
+ciciot2023	DDoS-ICMP_Flood	src_pkts[icmp]	10	58	38235	59863	75398	75398	75398
+ciciot2023	DDoS-ICMP_Flood	src_pkts[icmp]	60	14	138779	219359	321481	321481	321481
+ciciot2023	DDoS-ICMP_Flood	src_pkts[icmp_echo]	1	458	4382	7547	9504	12221	12221
+ciciot2023	DDoS-ICMP_Flood	src_pkts[icmp_echo]	10	58	38235	59863	75398	75398	75398
+ciciot2023	DDoS-ICMP_Flood	src_pkts[icmp_echo]	60	14	138779	219359	321481	321481	321481
+ciciot2023	DDoS-ICMP_Flood	src_pkts[icmp_echo_d0]	1	458	4382	7547	9504	12221	12221
+ciciot2023	DDoS-ICMP_Flood	src_pkts[icmp_echo_d0]	10	58	38235	59863	75398	75398	75398
+ciciot2023	DDoS-ICMP_Flood	src_pkts[icmp_echo_d0]	60	14	138779	219359	321481	321481	321481
+ciciot2023	DDoS-ICMP_Fragmentation	arp_reply	1	7	2	2	2	2	2
+ciciot2023	DDoS-ICMP_Fragmentation	arp_reply	10	3	4	6	6	6	6
+ciciot2023	DDoS-ICMP_Fragmentation	arp_reply	60	2	1	10	10	10	10
+ciciot2023	DDoS-ICMP_Fragmentation	arp_who_has_targets	1	171	1	1	2	2	2
+ciciot2023	DDoS-ICMP_Fragmentation	arp_who_has_targets	10	41	1	1	2	2	2
+ciciot2023	DDoS-ICMP_Fragmentation	arp_who_has_targets	60	20	1	1	2	2	2
+ciciot2023	DDoS-ICMP_Fragmentation	dst_pkts[frag]	1	98	1469	1917	2606	2606	2606
+ciciot2023	DDoS-ICMP_Fragmentation	dst_pkts[frag]	10	11	14120	18158	18487	18487	18487
+ciciot2023	DDoS-ICMP_Fragmentation	dst_pkts[frag]	60	3	51811	87420	87420	87420	87420
+ciciot2023	DDoS-ICMP_Fragmentation	dst_pkts[icmp]	1	98	488	638	869	869	869
+ciciot2023	DDoS-ICMP_Fragmentation	dst_pkts[icmp]	10	11	4698	6045	6160	6160	6160
+ciciot2023	DDoS-ICMP_Fragmentation	dst_pkts[icmp]	60	3	17242	29123	29123	29123	29123
+ciciot2023	DDoS-ICMP_Fragmentation	dst_pkts[icmp_echo]	1	98	488	638	869	869	869
+ciciot2023	DDoS-ICMP_Fragmentation	dst_pkts[icmp_echo]	10	11	4698	6045	6160	6160	6160
+ciciot2023	DDoS-ICMP_Fragmentation	dst_pkts[icmp_echo]	60	3	17242	29123	29123	29123	29123
+ciciot2023	DDoS-ICMP_Fragmentation	src_hosts[icmp]	1	7	1	1	1	1	1
+ciciot2023	DDoS-ICMP_Fragmentation	src_hosts[icmp]	10	7	1	1	1	1	1
+ciciot2023	DDoS-ICMP_Fragmentation	src_hosts[icmp]	60	7	1	1	1	1	1
+ciciot2023	DDoS-ICMP_Fragmentation	src_new_flows[icmp]	1	7	1	1	1	1	1
+ciciot2023	DDoS-ICMP_Fragmentation	src_new_flows[icmp]	10	7	1	1	1	1	1
+ciciot2023	DDoS-ICMP_Fragmentation	src_new_flows[icmp]	60	7	1	1	1	1	1
+ciciot2023	DDoS-ICMP_Fragmentation	src_pkts[frag]	1	517	212	591	1129	2304	2304
+ciciot2023	DDoS-ICMP_Fragmentation	src_pkts[frag]	10	71	2029	3771	4772	4772	4772
+ciciot2023	DDoS-ICMP_Fragmentation	src_pkts[frag]	60	19	7327	16582	16737	16737	16737
+ciciot2023	DDoS-ICMP_Fragmentation	src_pkts[icmp]	1	515	71	197	376	768	768
+ciciot2023	DDoS-ICMP_Fragmentation	src_pkts[icmp]	10	71	676	1256	1591	1591	1591
+ciciot2023	DDoS-ICMP_Fragmentation	src_pkts[icmp]	60	19	2441	5524	5575	5575	5575
+ciciot2023	DDoS-ICMP_Fragmentation	src_pkts[icmp_echo]	1	515	71	197	376	768	768
+ciciot2023	DDoS-ICMP_Fragmentation	src_pkts[icmp_echo]	10	71	676	1256	1591	1591	1591
+ciciot2023	DDoS-ICMP_Fragmentation	src_pkts[icmp_echo]	60	19	2441	5524	5575	5575	5575
+ciciot2023	DDoS-PSHACK_Flood	arp_reply	1	118	1	3	8	11	11
+ciciot2023	DDoS-PSHACK_Flood	arp_reply	10	45	3	9	16	16	16
+ciciot2023	DDoS-PSHACK_Flood	arp_reply	60	18	6	21	36	36	36
+ciciot2023	DDoS-PSHACK_Flood	arp_who_has_targets	1	275	1	1	2	2	2
+ciciot2023	DDoS-PSHACK_Flood	arp_who_has_targets	10	43	1	1	3	3	3
+ciciot2023	DDoS-PSHACK_Flood	arp_who_has_targets	60	20	1	1	3	3	3
+ciciot2023	DDoS-PSHACK_Flood	dst_pkts[tcp]	1	99	21650	24891	28015	28015	28015
+ciciot2023	DDoS-PSHACK_Flood	dst_pkts[tcp]	10	11	200742	219607	237575	237575	237575
+ciciot2023	DDoS-PSHACK_Flood	dst_pkts[tcp]	60	3	521235	1234753	1234753	1234753	1234753
+ciciot2023	DDoS-PSHACK_Flood	dst_pkts[tcp_psh_ack_d0]	1	99	21650	24891	28015	28015	28015
+ciciot2023	DDoS-PSHACK_Flood	dst_pkts[tcp_psh_ack_d0]	10	11	200742	219607	237575	237575	237575
+ciciot2023	DDoS-PSHACK_Flood	dst_pkts[tcp_psh_ack_d0]	60	3	521235	1234753	1234753	1234753	1234753
+ciciot2023	DDoS-PSHACK_Flood	dst_pkts[tcp_win512_noopt]	1	99	21650	24891	28015	28015	28015
+ciciot2023	DDoS-PSHACK_Flood	dst_pkts[tcp_win512_noopt]	10	11	200742	219607	237575	237575	237575
+ciciot2023	DDoS-PSHACK_Flood	dst_pkts[tcp_win512_noopt]	60	3	521235	1234753	1234753	1234753	1234753
+ciciot2023	DDoS-PSHACK_Flood	src_pkts[tcp]	1	472	3999	7400	9772	10964	10964
+ciciot2023	DDoS-PSHACK_Flood	src_pkts[tcp]	10	64	25397	61764	79311	79311	79311
+ciciot2023	DDoS-PSHACK_Flood	src_pkts[tcp]	60	20	52418	182385	348645	348645	348645
+ciciot2023	DDoS-PSHACK_Flood	src_pkts[tcp_psh_ack_d0]	1	472	3999	7400	9772	10964	10964
+ciciot2023	DDoS-PSHACK_Flood	src_pkts[tcp_psh_ack_d0]	10	64	25397	61764	79311	79311	79311
+ciciot2023	DDoS-PSHACK_Flood	src_pkts[tcp_psh_ack_d0]	60	20	52418	182385	348645	348645	348645
+ciciot2023	DDoS-PSHACK_Flood	src_pkts[tcp_win512_noopt]	1	472	3999	7400	9772	10964	10964
+ciciot2023	DDoS-PSHACK_Flood	src_pkts[tcp_win512_noopt]	10	64	25397	61764	79311	79311	79311
+ciciot2023	DDoS-PSHACK_Flood	src_pkts[tcp_win512_noopt]	60	20	52418	182385	348645	348645	348645
+ciciot2023	DDoS-RSTFINFlood	arp_who_has_targets	1	218	1	1	1	1	1
+ciciot2023	DDoS-RSTFINFlood	arp_who_has_targets	10	41	1	1	1	1	1
+ciciot2023	DDoS-RSTFINFlood	arp_who_has_targets	60	21	1	1	1	1	1
+ciciot2023	DDoS-RSTFINFlood	dst_pkts[tcp]	1	98	21915	24119	26198	26198	26198
+ciciot2023	DDoS-RSTFINFlood	dst_pkts[tcp]	10	11	213509	232419	237665	237665	237665
+ciciot2023	DDoS-RSTFINFlood	dst_pkts[tcp]	60	3	524488	1133566	1133566	1133566	1133566
+ciciot2023	DDoS-RSTFINFlood	dst_pkts[tcp_rst_any]	1	98	21915	24119	26198	26198	26198
+ciciot2023	DDoS-RSTFINFlood	dst_pkts[tcp_rst_any]	10	11	213509	232419	237665	237665	237665
+ciciot2023	DDoS-RSTFINFlood	dst_pkts[tcp_rst_any]	60	3	524488	1133566	1133566	1133566	1133566
+ciciot2023	DDoS-RSTFINFlood	dst_pkts[tcp_rst_fin]	1	98	21915	24119	26198	26198	26198
+ciciot2023	DDoS-RSTFINFlood	dst_pkts[tcp_rst_fin]	10	11	213509	232419	237665	237665	237665
+ciciot2023	DDoS-RSTFINFlood	dst_pkts[tcp_rst_fin]	60	3	524488	1133566	1133566	1133566	1133566
+ciciot2023	DDoS-RSTFINFlood	dst_pkts[tcp_win512_noopt]	1	98	21915	24119	26198	26198	26198
+ciciot2023	DDoS-RSTFINFlood	dst_pkts[tcp_win512_noopt]	10	11	213509	232419	237665	237665	237665
+ciciot2023	DDoS-RSTFINFlood	dst_pkts[tcp_win512_noopt]	60	3	524488	1133566	1133566	1133566	1133566
+ciciot2023	DDoS-RSTFINFlood	src_pkts[tcp]	1	512	3606	7271	10566	11954	11954
+ciciot2023	DDoS-RSTFINFlood	src_pkts[tcp]	10	64	27134	52367	101083	101083	101083
+ciciot2023	DDoS-RSTFINFlood	src_pkts[tcp]	60	20	83413	181807	312064	312064	312064
+ciciot2023	DDoS-RSTFINFlood	src_pkts[tcp_rst_any]	1	512	3606	7271	10566	11954	11954
+ciciot2023	DDoS-RSTFINFlood	src_pkts[tcp_rst_any]	10	64	27134	52367	101083	101083	101083
+ciciot2023	DDoS-RSTFINFlood	src_pkts[tcp_rst_any]	60	20	83413	181807	312064	312064	312064
+ciciot2023	DDoS-RSTFINFlood	src_pkts[tcp_rst_fin]	1	512	3606	7271	10566	11954	11954
+ciciot2023	DDoS-RSTFINFlood	src_pkts[tcp_rst_fin]	10	64	27134	52367	101083	101083	101083
+ciciot2023	DDoS-RSTFINFlood	src_pkts[tcp_rst_fin]	60	20	83413	181807	312064	312064	312064
+ciciot2023	DDoS-RSTFINFlood	src_pkts[tcp_win512_noopt]	1	512	3606	7271	10566	11954	11954
+ciciot2023	DDoS-RSTFINFlood	src_pkts[tcp_win512_noopt]	10	64	27134	52367	101083	101083	101083
+ciciot2023	DDoS-RSTFINFlood	src_pkts[tcp_win512_noopt]	60	20	83413	181807	312064	312064	312064
+ciciot2023	DDoS-SYN_Flood	arp_reply	1	136	1	2	4	4	4
+ciciot2023	DDoS-SYN_Flood	arp_reply	10	43	3	7	9	9	9
+ciciot2023	DDoS-SYN_Flood	arp_reply	60	22	7	17	19	19	19
+ciciot2023	DDoS-SYN_Flood	arp_who_has_targets	1	352	1	1	2	2	2
+ciciot2023	DDoS-SYN_Flood	arp_who_has_targets	10	66	1	2	3	3	3
+ciciot2023	DDoS-SYN_Flood	arp_who_has_targets	60	28	1	2	3	3	3
+ciciot2023	DDoS-SYN_Flood	dst_flows[tcp]	1	178	861	8526	13018	14237	14237
+ciciot2023	DDoS-SYN_Flood	dst_flows[tcp]	10	19	8356	97482	113072	113072	113072
+ciciot2023	DDoS-SYN_Flood	dst_flows[tcp]	60	4	58661	215891	215891	215891	215891
+ciciot2023	DDoS-SYN_Flood	dst_pkts[tcp]	1	178	11153	13587	14689	15530	15530
+ciciot2023	DDoS-SYN_Flood	dst_pkts[tcp]	10	19	110152	119729	129366	129366	129366
+ciciot2023	DDoS-SYN_Flood	dst_pkts[tcp]	60	4	395854	703203	703203	703203	703203
+ciciot2023	DDoS-SYN_Flood	dst_pkts[tcp_rst_any]	1	150	321	651	1293	1340	1340
+ciciot2023	DDoS-SYN_Flood	dst_pkts[tcp_rst_any]	10	19	2669	4759	5333	5333	5333
+ciciot2023	DDoS-SYN_Flood	dst_pkts[tcp_rst_any]	60	4	10543	17970	17970	17970	17970
+ciciot2023	DDoS-SYN_Flood	dst_pkts[tcp_syn]	1	178	10918	13473	14687	15159	15159
+ciciot2023	DDoS-SYN_Flood	dst_pkts[tcp_syn]	10	19	105963	118651	128326	128326	128326
+ciciot2023	DDoS-SYN_Flood	dst_pkts[tcp_syn]	60	4	385311	685233	685233	685233	685233
+ciciot2023	DDoS-SYN_Flood	dst_pkts[tcp_syn_noopt]	1	178	10918	13473	14687	15159	15159
+ciciot2023	DDoS-SYN_Flood	dst_pkts[tcp_syn_noopt]	10	19	105963	118651	128326	128326	128326
+ciciot2023	DDoS-SYN_Flood	dst_pkts[tcp_syn_noopt]	60	4	385311	685233	685233	685233	685233
+ciciot2023	DDoS-SYN_Flood	dst_pkts[tcp_win512_noopt]	1	178	10918	13473	14687	15159	15159
+ciciot2023	DDoS-SYN_Flood	dst_pkts[tcp_win512_noopt]	10	19	105963	118651	128326	128326	128326
+ciciot2023	DDoS-SYN_Flood	dst_pkts[tcp_win512_noopt]	60	4	385311	685233	685233	685233	685233
+ciciot2023	DDoS-SYN_Flood	src_hosts[tcp]	1	646	1	1	1	1	1
+ciciot2023	DDoS-SYN_Flood	src_hosts[tcp]	10	92	1	1	1	1	1
+ciciot2023	DDoS-SYN_Flood	src_hosts[tcp]	60	23	1	1	1	1	1
+ciciot2023	DDoS-SYN_Flood	src_new_flows[tcp]	1	646	112	3007	4759	9925	9925
+ciciot2023	DDoS-SYN_Flood	src_new_flows[tcp]	10	92	739	20554	49544	49544	49544
+ciciot2023	DDoS-SYN_Flood	src_new_flows[tcp]	60	23	12624	55779	66918	66918	66918
+ciciot2023	DDoS-SYN_Flood	src_pkts[tcp]	1	806	2276	4133	5703	9925	9925
+ciciot2023	DDoS-SYN_Flood	src_pkts[tcp]	10	96	19279	35382	51182	51182	51182
+ciciot2023	DDoS-SYN_Flood	src_pkts[tcp]	60	23	87432	136718	172828	172828	172828
+ciciot2023	DDoS-SYN_Flood	src_pkts[tcp_rst_any]	1	435	92	278	510	1058	1058
+ciciot2023	DDoS-SYN_Flood	src_pkts[tcp_rst_any]	10	82	498	1472	2775	2775	2775
+ciciot2023	DDoS-SYN_Flood	src_pkts[tcp_rst_any]	60	23	2622	4024	4452	4452	4452
+ciciot2023	DDoS-SYN_Flood	src_pkts[tcp_syn]	1	806	2213	4078	5428	9925	9925
+ciciot2023	DDoS-SYN_Flood	src_pkts[tcp_syn]	10	96	19213	34904	49544	49544	49544
+ciciot2023	DDoS-SYN_Flood	src_pkts[tcp_syn]	60	23	84180	133298	168376	168376	168376
+ciciot2023	DDoS-SYN_Flood	src_pkts[tcp_syn_noopt]	1	806	2213	4078	5428	9925	9925
+ciciot2023	DDoS-SYN_Flood	src_pkts[tcp_syn_noopt]	10	96	19213	34904	49544	49544	49544
+ciciot2023	DDoS-SYN_Flood	src_pkts[tcp_syn_noopt]	60	23	84180	133298	168376	168376	168376
+ciciot2023	DDoS-SYN_Flood	src_pkts[tcp_win512_noopt]	1	806	2213	4078	5428	9925	9925
+ciciot2023	DDoS-SYN_Flood	src_pkts[tcp_win512_noopt]	10	96	19213	34904	49544	49544	49544
+ciciot2023	DDoS-SYN_Flood	src_pkts[tcp_win512_noopt]	60	23	84180	133298	168376	168376	168376
+ciciot2023	DDoS-SYN_Flood	src_ports[tcp]	1	646	1	1	1	1	1
+ciciot2023	DDoS-SYN_Flood	src_ports[tcp]	10	92	1	1	1	1	1
+ciciot2023	DDoS-SYN_Flood	src_ports[tcp]	60	23	1	1	1	1	1
+ciciot2023	DDoS-SYN_Flood	src_unanswered_cnt	1	646	111	2952	4629	9185	9185
+ciciot2023	DDoS-SYN_Flood	src_unanswered_cnt	10	92	718	19988	47959	47959	47959
+ciciot2023	DDoS-SYN_Flood	src_unanswered_cnt	60	23	12567	55108	65152	65152	65152
+ciciot2023	DDoS-SYN_Flood	src_unanswered_pct(>=5 flows)	1	624	100	100	100	100	100
+ciciot2023	DDoS-SYN_Flood	src_unanswered_pct(>=5 flows)	10	92	99	100	100	100	100
+ciciot2023	DDoS-SYN_Flood	src_unanswered_pct(>=5 flows)	60	23	98	100	100	100	100
+ciciot2023	DDoS-SYN_Flood	svc_flows[tcp]	1	646	112	3007	4759	9925	9925
+ciciot2023	DDoS-SYN_Flood	svc_flows[tcp]	10	92	739	20554	49544	49544	49544
+ciciot2023	DDoS-SYN_Flood	svc_flows[tcp]	60	23	12624	55779	66918	66918	66918
+ciciot2023	DDoS-SlowLoris	arp_reply	1	384	1	1	2	4	4
+ciciot2023	DDoS-SlowLoris	arp_reply	10	354	1	2	4	4	4
+ciciot2023	DDoS-SlowLoris	arp_reply	60	244	2	3	6	6	6
+ciciot2023	DDoS-SlowLoris	arp_who_has_targets	1	766	1	1	1	6	6
+ciciot2023	DDoS-SlowLoris	arp_who_has_targets	10	304	1	1	2	6	6
+ciciot2023	DDoS-SlowLoris	arp_who_has_targets	60	178	1	1	4	6	6
+ciciot2023	DDoS-SlowLoris	dst_flows[tcp]	1	1753	12	31	112	192	197
+ciciot2023	DDoS-SlowLoris	dst_flows[tcp]	10	262	17	253	567	717	717
+ciciot2023	DDoS-SlowLoris	dst_flows[tcp]	60	51	165	1408	1429	1429	1429
+ciciot2023	DDoS-SlowLoris	dst_pkts[http_req_le21]	1	1533	21	34	113	192	197
+ciciot2023	DDoS-SlowLoris	dst_pkts[http_req_le21]	10	195	188	255	600	718	718
+ciciot2023	DDoS-SlowLoris	dst_pkts[http_req_le21]	60	41	948	1407	1423	1423	1423
+ciciot2023	DDoS-SlowLoris	dst_pkts[http_req_pkt]	1	1763	16	31	111	192	197
+ciciot2023	DDoS-SlowLoris	dst_pkts[http_req_pkt]	10	207	144	257	566	718	718
+ciciot2023	DDoS-SlowLoris	dst_pkts[http_req_pkt]	60	42	941	1407	1423	1423	1423
+ciciot2023	DDoS-SlowLoris	dst_pkts[slowloris_X-a]	1	710	64	238	543	948	948
+ciciot2023	DDoS-SlowLoris	dst_pkts[slowloris_X-a]	10	155	289	967	2797	3361	3361
+ciciot2023	DDoS-SlowLoris	dst_pkts[slowloris_X-a]	60	38	1166	6750	8421	8421	8421
+ciciot2023	DDoS-SlowLoris	dst_pkts[tcp]	1	2227	83	217	529	1086	1627
+ciciot2023	DDoS-SlowLoris	dst_pkts[tcp]	10	269	603	1567	4184	5714	5714
+ciciot2023	DDoS-SlowLoris	dst_pkts[tcp]	60	52	4778	7716	9256	9256	9256
+ciciot2023	DDoS-SlowLoris	dst_pkts[tcp_ack]	1	1763	18	48	131	1086	1110
+ciciot2023	DDoS-SlowLoris	dst_pkts[tcp_ack]	10	197	222	383	2136	2268	2268
+ciciot2023	DDoS-SlowLoris	dst_pkts[tcp_ack]	60	42	1164	2400	2735	2735	2735
+ciciot2023	DDoS-SlowLoris	dst_pkts[tcp_psh_ack]	1	1995	45	156	470	703	948
+ciciot2023	DDoS-SlowLoris	dst_pkts[tcp_psh_ack]	10	225	435	1181	2803	3372	3372
+ciciot2023	DDoS-SlowLoris	dst_pkts[tcp_psh_ack]	60	44	2641	5561	8787	8787	8787
+ciciot2023	DDoS-SlowLoris	dst_pkts[tcp_rst_any]	1	18	1	22	30	30	30
+ciciot2023	DDoS-SlowLoris	dst_pkts[tcp_rst_any]	10	11	1	3	57	57	57
+ciciot2023	DDoS-SlowLoris	dst_pkts[tcp_rst_any]	60	10	1	3	58	58	58
+ciciot2023	DDoS-SlowLoris	dst_pkts[tcp_syn]	1	2004	6	32	104	142	197
+ciciot2023	DDoS-SlowLoris	dst_pkts[tcp_syn]	10	267	37	291	573	718	718
+ciciot2023	DDoS-SlowLoris	dst_pkts[tcp_syn]	60	51	224	1614	1657	1657	1657
+ciciot2023	DDoS-SlowLoris	dst_pkts[tcp_syn_nmap(win1024,mss_only)]	1	3	1	1	1	1	1
+ciciot2023	DDoS-SlowLoris	dst_pkts[tcp_syn_nmap(win1024,mss_only)]	10	3	1	1	1	1	1
+ciciot2023	DDoS-SlowLoris	dst_pkts[tcp_syn_nmap(win1024,mss_only)]	60	2	1	2	2	2	2
+ciciot2023	DDoS-SlowLoris	src_hosts[tcp]	1	4324	1	1	1	1	1
+ciciot2023	DDoS-SlowLoris	src_hosts[tcp]	10	1223	1	1	1	1	1
+ciciot2023	DDoS-SlowLoris	src_hosts[tcp]	60	327	1	1	1	2	2
+ciciot2023	DDoS-SlowLoris	src_new_flows[tcp]	1	4324	4	16	45	79	94
+ciciot2023	DDoS-SlowLoris	src_new_flows[tcp]	10	1223	8	67	150	150	150
+ciciot2023	DDoS-SlowLoris	src_new_flows[tcp]	60	327	63	212	280	298	298
+ciciot2023	DDoS-SlowLoris	src_pkts[http_req_le21]	1	3927	4	17	47	83	94
+ciciot2023	DDoS-SlowLoris	src_pkts[http_req_le21]	10	906	24	74	150	151	151
+ciciot2023	DDoS-SlowLoris	src_pkts[http_req_le21]	60	268	139	224	280	298	298
+ciciot2023	DDoS-SlowLoris	src_pkts[http_req_pkt]	1	6185	3	13	40	78	94
+ciciot2023	DDoS-SlowLoris	src_pkts[http_req_pkt]	10	1148	23	68	150	151	151
+ciciot2023	DDoS-SlowLoris	src_pkts[http_req_pkt]	60	273	150	226	280	298	298
+ciciot2023	DDoS-SlowLoris	src_pkts[slowloris_X-a]	1	1849	13	93	274	495	576
+ciciot2023	DDoS-SlowLoris	src_pkts[slowloris_X-a]	10	607	75	226	741	882	882
+ciciot2023	DDoS-SlowLoris	src_pkts[slowloris_X-a]	60	204	228	973	1445	1614	1614
+ciciot2023	DDoS-SlowLoris	src_pkts[tcp]	1	9542	7	61	207	374	798
+ciciot2023	DDoS-SlowLoris	src_pkts[tcp]	10	1605	88	309	757	950	969
+ciciot2023	DDoS-SlowLoris	src_pkts[tcp]	60	335	623	1223	1553	1719	1719
+ciciot2023	DDoS-SlowLoris	src_pkts[tcp_ack]	1	6260	3	15	59	258	360
+ciciot2023	DDoS-SlowLoris	src_pkts[tcp_ack]	10	1164	24	77	380	492	577
+ciciot2023	DDoS-SlowLoris	src_pkts[tcp_ack]	60	273	156	330	597	727	727
+ciciot2023	DDoS-SlowLoris	src_pkts[tcp_psh_ack]	1	7712	6	40	160	369	576
+ciciot2023	DDoS-SlowLoris	src_pkts[tcp_psh_ack]	10	1362	73	203	597	871	882
+ciciot2023	DDoS-SlowLoris	src_pkts[tcp_psh_ack]	60	286	363	886	1445	1614	1614
+ciciot2023	DDoS-SlowLoris	src_pkts[tcp_rst_any]	1	35	1	5	5	5	5
+ciciot2023	DDoS-SlowLoris	src_pkts[tcp_rst_any]	10	23	1	9	10	10	10
+ciciot2023	DDoS-SlowLoris	src_pkts[tcp_rst_any]	60	22	1	10	10	10	10
+ciciot2023	DDoS-SlowLoris	src_pkts[tcp_syn]	1	5673	3	15	41	79	94
+ciciot2023	DDoS-SlowLoris	src_pkts[tcp_syn]	10	1345	10	69	150	151	152
+ciciot2023	DDoS-SlowLoris	src_pkts[tcp_syn]	60	329	65	239	307	325	325
+ciciot2023	DDoS-SlowLoris	src_pkts[tcp_syn_nmap(win1024,mss_only)]	1	3	1	1	1	1	1
+ciciot2023	DDoS-SlowLoris	src_pkts[tcp_syn_nmap(win1024,mss_only)]	10	3	1	1	1	1	1
+ciciot2023	DDoS-SlowLoris	src_pkts[tcp_syn_nmap(win1024,mss_only)]	60	1	3	3	3	3	3
+ciciot2023	DDoS-SlowLoris	src_ports[tcp]	1	4324	1	1	1	1	1
+ciciot2023	DDoS-SlowLoris	src_ports[tcp]	10	1223	1	1	1	1	1
+ciciot2023	DDoS-SlowLoris	src_ports[tcp]	60	328	1	1	1	1	1
+ciciot2023	DDoS-SlowLoris	src_refused_cnt	1	96	1	1	2	2	2
+ciciot2023	DDoS-SlowLoris	src_refused_cnt	10	93	1	1	3	3	3
+ciciot2023	DDoS-SlowLoris	src_refused_cnt	60	51	2	3	5	5	5
+ciciot2023	DDoS-SlowLoris	src_unanswered_cnt	1	430	1	1	1	1	1
+ciciot2023	DDoS-SlowLoris	src_unanswered_cnt	10	422	1	1	2	2	2
+ciciot2023	DDoS-SlowLoris	src_unanswered_cnt	60	213	2	3	4	4	4
+ciciot2023	DDoS-SlowLoris	src_unanswered_pct(>=5 flows)	1	31	9	20	20	20	20
+ciciot2023	DDoS-SlowLoris	src_unanswered_pct(>=5 flows)	10	88	5	20	20	20	20
+ciciot2023	DDoS-SlowLoris	src_unanswered_pct(>=5 flows)	60	152	6	33	60	60	60
+ciciot2023	DDoS-SlowLoris	svc_flows[tcp]	1	4324	4	16	45	79	94
+ciciot2023	DDoS-SlowLoris	svc_flows[tcp]	10	1223	8	67	150	150	150
+ciciot2023	DDoS-SlowLoris	svc_flows[tcp]	60	328	58	212	280	298	298
+ciciot2023	DDoS-SynonymousIP_Flood	arp_reply	1	5	1	2	2	2	2
+ciciot2023	DDoS-SynonymousIP_Flood	arp_reply	10	3	2	2	2	2	2
+ciciot2023	DDoS-SynonymousIP_Flood	arp_reply	60	2	2	4	4	4	4
+ciciot2023	DDoS-SynonymousIP_Flood	arp_who_has_targets	1	216	1	1	2	2	2
+ciciot2023	DDoS-SynonymousIP_Flood	arp_who_has_targets	10	44	1	1	2	2	2
+ciciot2023	DDoS-SynonymousIP_Flood	arp_who_has_targets	60	18	1	2	2	2	2
+ciciot2023	DDoS-SynonymousIP_Flood	dst_flows[tcp]	1	11	8078	9127	9584	9584	9584
+ciciot2023	DDoS-SynonymousIP_Flood	dst_flows[tcp]	10	2	4685	60851	60851	60851	60851
+ciciot2023	DDoS-SynonymousIP_Flood	dst_flows[tcp]	60	1	65536	65536	65536	65536	65536
+ciciot2023	DDoS-SynonymousIP_Flood	dst_pkts[land]	1	87	23983	26624	29199	29199	29199
+ciciot2023	DDoS-SynonymousIP_Flood	dst_pkts[land]	10	9	230378	261503	261503	261503	261503
+ciciot2023	DDoS-SynonymousIP_Flood	dst_pkts[land]	60	3	369386	1447712	1447712	1447712	1447712
+ciciot2023	DDoS-SynonymousIP_Flood	dst_pkts[tcp]	1	87	23983	26624	29199	29199	29199
+ciciot2023	DDoS-SynonymousIP_Flood	dst_pkts[tcp]	10	9	230378	261503	261503	261503	261503
+ciciot2023	DDoS-SynonymousIP_Flood	dst_pkts[tcp]	60	3	369386	1447712	1447712	1447712	1447712
+ciciot2023	DDoS-SynonymousIP_Flood	dst_pkts[tcp_syn]	1	87	23983	26624	29199	29199	29199
+ciciot2023	DDoS-SynonymousIP_Flood	dst_pkts[tcp_syn]	10	9	230378	261503	261503	261503	261503
+ciciot2023	DDoS-SynonymousIP_Flood	dst_pkts[tcp_syn]	60	3	369386	1447712	1447712	1447712	1447712
+ciciot2023	DDoS-SynonymousIP_Flood	dst_pkts[tcp_syn_noopt]	1	87	23983	26624	29199	29199	29199
+ciciot2023	DDoS-SynonymousIP_Flood	dst_pkts[tcp_syn_noopt]	10	9	230378	261503	261503	261503	261503
+ciciot2023	DDoS-SynonymousIP_Flood	dst_pkts[tcp_syn_noopt]	60	3	369386	1447712	1447712	1447712	1447712
+ciciot2023	DDoS-SynonymousIP_Flood	dst_pkts[tcp_win512_noopt]	1	87	23983	26624	29199	29199	29199
+ciciot2023	DDoS-SynonymousIP_Flood	dst_pkts[tcp_win512_noopt]	10	9	230378	261503	261503	261503	261503
+ciciot2023	DDoS-SynonymousIP_Flood	dst_pkts[tcp_win512_noopt]	60	3	369386	1447712	1447712	1447712	1447712
+ciciot2023	DDoS-SynonymousIP_Flood	src_hosts[tcp]	1	11	1	1	1	1	1
+ciciot2023	DDoS-SynonymousIP_Flood	src_hosts[tcp]	10	2	1	1	1	1	1
+ciciot2023	DDoS-SynonymousIP_Flood	src_hosts[tcp]	60	1	1	1	1	1	1
+ciciot2023	DDoS-SynonymousIP_Flood	src_new_flows[tcp]	1	11	8078	9127	9584	9584	9584
+ciciot2023	DDoS-SynonymousIP_Flood	src_new_flows[tcp]	10	2	4685	60851	60851	60851	60851
+ciciot2023	DDoS-SynonymousIP_Flood	src_new_flows[tcp]	60	1	65536	65536	65536	65536	65536
+ciciot2023	DDoS-SynonymousIP_Flood	src_pkts[land]	1	87	23983	26624	29199	29199	29199
+ciciot2023	DDoS-SynonymousIP_Flood	src_pkts[land]	10	9	230378	261503	261503	261503	261503
+ciciot2023	DDoS-SynonymousIP_Flood	src_pkts[land]	60	3	369386	1447712	1447712	1447712	1447712
+ciciot2023	DDoS-SynonymousIP_Flood	src_pkts[tcp]	1	87	23983	26624	29199	29199	29199
+ciciot2023	DDoS-SynonymousIP_Flood	src_pkts[tcp]	10	9	230378	261503	261503	261503	261503
+ciciot2023	DDoS-SynonymousIP_Flood	src_pkts[tcp]	60	3	369386	1447712	1447712	1447712	1447712
+ciciot2023	DDoS-SynonymousIP_Flood	src_pkts[tcp_syn]	1	87	23983	26624	29199	29199	29199
+ciciot2023	DDoS-SynonymousIP_Flood	src_pkts[tcp_syn]	10	9	230378	261503	261503	261503	261503
+ciciot2023	DDoS-SynonymousIP_Flood	src_pkts[tcp_syn]	60	3	369386	1447712	1447712	1447712	1447712
+ciciot2023	DDoS-SynonymousIP_Flood	src_pkts[tcp_syn_noopt]	1	87	23983	26624	29199	29199	29199
+ciciot2023	DDoS-SynonymousIP_Flood	src_pkts[tcp_syn_noopt]	10	9	230378	261503	261503	261503	261503
+ciciot2023	DDoS-SynonymousIP_Flood	src_pkts[tcp_syn_noopt]	60	3	369386	1447712	1447712	1447712	1447712
+ciciot2023	DDoS-SynonymousIP_Flood	src_pkts[tcp_win512_noopt]	1	87	23983	26624	29199	29199	29199
+ciciot2023	DDoS-SynonymousIP_Flood	src_pkts[tcp_win512_noopt]	10	9	230378	261503	261503	261503	261503
+ciciot2023	DDoS-SynonymousIP_Flood	src_pkts[tcp_win512_noopt]	60	3	369386	1447712	1447712	1447712	1447712
+ciciot2023	DDoS-SynonymousIP_Flood	src_ports[tcp]	1	11	1	1	1	1	1
+ciciot2023	DDoS-SynonymousIP_Flood	src_ports[tcp]	10	2	1	1	1	1	1
+ciciot2023	DDoS-SynonymousIP_Flood	src_ports[tcp]	60	1	1	1	1	1	1
+ciciot2023	DDoS-SynonymousIP_Flood	src_unanswered_cnt	1	11	8078	9127	9584	9584	9584
+ciciot2023	DDoS-SynonymousIP_Flood	src_unanswered_cnt	10	2	4685	60851	60851	60851	60851
+ciciot2023	DDoS-SynonymousIP_Flood	src_unanswered_cnt	60	1	65536	65536	65536	65536	65536
+ciciot2023	DDoS-SynonymousIP_Flood	src_unanswered_pct(>=5 flows)	1	10	100	100	100	100	100
+ciciot2023	DDoS-SynonymousIP_Flood	src_unanswered_pct(>=5 flows)	10	2	100	100	100	100	100
+ciciot2023	DDoS-SynonymousIP_Flood	src_unanswered_pct(>=5 flows)	60	1	100	100	100	100	100
+ciciot2023	DDoS-SynonymousIP_Flood	svc_flows[tcp]	1	11	8078	9127	9584	9584	9584
+ciciot2023	DDoS-SynonymousIP_Flood	svc_flows[tcp]	10	2	4685	60851	60851	60851	60851
+ciciot2023	DDoS-SynonymousIP_Flood	svc_flows[tcp]	60	1	65536	65536	65536	65536	65536
+ciciot2023	DDoS-TCP_Flood	arp_reply	1	4	1	1	1	1	1
+ciciot2023	DDoS-TCP_Flood	arp_reply	10	3	1	2	2	2	2
+ciciot2023	DDoS-TCP_Flood	arp_reply	60	2	1	3	3	3	3
+ciciot2023	DDoS-TCP_Flood	arp_who_has_targets	1	145	1	1	1	1	1
+ciciot2023	DDoS-TCP_Flood	arp_who_has_targets	10	35	1	1	2	2	2
+ciciot2023	DDoS-TCP_Flood	arp_who_has_targets	60	14	1	2	3	3	3
+ciciot2023	DDoS-TCP_Flood	dst_pkts[tcp]	1	106	19662	22851	24268	24325	24325
+ciciot2023	DDoS-TCP_Flood	dst_pkts[tcp]	10	11	189819	202027	215406	215406	215406
+ciciot2023	DDoS-TCP_Flood	dst_pkts[tcp]	60	2	888513	1165979	1165979	1165979	1165979
+ciciot2023	DDoS-TCP_Flood	dst_pkts[tcp_null]	1	106	19662	22851	24268	24325	24325
+ciciot2023	DDoS-TCP_Flood	dst_pkts[tcp_null]	10	11	189819	202027	215406	215406	215406
+ciciot2023	DDoS-TCP_Flood	dst_pkts[tcp_null]	60	2	888513	1165979	1165979	1165979	1165979
+ciciot2023	DDoS-TCP_Flood	dst_pkts[tcp_win512_noopt]	1	106	19662	22851	24268	24325	24325
+ciciot2023	DDoS-TCP_Flood	dst_pkts[tcp_win512_noopt]	10	11	189819	202027	215406	215406	215406
+ciciot2023	DDoS-TCP_Flood	dst_pkts[tcp_win512_noopt]	60	2	888513	1165979	1165979	1165979	1165979
+ciciot2023	DDoS-TCP_Flood	src_pkts[tcp]	1	654	2544	7108	9776	11586	11586
+ciciot2023	DDoS-TCP_Flood	src_pkts[tcp]	10	72	22221	60465	83387	83387	83387
+ciciot2023	DDoS-TCP_Flood	src_pkts[tcp]	60	14	111425	310701	371858	371858	371858
+ciciot2023	DDoS-TCP_Flood	src_pkts[tcp_null]	1	654	2544	7108	9776	11586	11586
+ciciot2023	DDoS-TCP_Flood	src_pkts[tcp_null]	10	72	22221	60465	83387	83387	83387
+ciciot2023	DDoS-TCP_Flood	src_pkts[tcp_null]	60	14	111425	310701	371858	371858	371858
+ciciot2023	DDoS-TCP_Flood	src_pkts[tcp_win512_noopt]	1	654	2544	7108	9776	11586	11586
+ciciot2023	DDoS-TCP_Flood	src_pkts[tcp_win512_noopt]	10	72	22221	60465	83387	83387	83387
+ciciot2023	DDoS-TCP_Flood	src_pkts[tcp_win512_noopt]	60	14	111425	310701	371858	371858	371858
+ciciot2023	DDoS-UDP_Flood	arp_reply	1	148	1	1	2	2	2
+ciciot2023	DDoS-UDP_Flood	arp_reply	10	38	3	7	9	9	9
+ciciot2023	DDoS-UDP_Flood	arp_reply	60	19	8	16	18	18	18
+ciciot2023	DDoS-UDP_Flood	arp_who_has_targets	1	179	1	1	2	2	2
+ciciot2023	DDoS-UDP_Flood	arp_who_has_targets	10	39	1	1	2	2	2
+ciciot2023	DDoS-UDP_Flood	arp_who_has_targets	60	17	1	2	3	3	3
+ciciot2023	DDoS-UDP_Flood	dst_flows[udp]	1	2047	1	1	1	1	1
+ciciot2023	DDoS-UDP_Flood	dst_flows[udp]	10	2046	1	1	1	1	2
+ciciot2023	DDoS-UDP_Flood	dst_flows[udp]	60	2036	1	1	1	2	2
+ciciot2023	DDoS-UDP_Flood	dst_pkts[udp]	1	97	21334	23961	25685	25685	25685
+ciciot2023	DDoS-UDP_Flood	dst_pkts[udp]	10	11	210123	220553	237933	237933	237933
+ciciot2023	DDoS-UDP_Flood	dst_pkts[udp]	60	3	666002	1264925	1264925	1264925	1264925
+ciciot2023	DDoS-UDP_Flood	dst_pkts[udp_d8]	1	97	21334	23961	25685	25685	25685
+ciciot2023	DDoS-UDP_Flood	dst_pkts[udp_d8]	10	11	210123	220553	237933	237933	237933
+ciciot2023	DDoS-UDP_Flood	dst_pkts[udp_d8]	60	3	666002	1264925	1264925	1264925	1264925
+ciciot2023	DDoS-UDP_Flood	src_hosts[udp]	1	2047	1	1	1	1	1
+ciciot2023	DDoS-UDP_Flood	src_hosts[udp]	10	2046	1	1	1	1	1
+ciciot2023	DDoS-UDP_Flood	src_hosts[udp]	60	2044	1	1	1	1	1
+ciciot2023	DDoS-UDP_Flood	src_new_flows[udp]	1	567	4	6	8	10	10
+ciciot2023	DDoS-UDP_Flood	src_new_flows[udp]	10	73	30	47	56	56	56
+ciciot2023	DDoS-UDP_Flood	src_new_flows[udp]	60	21	97	217	225	225	225
+ciciot2023	DDoS-UDP_Flood	src_pkts[udp]	1	573	3440	5515	7393	10149	10149
+ciciot2023	DDoS-UDP_Flood	src_pkts[udp]	10	73	29804	46889	55960	55960	55960
+ciciot2023	DDoS-UDP_Flood	src_pkts[udp]	60	21	96700	216464	225259	225259	225259
+ciciot2023	DDoS-UDP_Flood	src_pkts[udp_d8]	1	573	3440	5515	7393	10149	10149
+ciciot2023	DDoS-UDP_Flood	src_pkts[udp_d8]	10	73	29804	46889	55960	55960	55960
+ciciot2023	DDoS-UDP_Flood	src_pkts[udp_d8]	60	21	96700	216464	225259	225259	225259
+ciciot2023	DDoS-UDP_Flood	src_ports[udp]	1	567	4	6	8	10	10
+ciciot2023	DDoS-UDP_Flood	src_ports[udp]	10	73	30	47	56	56	56
+ciciot2023	DDoS-UDP_Flood	src_ports[udp]	60	21	97	217	224	224	224
+ciciot2023	DDoS-UDP_Flood	svc_flows[udp]	1	2047	1	1	1	1	1
+ciciot2023	DDoS-UDP_Flood	svc_flows[udp]	10	2046	1	1	1	1	2
+ciciot2023	DDoS-UDP_Flood	svc_flows[udp]	60	2044	1	1	1	2	2
+ciciot2023	DDoS-UDP_Fragmentation	arp_reply	1	86	1	2	5	5	5
+ciciot2023	DDoS-UDP_Fragmentation	arp_reply	10	36	3	6	8	8	8
+ciciot2023	DDoS-UDP_Fragmentation	arp_reply	60	14	7	16	17	17	17
+ciciot2023	DDoS-UDP_Fragmentation	arp_who_has_targets	1	117	1	1	2	2	2
+ciciot2023	DDoS-UDP_Fragmentation	arp_who_has_targets	10	32	1	1	2	2	2
+ciciot2023	DDoS-UDP_Fragmentation	arp_who_has_targets	60	14	1	2	2	2	2
+ciciot2023	DDoS-UDP_Fragmentation	dst_flows[udp]	1	94	1	1	1	1	1
+ciciot2023	DDoS-UDP_Fragmentation	dst_flows[udp]	10	94	1	1	1	1	1
+ciciot2023	DDoS-UDP_Fragmentation	dst_flows[udp]	60	94	1	1	1	1	1
+ciciot2023	DDoS-UDP_Fragmentation	dst_pkts[frag]	1	90	1794	2523	2812	2812	2812
+ciciot2023	DDoS-UDP_Fragmentation	dst_pkts[frag]	10	10	17465	20170	22330	22330	22330
+ciciot2023	DDoS-UDP_Fragmentation	dst_pkts[frag]	60	2	56990	107132	107132	107132	107132
+ciciot2023	DDoS-UDP_Fragmentation	dst_pkts[udp]	1	90	893	1260	1406	1406	1406
+ciciot2023	DDoS-UDP_Fragmentation	dst_pkts[udp]	10	10	8723	10074	11159	11159	11159
+ciciot2023	DDoS-UDP_Fragmentation	dst_pkts[udp]	60	2	28446	53481	53481	53481	53481
+ciciot2023	DDoS-UDP_Fragmentation	src_hosts[udp]	1	94	1	1	1	1	1
+ciciot2023	DDoS-UDP_Fragmentation	src_hosts[udp]	10	94	1	1	1	1	1
+ciciot2023	DDoS-UDP_Fragmentation	src_hosts[udp]	60	94	1	1	1	1	1
+ciciot2023	DDoS-UDP_Fragmentation	src_new_flows[udp]	1	94	1	1	1	1	1
+ciciot2023	DDoS-UDP_Fragmentation	src_new_flows[udp]	10	52	1	4	4	4	4
+ciciot2023	DDoS-UDP_Fragmentation	src_new_flows[udp]	60	13	7	11	21	21	21
+ciciot2023	DDoS-UDP_Fragmentation	src_pkts[frag]	1	437	248	888	1776	2334	2334
+ciciot2023	DDoS-UDP_Fragmentation	src_pkts[frag]	10	67	1994	6027	9537	9537	9537
+ciciot2023	DDoS-UDP_Fragmentation	src_pkts[frag]	60	14	9046	19803	41428	41428	41428
+ciciot2023	DDoS-UDP_Fragmentation	src_pkts[udp]	1	434	125	443	888	1167	1167
+ciciot2023	DDoS-UDP_Fragmentation	src_pkts[udp]	10	67	993	3007	4765	4765	4765
+ciciot2023	DDoS-UDP_Fragmentation	src_pkts[udp]	60	14	4516	9894	20676	20676	20676
+ciciot2023	DDoS-UDP_Fragmentation	src_ports[udp]	1	94	1	1	1	1	1
+ciciot2023	DDoS-UDP_Fragmentation	src_ports[udp]	10	52	1	4	4	4	4
+ciciot2023	DDoS-UDP_Fragmentation	src_ports[udp]	60	13	7	11	21	21	21
+ciciot2023	DDoS-UDP_Fragmentation	svc_flows[udp]	1	94	1	1	1	1	1
+ciciot2023	DDoS-UDP_Fragmentation	svc_flows[udp]	10	94	1	1	1	1	1
+ciciot2023	DDoS-UDP_Fragmentation	svc_flows[udp]	60	94	1	1	1	1	1
+ciciot2023	DNS_Spoofing	arp_reply	1	1056	1	1	2	3	3
+ciciot2023	DNS_Spoofing	arp_reply	10	811	1	3	5	7	7
+ciciot2023	DNS_Spoofing	arp_reply	60	171	7	9	11	12	12
+ciciot2023	DNS_Spoofing	arp_who_has_targets	1	242	1	18	98	100	100
+ciciot2023	DNS_Spoofing	arp_who_has_targets	10	199	1	1	255	255	255
+ciciot2023	DNS_Spoofing	arp_who_has_targets	60	173	1	2	255	255	255
+ciciot2023	DNS_Spoofing	dst_flows[udp]	1	98	1	1	1	1	1
+ciciot2023	DNS_Spoofing	dst_flows[udp]	10	98	1	1	1	1	1
+ciciot2023	DNS_Spoofing	dst_flows[udp]	60	98	1	1	1	1	1
+ciciot2023	DNS_Spoofing	dst_pkts[dns_private_A]	1	26	1	1	2	2	2
+ciciot2023	DNS_Spoofing	dst_pkts[dns_private_A]	10	23	1	2	3	3	3
+ciciot2023	DNS_Spoofing	dst_pkts[dns_private_A]	60	12	2	5	5	5	5
+ciciot2023	DNS_Spoofing	dst_pkts[dns_private_A_ttl3600]	1	26	1	1	2	2	2
+ciciot2023	DNS_Spoofing	dst_pkts[dns_private_A_ttl3600]	10	23	1	2	3	3	3
+ciciot2023	DNS_Spoofing	dst_pkts[dns_private_A_ttl3600]	60	12	2	5	5	5	5
+ciciot2023	DNS_Spoofing	dst_pkts[udp]	1	65	2	6	10	10	10
+ciciot2023	DNS_Spoofing	dst_pkts[udp]	10	44	2	4	56	56	56
+ciciot2023	DNS_Spoofing	dst_pkts[udp]	60	17	3	16	78	78	78
+ciciot2023	DNS_Spoofing	src_hosts[udp]	1	98	1	1	1	1	1
+ciciot2023	DNS_Spoofing	src_hosts[udp]	10	98	1	1	1	1	1
+ciciot2023	DNS_Spoofing	src_hosts[udp]	60	98	1	1	1	1	1
+ciciot2023	DNS_Spoofing	src_new_flows[udp]	1	56	2	2	4	4	4
+ciciot2023	DNS_Spoofing	src_new_flows[udp]	10	43	2	3	12	12	12
+ciciot2023	DNS_Spoofing	src_new_flows[udp]	60	17	3	12	14	14	14
+ciciot2023	DNS_Spoofing	src_pkts[dns_private_A]	1	26	1	1	2	2	2
+ciciot2023	DNS_Spoofing	src_pkts[dns_private_A]	10	23	1	2	3	3	3
+ciciot2023	DNS_Spoofing	src_pkts[dns_private_A]	60	12	2	5	5	5	5
+ciciot2023	DNS_Spoofing	src_pkts[dns_private_A_ttl3600]	1	26	1	1	2	2	2
+ciciot2023	DNS_Spoofing	src_pkts[dns_private_A_ttl3600]	10	23	1	2	3	3	3
+ciciot2023	DNS_Spoofing	src_pkts[dns_private_A_ttl3600]	60	12	2	5	5	5	5
+ciciot2023	DNS_Spoofing	src_pkts[udp]	1	65	2	6	10	10	10
+ciciot2023	DNS_Spoofing	src_pkts[udp]	10	44	2	4	56	56	56
+ciciot2023	DNS_Spoofing	src_pkts[udp]	60	17	3	16	78	78	78
+ciciot2023	DNS_Spoofing	src_ports[udp]	1	56	2	2	4	4	4
+ciciot2023	DNS_Spoofing	src_ports[udp]	10	43	2	3	12	12	12
+ciciot2023	DNS_Spoofing	src_ports[udp]	60	17	3	12	14	14	14
+ciciot2023	DNS_Spoofing	svc_flows[udp]	1	98	1	1	1	1	1
+ciciot2023	DNS_Spoofing	svc_flows[udp]	10	98	1	1	1	1	1
+ciciot2023	DNS_Spoofing	svc_flows[udp]	60	98	1	1	1	1	1
+ciciot2023	DictionaryBruteForce	arp_reply	1	15	1	2	2	2	2
+ciciot2023	DictionaryBruteForce	arp_reply	10	10	2	2	3	3	3
+ciciot2023	DictionaryBruteForce	arp_reply	60	9	2	4	4	4	4
+ciciot2023	DictionaryBruteForce	arp_who_has_targets	1	13	1	1	1	1	1
+ciciot2023	DictionaryBruteForce	arp_who_has_targets	10	13	1	1	1	1	1
+ciciot2023	DictionaryBruteForce	arp_who_has_targets	60	13	1	1	1	1	1
+ciciot2023	DictionaryBruteForce	dst_flows[tcp]	1	126	1	5	17	17	17
+ciciot2023	DictionaryBruteForce	dst_flows[tcp]	10	55	4	17	22	22	22
+ciciot2023	DictionaryBruteForce	dst_flows[tcp]	60	17	19	34	40	40	40
+ciciot2023	DictionaryBruteForce	dst_pkts[ssh_banner]	1	131	1	5	17	21	21
+ciciot2023	DictionaryBruteForce	dst_pkts[ssh_banner]	10	55	4	18	24	24	24
+ciciot2023	DictionaryBruteForce	dst_pkts[ssh_banner]	60	17	20	34	40	40	40
+ciciot2023	DictionaryBruteForce	dst_pkts[tcp]	1	537	6	25	79	199	199
+ciciot2023	DictionaryBruteForce	dst_pkts[tcp]	10	91	49	172	246	246	246
+ciciot2023	DictionaryBruteForce	dst_pkts[tcp]	60	17	375	478	519	519	519
+ciciot2023	DictionaryBruteForce	dst_pkts[tcp_ack]	1	317	4	15	58	75	75
+ciciot2023	DictionaryBruteForce	dst_pkts[tcp_ack]	10	84	16	63	82	82	82
+ciciot2023	DictionaryBruteForce	dst_pkts[tcp_ack]	60	17	113	149	154	154	154
+ciciot2023	DictionaryBruteForce	dst_pkts[tcp_psh_ack]	1	482	4	15	72	119	119
+ciciot2023	DictionaryBruteForce	dst_pkts[tcp_psh_ack]	10	88	33	104	142	142	142
+ciciot2023	DictionaryBruteForce	dst_pkts[tcp_psh_ack]	60	17	224	286	309	309	309
+ciciot2023	DictionaryBruteForce	dst_pkts[tcp_rst_any]	1	6	1	5	5	5	5
+ciciot2023	DictionaryBruteForce	dst_pkts[tcp_rst_any]	10	5	2	5	5	5	5
+ciciot2023	DictionaryBruteForce	dst_pkts[tcp_rst_any]	60	5	2	5	5	5	5
+ciciot2023	DictionaryBruteForce	dst_pkts[tcp_syn]	1	128	1	6	17	17	17
+ciciot2023	DictionaryBruteForce	dst_pkts[tcp_syn]	10	55	4	18	26	26	26
+ciciot2023	DictionaryBruteForce	dst_pkts[tcp_syn]	60	17	19	34	40	40	40
+ciciot2023	DictionaryBruteForce	src_hosts[tcp]	1	126	1	1	1	1	1
+ciciot2023	DictionaryBruteForce	src_hosts[tcp]	10	55	1	1	1	1	1
+ciciot2023	DictionaryBruteForce	src_hosts[tcp]	60	17	1	1	1	1	1
+ciciot2023	DictionaryBruteForce	src_new_flows[tcp]	1	126	1	5	17	17	17
+ciciot2023	DictionaryBruteForce	src_new_flows[tcp]	10	55	4	17	22	22	22
+ciciot2023	DictionaryBruteForce	src_new_flows[tcp]	60	17	19	34	40	40	40
+ciciot2023	DictionaryBruteForce	src_pkts[ssh_banner]	1	131	1	5	17	21	21
+ciciot2023	DictionaryBruteForce	src_pkts[ssh_banner]	10	55	4	18	24	24	24
+ciciot2023	DictionaryBruteForce	src_pkts[ssh_banner]	60	17	20	34	40	40	40
+ciciot2023	DictionaryBruteForce	src_pkts[tcp]	1	537	6	25	79	199	199
+ciciot2023	DictionaryBruteForce	src_pkts[tcp]	10	91	49	172	246	246	246
+ciciot2023	DictionaryBruteForce	src_pkts[tcp]	60	17	375	478	519	519	519
+ciciot2023	DictionaryBruteForce	src_pkts[tcp_ack]	1	317	4	15	58	75	75
+ciciot2023	DictionaryBruteForce	src_pkts[tcp_ack]	10	84	16	63	82	82	82
+ciciot2023	DictionaryBruteForce	src_pkts[tcp_ack]	60	17	113	149	154	154	154
+ciciot2023	DictionaryBruteForce	src_pkts[tcp_psh_ack]	1	482	4	15	72	119	119
+ciciot2023	DictionaryBruteForce	src_pkts[tcp_psh_ack]	10	88	33	104	142	142	142
+ciciot2023	DictionaryBruteForce	src_pkts[tcp_psh_ack]	60	17	224	286	309	309	309
+ciciot2023	DictionaryBruteForce	src_pkts[tcp_rst_any]	1	6	1	5	5	5	5
+ciciot2023	DictionaryBruteForce	src_pkts[tcp_rst_any]	10	5	2	5	5	5	5
+ciciot2023	DictionaryBruteForce	src_pkts[tcp_rst_any]	60	5	2	5	5	5	5
+ciciot2023	DictionaryBruteForce	src_pkts[tcp_syn]	1	128	1	6	17	17	17
+ciciot2023	DictionaryBruteForce	src_pkts[tcp_syn]	10	55	4	18	26	26	26
+ciciot2023	DictionaryBruteForce	src_pkts[tcp_syn]	60	17	19	34	40	40	40
+ciciot2023	DictionaryBruteForce	src_ports[tcp]	1	126	1	1	1	1	1
+ciciot2023	DictionaryBruteForce	src_ports[tcp]	10	55	1	1	1	1	1
+ciciot2023	DictionaryBruteForce	src_ports[tcp]	60	17	1	1	1	1	1
+ciciot2023	DictionaryBruteForce	svc_flows[tcp]	1	126	1	5	17	17	17
+ciciot2023	DictionaryBruteForce	svc_flows[tcp]	10	55	4	17	22	22	22
+ciciot2023	DictionaryBruteForce	svc_flows[tcp]	60	17	19	34	40	40	40
+ciciot2023	DoS-HTTP_Flood	arp_reply	1	13	1	1	2	2	2
+ciciot2023	DoS-HTTP_Flood	arp_reply	10	6	2	5	5	5	5
+ciciot2023	DoS-HTTP_Flood	arp_reply	60	4	2	8	8	8	8
+ciciot2023	DoS-HTTP_Flood	arp_who_has_targets	1	10	1	1	3	3	3
+ciciot2023	DoS-HTTP_Flood	arp_who_has_targets	10	6	1	4	4	4	4
+ciciot2023	DoS-HTTP_Flood	arp_who_has_targets	60	4	1	4	4	4	4
+ciciot2023	DoS-HTTP_Flood	dst_flows[tcp]	1	266	20	56	207	527	527
+ciciot2023	DoS-HTTP_Flood	dst_flows[tcp]	10	28	242	490	818	818	818
+ciciot2023	DoS-HTTP_Flood	dst_flows[tcp]	60	5	1419	2645	2645	2645	2645
+ciciot2023	DoS-HTTP_Flood	dst_pkts[http_req_pkt]	1	269	133	216	454	971	971
+ciciot2023	DoS-HTTP_Flood	dst_pkts[http_req_pkt]	10	28	1206	1825	2503	2503	2503
+ciciot2023	DoS-HTTP_Flood	dst_pkts[http_req_pkt]	60	5	7700	11302	11302	11302	11302
+ciciot2023	DoS-HTTP_Flood	dst_pkts[tcp]	1	270	835	1143	1756	2006	2006
+ciciot2023	DoS-HTTP_Flood	dst_pkts[tcp]	10	28	8123	9967	11432	11432	11432
+ciciot2023	DoS-HTTP_Flood	dst_pkts[tcp]	60	5	49960	54420	54420	54420	54420
+ciciot2023	DoS-HTTP_Flood	dst_pkts[tcp_ack]	1	270	339	449	625	845	845
+ciciot2023	DoS-HTTP_Flood	dst_pkts[tcp_ack]	10	28	3262	3912	4171	4171	4171
+ciciot2023	DoS-HTTP_Flood	dst_pkts[tcp_ack]	60	5	19545	21345	21345	21345	21345
+ciciot2023	DoS-HTTP_Flood	dst_pkts[tcp_psh_ack]	1	269	221	357	696	1189	1189
+ciciot2023	DoS-HTTP_Flood	dst_pkts[tcp_psh_ack]	10	28	2158	3001	4105	4105	4105
+ciciot2023	DoS-HTTP_Flood	dst_pkts[tcp_psh_ack]	60	5	13373	17218	17218	17218	17218
+ciciot2023	DoS-HTTP_Flood	dst_pkts[tcp_rst_any]	1	267	162	271	406	506	506
+ciciot2023	DoS-HTTP_Flood	dst_pkts[tcp_rst_any]	10	27	1575	2384	3049	3049	3049
+ciciot2023	DoS-HTTP_Flood	dst_pkts[tcp_rst_any]	60	5	9720	11872	11872	11872	11872
+ciciot2023	DoS-HTTP_Flood	dst_pkts[tcp_syn]	1	269	79	144	477	527	527
+ciciot2023	DoS-HTTP_Flood	dst_pkts[tcp_syn]	10	28	818	1499	2202	2202	2202
+ciciot2023	DoS-HTTP_Flood	dst_pkts[tcp_syn]	60	5	4802	7719	7719	7719	7719
+ciciot2023	DoS-HTTP_Flood	src_hosts[tcp]	1	266	1	1	1	1	1
+ciciot2023	DoS-HTTP_Flood	src_hosts[tcp]	10	28	1	1	1	1	1
+ciciot2023	DoS-HTTP_Flood	src_hosts[tcp]	60	5	1	1	1	1	1
+ciciot2023	DoS-HTTP_Flood	src_new_flows[tcp]	1	266	20	56	207	527	527
+ciciot2023	DoS-HTTP_Flood	src_new_flows[tcp]	10	28	242	490	818	818	818
+ciciot2023	DoS-HTTP_Flood	src_new_flows[tcp]	60	5	1419	2645	2645	2645	2645
+ciciot2023	DoS-HTTP_Flood	src_pkts[http_req_pkt]	1	269	133	216	454	971	971
+ciciot2023	DoS-HTTP_Flood	src_pkts[http_req_pkt]	10	28	1206	1825	2503	2503	2503
+ciciot2023	DoS-HTTP_Flood	src_pkts[http_req_pkt]	60	5	7700	11302	11302	11302	11302
+ciciot2023	DoS-HTTP_Flood	src_pkts[tcp]	1	270	835	1143	1756	2006	2006
+ciciot2023	DoS-HTTP_Flood	src_pkts[tcp]	10	28	8123	9967	11432	11432	11432
+ciciot2023	DoS-HTTP_Flood	src_pkts[tcp]	60	5	49960	54420	54420	54420	54420
+ciciot2023	DoS-HTTP_Flood	src_pkts[tcp_ack]	1	270	339	449	625	845	845
+ciciot2023	DoS-HTTP_Flood	src_pkts[tcp_ack]	10	28	3262	3912	4171	4171	4171
+ciciot2023	DoS-HTTP_Flood	src_pkts[tcp_ack]	60	5	19545	21345	21345	21345	21345
+ciciot2023	DoS-HTTP_Flood	src_pkts[tcp_psh_ack]	1	269	221	357	696	1189	1189
+ciciot2023	DoS-HTTP_Flood	src_pkts[tcp_psh_ack]	10	28	2158	3001	4105	4105	4105
+ciciot2023	DoS-HTTP_Flood	src_pkts[tcp_psh_ack]	60	5	13373	17218	17218	17218	17218
+ciciot2023	DoS-HTTP_Flood	src_pkts[tcp_rst_any]	1	267	162	271	406	506	506
+ciciot2023	DoS-HTTP_Flood	src_pkts[tcp_rst_any]	10	27	1575	2384	3049	3049	3049
+ciciot2023	DoS-HTTP_Flood	src_pkts[tcp_rst_any]	60	5	9720	11872	11872	11872	11872
+ciciot2023	DoS-HTTP_Flood	src_pkts[tcp_syn]	1	269	79	144	477	527	527
+ciciot2023	DoS-HTTP_Flood	src_pkts[tcp_syn]	10	28	818	1499	2202	2202	2202
+ciciot2023	DoS-HTTP_Flood	src_pkts[tcp_syn]	60	5	4802	7719	7719	7719	7719
+ciciot2023	DoS-HTTP_Flood	src_ports[tcp]	1	266	1	1	1	1	1
+ciciot2023	DoS-HTTP_Flood	src_ports[tcp]	10	28	1	1	1	1	1
+ciciot2023	DoS-HTTP_Flood	src_ports[tcp]	60	5	1	1	1	1	1
+ciciot2023	DoS-HTTP_Flood	src_unanswered_cnt	1	208	8	30	119	230	230
+ciciot2023	DoS-HTTP_Flood	src_unanswered_cnt	10	28	80	228	289	289	289
+ciciot2023	DoS-HTTP_Flood	src_unanswered_cnt	60	5	492	944	944	944	944
+ciciot2023	DoS-HTTP_Flood	src_unanswered_pct(>=5 flows)	1	196	38	82	100	100	100
+ciciot2023	DoS-HTTP_Flood	src_unanswered_pct(>=5 flows)	10	28	32	58	72	72	72
+ciciot2023	DoS-HTTP_Flood	src_unanswered_pct(>=5 flows)	60	5	36	60	60	60	60
+ciciot2023	DoS-HTTP_Flood	svc_flows[tcp]	1	266	20	56	207	527	527
+ciciot2023	DoS-HTTP_Flood	svc_flows[tcp]	10	28	242	490	818	818	818
+ciciot2023	DoS-HTTP_Flood	svc_flows[tcp]	60	5	1419	2645	2645	2645	2645
+ciciot2023	DoS-SYN_Flood	arp_reply	1	6	1	2	2	2	2
+ciciot2023	DoS-SYN_Flood	arp_reply	10	2	3	4	4	4	4
+ciciot2023	DoS-SYN_Flood	arp_reply	60	1	7	7	7	7	7
+ciciot2023	DoS-SYN_Flood	arp_who_has_targets	1	30	1	1	3	3	3
+ciciot2023	DoS-SYN_Flood	arp_who_has_targets	10	9	1	4	4	4	4
+ciciot2023	DoS-SYN_Flood	arp_who_has_targets	60	4	2	4	4	4	4
+ciciot2023	DoS-SYN_Flood	dst_flows[tcp]	1	149	1813	3065	11474	13163	13163
+ciciot2023	DoS-SYN_Flood	dst_flows[tcp]	10	16	17668	22293	70317	70317	70317
+ciciot2023	DoS-SYN_Flood	dst_flows[tcp]	60	3	109111	150786	150786	150786	150786
+ciciot2023	DoS-SYN_Flood	dst_pkts[tcp]	1	149	11576	13932	16257	16297	16297
+ciciot2023	DoS-SYN_Flood	dst_pkts[tcp]	10	16	107529	123690	132444	132444	132444
+ciciot2023	DoS-SYN_Flood	dst_pkts[tcp]	60	3	643201	671635	671635	671635	671635
+ciciot2023	DoS-SYN_Flood	dst_pkts[tcp_rst_any]	1	148	1898	2286	2479	2550	2550
+ciciot2023	DoS-SYN_Flood	dst_pkts[tcp_rst_any]	10	16	16756	21146	22389	22389	22389
+ciciot2023	DoS-SYN_Flood	dst_pkts[tcp_rst_any]	60	3	99476	112462	112462	112462	112462
+ciciot2023	DoS-SYN_Flood	dst_pkts[tcp_syn]	1	149	9639	12000	14529	14750	14750
+ciciot2023	DoS-SYN_Flood	dst_pkts[tcp_syn]	10	16	90757	105847	116001	116001	116001
+ciciot2023	DoS-SYN_Flood	dst_pkts[tcp_syn]	60	3	543725	559173	559173	559173	559173
+ciciot2023	DoS-SYN_Flood	dst_pkts[tcp_syn_noopt]	1	149	9639	12000	14529	14750	14750
+ciciot2023	DoS-SYN_Flood	dst_pkts[tcp_syn_noopt]	10	16	90757	105847	116001	116001	116001
+ciciot2023	DoS-SYN_Flood	dst_pkts[tcp_syn_noopt]	60	3	543725	559173	559173	559173	559173
+ciciot2023	DoS-SYN_Flood	dst_pkts[tcp_win512_noopt]	1	149	9639	12000	14529	14750	14750
+ciciot2023	DoS-SYN_Flood	dst_pkts[tcp_win512_noopt]	10	16	90757	105847	116001	116001	116001
+ciciot2023	DoS-SYN_Flood	dst_pkts[tcp_win512_noopt]	60	3	543725	559173	559173	559173	559173
+ciciot2023	DoS-SYN_Flood	src_hosts[tcp]	1	149	1	1	1	1	1
+ciciot2023	DoS-SYN_Flood	src_hosts[tcp]	10	16	1	1	1	1	1
+ciciot2023	DoS-SYN_Flood	src_hosts[tcp]	60	3	1	1	1	1	1
+ciciot2023	DoS-SYN_Flood	src_new_flows[tcp]	1	149	1813	3065	11474	13163	13163
+ciciot2023	DoS-SYN_Flood	src_new_flows[tcp]	10	16	17668	22293	70317	70317	70317
+ciciot2023	DoS-SYN_Flood	src_new_flows[tcp]	60	3	109111	150786	150786	150786	150786
+ciciot2023	DoS-SYN_Flood	src_pkts[tcp]	1	149	11576	13932	16257	16297	16297
+ciciot2023	DoS-SYN_Flood	src_pkts[tcp]	10	16	107529	123690	132444	132444	132444
+ciciot2023	DoS-SYN_Flood	src_pkts[tcp]	60	3	643201	671635	671635	671635	671635
+ciciot2023	DoS-SYN_Flood	src_pkts[tcp_rst_any]	1	148	1898	2286	2479	2550	2550
+ciciot2023	DoS-SYN_Flood	src_pkts[tcp_rst_any]	10	16	16756	21146	22389	22389	22389
+ciciot2023	DoS-SYN_Flood	src_pkts[tcp_rst_any]	60	3	99476	112462	112462	112462	112462
+ciciot2023	DoS-SYN_Flood	src_pkts[tcp_syn]	1	149	9639	12000	14529	14750	14750
+ciciot2023	DoS-SYN_Flood	src_pkts[tcp_syn]	10	16	90757	105847	116001	116001	116001
+ciciot2023	DoS-SYN_Flood	src_pkts[tcp_syn]	60	3	543725	559173	559173	559173	559173
+ciciot2023	DoS-SYN_Flood	src_pkts[tcp_syn_noopt]	1	149	9639	12000	14529	14750	14750
+ciciot2023	DoS-SYN_Flood	src_pkts[tcp_syn_noopt]	10	16	90757	105847	116001	116001	116001
+ciciot2023	DoS-SYN_Flood	src_pkts[tcp_syn_noopt]	60	3	543725	559173	559173	559173	559173
+ciciot2023	DoS-SYN_Flood	src_pkts[tcp_win512_noopt]	1	149	9639	12000	14529	14750	14750
+ciciot2023	DoS-SYN_Flood	src_pkts[tcp_win512_noopt]	10	16	90757	105847	116001	116001	116001
+ciciot2023	DoS-SYN_Flood	src_pkts[tcp_win512_noopt]	60	3	543725	559173	559173	559173	559173
+ciciot2023	DoS-SYN_Flood	src_ports[tcp]	1	149	1	1	1	1	1
+ciciot2023	DoS-SYN_Flood	src_ports[tcp]	10	16	1	1	1	1	1
+ciciot2023	DoS-SYN_Flood	src_ports[tcp]	60	3	1	1	1	1	1
+ciciot2023	DoS-SYN_Flood	src_unanswered_cnt	1	148	1473	2630	9691	11541	11541
+ciciot2023	DoS-SYN_Flood	src_unanswered_cnt	10	16	13837	17894	57487	57487	57487
+ciciot2023	DoS-SYN_Flood	src_unanswered_cnt	60	3	86936	123298	123298	123298	123298
+ciciot2023	DoS-SYN_Flood	src_unanswered_pct(>=5 flows)	1	148	81	87	93	98	98
+ciciot2023	DoS-SYN_Flood	src_unanswered_pct(>=5 flows)	10	16	81	85	88	88	88
+ciciot2023	DoS-SYN_Flood	src_unanswered_pct(>=5 flows)	60	3	79	81	81	81	81
+ciciot2023	DoS-SYN_Flood	svc_flows[tcp]	1	149	1813	3065	11474	13163	13163
+ciciot2023	DoS-SYN_Flood	svc_flows[tcp]	10	16	17668	22293	70317	70317	70317
+ciciot2023	DoS-SYN_Flood	svc_flows[tcp]	60	3	109111	150786	150786	150786	150786
+ciciot2023	DoS-TCP_Flood	arp_reply	1	3	1	1	1	1	1
+ciciot2023	DoS-TCP_Flood	arp_reply	10	2	1	2	2	2	2
+ciciot2023	DoS-TCP_Flood	arp_reply	60	2	1	2	2	2	2
+ciciot2023	DoS-TCP_Flood	arp_who_has_targets	1	101	1	1	3	4	4
+ciciot2023	DoS-TCP_Flood	arp_who_has_targets	10	21	1	4	4	4	4
+ciciot2023	DoS-TCP_Flood	arp_who_has_targets	60	10	1	4	4	4	4
+ciciot2023	DoS-TCP_Flood	dst_pkts[tcp]	1	162	10491	13095	14857	16041	16041
+ciciot2023	DoS-TCP_Flood	dst_pkts[tcp]	10	18	103918	119153	122665	122665	122665
+ciciot2023	DoS-TCP_Flood	dst_pkts[tcp]	60	4	454279	638850	638850	638850	638850
+ciciot2023	DoS-TCP_Flood	dst_pkts[tcp_null]	1	162	10491	13095	14857	16041	16041
+ciciot2023	DoS-TCP_Flood	dst_pkts[tcp_null]	10	18	103918	119153	122665	122665	122665
+ciciot2023	DoS-TCP_Flood	dst_pkts[tcp_null]	60	4	454279	638850	638850	638850	638850
+ciciot2023	DoS-TCP_Flood	dst_pkts[tcp_win512_noopt]	1	162	10491	13095	14857	16041	16041
+ciciot2023	DoS-TCP_Flood	dst_pkts[tcp_win512_noopt]	10	18	103918	119153	122665	122665	122665
+ciciot2023	DoS-TCP_Flood	dst_pkts[tcp_win512_noopt]	60	4	454279	638850	638850	638850	638850
+ciciot2023	DoS-TCP_Flood	src_pkts[tcp]	1	162	10491	13095	14857	16041	16041
+ciciot2023	DoS-TCP_Flood	src_pkts[tcp]	10	18	103918	119153	122665	122665	122665
+ciciot2023	DoS-TCP_Flood	src_pkts[tcp]	60	4	454279	638850	638850	638850	638850
+ciciot2023	DoS-TCP_Flood	src_pkts[tcp_null]	1	162	10491	13095	14857	16041	16041
+ciciot2023	DoS-TCP_Flood	src_pkts[tcp_null]	10	18	103918	119153	122665	122665	122665
+ciciot2023	DoS-TCP_Flood	src_pkts[tcp_null]	60	4	454279	638850	638850	638850	638850
+ciciot2023	DoS-TCP_Flood	src_pkts[tcp_win512_noopt]	1	162	10491	13095	14857	16041	16041
+ciciot2023	DoS-TCP_Flood	src_pkts[tcp_win512_noopt]	10	18	103918	119153	122665	122665	122665
+ciciot2023	DoS-TCP_Flood	src_pkts[tcp_win512_noopt]	60	4	454279	638850	638850	638850	638850
+ciciot2023	DoS-UDP_Flood	arp_reply	1	51	1	1	1	1	1
+ciciot2023	DoS-UDP_Flood	arp_reply	10	12	4	7	7	7	7
+ciciot2023	DoS-UDP_Flood	arp_reply	60	4	9	20	20	20	20
+ciciot2023	DoS-UDP_Flood	arp_who_has_targets	1	41	1	2	2	2	2
+ciciot2023	DoS-UDP_Flood	arp_who_has_targets	10	10	1	2	3	3	3
+ciciot2023	DoS-UDP_Flood	arp_who_has_targets	60	3	2	3	3	3	3
+ciciot2023	DoS-UDP_Flood	dst_flows[udp]	1	9	4068	15917	15917	15917	15917
+ciciot2023	DoS-UDP_Flood	dst_flows[udp]	10	2	2133	63403	63403	63403	63403
+ciciot2023	DoS-UDP_Flood	dst_flows[udp]	60	1	65536	65536	65536	65536	65536
+ciciot2023	DoS-UDP_Flood	dst_pkts[udp]	1	188	11553	14323	15904	15917	15917
+ciciot2023	DoS-UDP_Flood	dst_pkts[udp]	10	20	102565	125296	130795	130795	130795
+ciciot2023	DoS-UDP_Flood	dst_pkts[udp]	60	4	440939	649672	649672	649672	649672
+ciciot2023	DoS-UDP_Flood	dst_pkts[udp_d0]	1	188	11553	14323	15904	15917	15917
+ciciot2023	DoS-UDP_Flood	dst_pkts[udp_d0]	10	20	102565	125296	130795	130795	130795
+ciciot2023	DoS-UDP_Flood	dst_pkts[udp_d0]	60	4	440939	649672	649672	649672	649672
+ciciot2023	DoS-UDP_Flood	src_hosts[udp]	1	9	1	1	1	1	1
+ciciot2023	DoS-UDP_Flood	src_hosts[udp]	10	2	1	1	1	1	1
+ciciot2023	DoS-UDP_Flood	src_hosts[udp]	60	1	1	1	1	1	1
+ciciot2023	DoS-UDP_Flood	src_new_flows[udp]	1	9	4068	15917	15917	15917	15917
+ciciot2023	DoS-UDP_Flood	src_new_flows[udp]	10	2	2133	63403	63403	63403	63403
+ciciot2023	DoS-UDP_Flood	src_new_flows[udp]	60	1	65536	65536	65536	65536	65536
+ciciot2023	DoS-UDP_Flood	src_pkts[udp]	1	188	11553	14323	15904	15917	15917
+ciciot2023	DoS-UDP_Flood	src_pkts[udp]	10	20	102565	125296	130795	130795	130795
+ciciot2023	DoS-UDP_Flood	src_pkts[udp]	60	4	440939	649672	649672	649672	649672
+ciciot2023	DoS-UDP_Flood	src_pkts[udp_d0]	1	188	11553	14323	15904	15917	15917
+ciciot2023	DoS-UDP_Flood	src_pkts[udp_d0]	10	20	102565	125296	130795	130795	130795
+ciciot2023	DoS-UDP_Flood	src_pkts[udp_d0]	60	4	440939	649672	649672	649672	649672
+ciciot2023	DoS-UDP_Flood	src_ports[udp]	1	9	1	1	1	1	1
+ciciot2023	DoS-UDP_Flood	src_ports[udp]	10	2	1	1	1	1	1
+ciciot2023	DoS-UDP_Flood	src_ports[udp]	60	1	1	1	1	1	1
+ciciot2023	DoS-UDP_Flood	svc_flows[udp]	1	9	4068	15917	15917	15917	15917
+ciciot2023	DoS-UDP_Flood	svc_flows[udp]	10	2	2133	63403	63403	63403	63403
+ciciot2023	DoS-UDP_Flood	svc_flows[udp]	60	1	65536	65536	65536	65536	65536
+ciciot2023	MITM-ArpSpoofing	arp_reply	1	36	1	1	2	2	2
+ciciot2023	MITM-ArpSpoofing	arp_reply	10	29	1	3	3	3	3
+ciciot2023	MITM-ArpSpoofing	arp_reply	60	5	7	10	10	10	10
+ciciot2023	MITM-ArpSpoofing	arp_who_has_targets	1	5	1	2	2	2	2
+ciciot2023	MITM-ArpSpoofing	arp_who_has_targets	10	5	1	2	2	2	2
+ciciot2023	MITM-ArpSpoofing	arp_who_has_targets	60	4	1	3	3	3	3
+ciciot2023	Mirai-greeth_flood	arp_who_has_targets	1	60	1	1	1	1	1
+ciciot2023	Mirai-greeth_flood	arp_who_has_targets	10	20	1	1	2	2	2
+ciciot2023	Mirai-greeth_flood	arp_who_has_targets	60	11	1	1	2	2	2
+ciciot2023	Mirai-greeth_flood	dst_pkts[gre]	1	40	4574	5404	5667	5667	5667
+ciciot2023	Mirai-greeth_flood	dst_pkts[gre]	10	5	44304	48546	48546	48546	48546
+ciciot2023	Mirai-greeth_flood	dst_pkts[gre]	60	2	79783	105713	105713	105713	105713
+ciciot2023	Mirai-greeth_flood	src_pkts[gre]	1	222	752	1673	2203	2371	2371
+ciciot2023	Mirai-greeth_flood	src_pkts[gre]	10	33	5634	10232	12434	12434	12434
+ciciot2023	Mirai-greeth_flood	src_pkts[gre]	60	14	12820	20331	21473	21473	21473
+ciciot2023	Mirai-greip_flood	arp_reply	1	7	1	3	3	3	3
+ciciot2023	Mirai-greip_flood	arp_reply	10	3	3	4	4	4	4
+ciciot2023	Mirai-greip_flood	arp_reply	60	2	4	6	6	6	6
+ciciot2023	Mirai-greip_flood	arp_who_has_targets	1	198	1	1	3	4	4
+ciciot2023	Mirai-greip_flood	arp_who_has_targets	10	62	1	2	4	4	4
+ciciot2023	Mirai-greip_flood	arp_who_has_targets	60	28	1	4	5	5	5
+ciciot2023	Mirai-greip_flood	dst_pkts[gre]	1	208	836	2950	4222	4873	4873
+ciciot2023	Mirai-greip_flood	dst_pkts[gre]	10	22	7599	22144	36252	36252	36252
+ciciot2023	Mirai-greip_flood	dst_pkts[gre]	60	5	45069	106065	106065	106065	106065
+ciciot2023	Mirai-greip_flood	src_pkts[gre]	1	1140	95	632	1433	2494	2539
+ciciot2023	Mirai-greip_flood	src_pkts[gre]	10	145	1041	4569	7768	8024	8024
+ciciot2023	Mirai-greip_flood	src_pkts[gre]	60	34	4898	16754	28712	28712	28712
+ciciot2023	Mirai-udpplain	arp_reply	1	4	1	1	1	1	1
+ciciot2023	Mirai-udpplain	arp_reply	10	2	1	3	3	3	3
+ciciot2023	Mirai-udpplain	arp_reply	60	2	1	3	3	3	3
+ciciot2023	Mirai-udpplain	arp_who_has_targets	1	121	1	1	2	3	3
+ciciot2023	Mirai-udpplain	arp_who_has_targets	10	26	1	1	3	3	3
+ciciot2023	Mirai-udpplain	arp_who_has_targets	60	11	1	1	3	3	3
+ciciot2023	Mirai-udpplain	dst_flows[udp]	1	7	1	1	1	1	1
+ciciot2023	Mirai-udpplain	dst_flows[udp]	10	7	1	1	1	1	1
+ciciot2023	Mirai-udpplain	dst_flows[udp]	60	7	1	1	1	1	1
+ciciot2023	Mirai-udpplain	dst_pkts[udp]	1	60	4650	5276	5542	5542	5542
+ciciot2023	Mirai-udpplain	dst_pkts[udp]	10	7	46474	49256	49256	49256	49256
+ciciot2023	Mirai-udpplain	dst_pkts[udp]	60	2	72090	200986	200986	200986	200986
+ciciot2023	Mirai-udpplain	dst_pkts[udp_d512]	1	60	4650	5276	5542	5542	5542
+ciciot2023	Mirai-udpplain	dst_pkts[udp_d512]	10	7	46474	49256	49256	49256	49256
+ciciot2023	Mirai-udpplain	dst_pkts[udp_d512]	60	2	72090	200986	200986	200986	200986
+ciciot2023	Mirai-udpplain	src_hosts[udp]	1	7	1	1	1	1	1
+ciciot2023	Mirai-udpplain	src_hosts[udp]	10	7	1	1	1	1	1
+ciciot2023	Mirai-udpplain	src_hosts[udp]	60	7	1	1	1	1	1
+ciciot2023	Mirai-udpplain	src_new_flows[udp]	1	7	1	1	1	1	1
+ciciot2023	Mirai-udpplain	src_new_flows[udp]	10	7	1	1	1	1	1
+ciciot2023	Mirai-udpplain	src_new_flows[udp]	60	7	1	1	1	1	1
+ciciot2023	Mirai-udpplain	src_pkts[udp]	1	311	725	1765	2768	3474	3474
+ciciot2023	Mirai-udpplain	src_pkts[udp]	10	43	6223	10441	14171	14171	14171
+ciciot2023	Mirai-udpplain	src_pkts[udp]	60	13	21902	36848	36885	36885	36885
+ciciot2023	Mirai-udpplain	src_pkts[udp_d512]	1	311	725	1765	2768	3474	3474
+ciciot2023	Mirai-udpplain	src_pkts[udp_d512]	10	43	6223	10441	14171	14171	14171
+ciciot2023	Mirai-udpplain	src_pkts[udp_d512]	60	13	21902	36848	36885	36885	36885
+ciciot2023	Mirai-udpplain	src_ports[udp]	1	7	1	1	1	1	1
+ciciot2023	Mirai-udpplain	src_ports[udp]	10	7	1	1	1	1	1
+ciciot2023	Mirai-udpplain	src_ports[udp]	60	7	1	1	1	1	1
+ciciot2023	Mirai-udpplain	svc_flows[udp]	1	7	1	1	1	1	1
+ciciot2023	Mirai-udpplain	svc_flows[udp]	10	7	1	1	1	1	1
+ciciot2023	Mirai-udpplain	svc_flows[udp]	60	7	1	1	1	1	1
+ciciot2023	Recon-HostDiscovery	arp_reply	1	1140	2	4	9	39	39
+ciciot2023	Recon-HostDiscovery	arp_reply	10	483	1	17	29	51	51
+ciciot2023	Recon-HostDiscovery	arp_reply	60	248	2	47	117	125	125
+ciciot2023	Recon-HostDiscovery	arp_who_has_targets	1	1374	1	6	48	144	158
+ciciot2023	Recon-HostDiscovery	arp_who_has_targets	10	665	1	13	56	255	255
+ciciot2023	Recon-HostDiscovery	arp_who_has_targets	60	283	2	7	255	255	255
+ciciot2023	Recon-HostDiscovery	dst_flows[tcp]	1	261579	1	1	3	4	8
+ciciot2023	Recon-HostDiscovery	dst_flows[tcp]	10	244471	1	2	3	7	10
+ciciot2023	Recon-HostDiscovery	dst_flows[tcp]	60	238425	1	2	4	7	44
+ciciot2023	Recon-HostDiscovery	dst_pkts[tcp]	1	74644	3	8	18	90	1003
+ciciot2023	Recon-HostDiscovery	dst_pkts[tcp]	10	9394	24	58	146	490	1216
+ciciot2023	Recon-HostDiscovery	dst_pkts[tcp]	60	1862	138	270	735	1736	2000
+ciciot2023	Recon-HostDiscovery	dst_pkts[tcp_rst_any]	1	1301	1	1	2	2	3
+ciciot2023	Recon-HostDiscovery	dst_pkts[tcp_rst_any]	10	495	1	6	8	9	9
+ciciot2023	Recon-HostDiscovery	dst_pkts[tcp_rst_any]	60	288	1	20	38	38	38
+ciciot2023	Recon-HostDiscovery	dst_pkts[tcp_syn]	1	74641	3	8	18	90	1000
+ciciot2023	Recon-HostDiscovery	dst_pkts[tcp_syn]	10	9393	24	57	143	490	1216
+ciciot2023	Recon-HostDiscovery	dst_pkts[tcp_syn]	60	1861	138	270	735	1736	2000
+ciciot2023	Recon-HostDiscovery	dst_pkts[tcp_syn_nmap(win1024,mss_only)]	1	74641	3	8	18	90	1000
+ciciot2023	Recon-HostDiscovery	dst_pkts[tcp_syn_nmap(win1024,mss_only)]	10	9393	24	57	143	490	1216
+ciciot2023	Recon-HostDiscovery	dst_pkts[tcp_syn_nmap(win1024,mss_only)]	60	1861	138	270	735	1736	2000
+ciciot2023	Recon-HostDiscovery	src_hosts[tcp]	1	134977	1	4	8	18	56
+ciciot2023	Recon-HostDiscovery	src_hosts[tcp]	10	41853	1	17	39	56	56
+ciciot2023	Recon-HostDiscovery	src_hosts[tcp]	60	18597	2	50	56	58	58
+ciciot2023	Recon-HostDiscovery	src_new_flows[tcp]	1	9628	1	106	417	581	1010
+ciciot2023	Recon-HostDiscovery	src_new_flows[tcp]	10	1002	10	1201	3522	4016	4755
+ciciot2023	Recon-HostDiscovery	src_new_flows[tcp]	60	169	63	9156	16491	18525	18525
+ciciot2023	Recon-HostDiscovery	src_pkts[tcp]	1	9628	1	107	417	583	1013
+ciciot2023	Recon-HostDiscovery	src_pkts[tcp]	10	1002	10	1204	3539	4021	4768
+ciciot2023	Recon-HostDiscovery	src_pkts[tcp]	60	169	63	9202	16580	18594	18594
+ciciot2023	Recon-HostDiscovery	src_pkts[tcp_rst_any]	1	867	1	2	6	17	17
+ciciot2023	Recon-HostDiscovery	src_pkts[tcp_rst_any]	10	152	8	16	31	39	39
+ciciot2023	Recon-HostDiscovery	src_pkts[tcp_rst_any]	60	32	38	77	89	89	89
+ciciot2023	Recon-HostDiscovery	src_pkts[tcp_syn]	1	9628	1	106	417	581	1010
+ciciot2023	Recon-HostDiscovery	src_pkts[tcp_syn]	10	1002	10	1201	3522	4016	4755
+ciciot2023	Recon-HostDiscovery	src_pkts[tcp_syn]	60	169	63	9156	16491	18525	18525
+ciciot2023	Recon-HostDiscovery	src_pkts[tcp_syn_nmap(win1024,mss_only)]	1	9628	1	106	417	581	1010
+ciciot2023	Recon-HostDiscovery	src_pkts[tcp_syn_nmap(win1024,mss_only)]	10	1002	10	1201	3522	4016	4755
+ciciot2023	Recon-HostDiscovery	src_pkts[tcp_syn_nmap(win1024,mss_only)]	60	169	63	9156	16491	18525	18525
+ciciot2023	Recon-HostDiscovery	src_ports[tcp]	1	74641	3	7	11	89	1000
+ciciot2023	Recon-HostDiscovery	src_ports[tcp]	10	9393	22	50	82	382	1000
+ciciot2023	Recon-HostDiscovery	src_ports[tcp]	60	1861	127	234	329	1000	1000
+ciciot2023	Recon-HostDiscovery	src_refused_cnt	1	1740	8	19	39	128	299
+ciciot2023	Recon-HostDiscovery	src_refused_cnt	10	366	3	130	209	420	420
+ciciot2023	Recon-HostDiscovery	src_refused_cnt	60	143	2	584	871	1075	1075
+ciciot2023	Recon-HostDiscovery	src_unanswered_cnt	1	9393	1	101	404	555	1010
+ciciot2023	Recon-HostDiscovery	src_unanswered_cnt	10	991	10	1091	3517	4625	4625
+ciciot2023	Recon-HostDiscovery	src_unanswered_cnt	60	168	61	8492	15876	17647	17647
+ciciot2023	Recon-HostDiscovery	src_unanswered_pct(>=5 flows)	1	1653	95	100	100	100	100
+ciciot2023	Recon-HostDiscovery	src_unanswered_pct(>=5 flows)	10	989	100	100	100	100	100
+ciciot2023	Recon-HostDiscovery	src_unanswered_pct(>=5 flows)	60	168	96	100	100	100	100
+ciciot2023	Recon-HostDiscovery	svc_flows[tcp]	1	261579	1	1	3	4	8
+ciciot2023	Recon-HostDiscovery	svc_flows[tcp]	10	244471	1	2	3	7	10
+ciciot2023	Recon-HostDiscovery	svc_flows[tcp]	60	238425	1	2	4	7	44
+ciciot2023	Recon-OSScan	arp_reply	1	26	1	7	24	24	24
+ciciot2023	Recon-OSScan	arp_reply	10	25	1	9	24	24	24
+ciciot2023	Recon-OSScan	arp_reply	60	22	1	9	24	24	24
+ciciot2023	Recon-OSScan	arp_who_has_targets	1	121	1	1	1	1	1
+ciciot2023	Recon-OSScan	arp_who_has_targets	10	90	1	1	1	1	1
+ciciot2023	Recon-OSScan	arp_who_has_targets	60	59	1	1	2	2	2
+ciciot2023	Recon-OSScan	dst_flows[tcp]	1	54492	1	1	3	7	15
+ciciot2023	Recon-OSScan	dst_flows[tcp]	10	50735	1	2	3	8	45
+ciciot2023	Recon-OSScan	dst_flows[tcp]	60	33729	2	3	3	8	112
+ciciot2023	Recon-OSScan	dst_flows[udp]	1	47	1	1	1	1	1
+ciciot2023	Recon-OSScan	dst_flows[udp]	10	47	1	1	1	1	1
+ciciot2023	Recon-OSScan	dst_flows[udp]	60	47	1	1	1	1	1
+ciciot2023	Recon-OSScan	dst_pkts[icmp]	1	139	2	2	8	8	8
+ciciot2023	Recon-OSScan	dst_pkts[icmp]	10	67	4	8	16	16	16
+ciciot2023	Recon-OSScan	dst_pkts[icmp]	60	32	10	16	32	32	32
+ciciot2023	Recon-OSScan	dst_pkts[icmp_echo]	1	139	2	2	8	8	8
+ciciot2023	Recon-OSScan	dst_pkts[icmp_echo]	10	67	4	8	16	16	16
+ciciot2023	Recon-OSScan	dst_pkts[icmp_echo]	60	32	10	16	32	32	32
+ciciot2023	Recon-OSScan	dst_pkts[tcp]	1	802	20	185	972	1014	1014
+ciciot2023	Recon-OSScan	dst_pkts[tcp]	10	134	243	1100	2024	2357	2357
+ciciot2023	Recon-OSScan	dst_pkts[tcp]	60	42	1228	2543	3019	3019	3019
+ciciot2023	Recon-OSScan	dst_pkts[tcp_ack]	1	146	2	2	5	7	7
+ciciot2023	Recon-OSScan	dst_pkts[tcp_ack]	10	70	2	8	14	14	14
+ciciot2023	Recon-OSScan	dst_pkts[tcp_ack]	60	35	8	13	32	32	32
+ciciot2023	Recon-OSScan	dst_pkts[tcp_null]	1	160	3	4	4	4	4
+ciciot2023	Recon-OSScan	dst_pkts[tcp_null]	10	58	4	15	16	16	16
+ciciot2023	Recon-OSScan	dst_pkts[tcp_null]	60	29	20	20	40	40	40
+ciciot2023	Recon-OSScan	dst_pkts[tcp_rst_any]	1	231	4	8	17	23	23
+ciciot2023	Recon-OSScan	dst_pkts[tcp_rst_any]	10	78	9	29	55	55	55
+ciciot2023	Recon-OSScan	dst_pkts[tcp_rst_any]	60	31	35	55	73	73	73
+ciciot2023	Recon-OSScan	dst_pkts[tcp_syn]	1	769	20	186	980	1006	1006
+ciciot2023	Recon-OSScan	dst_pkts[tcp_syn]	10	133	243	1069	2001	2356	2356
+ciciot2023	Recon-OSScan	dst_pkts[tcp_syn]	60	41	1157	2466	3007	3007	3007
+ciciot2023	Recon-OSScan	dst_pkts[tcp_syn_nmap(win1024,mss_only)]	1	582	25	253	990	1000	1000
+ciciot2023	Recon-OSScan	dst_pkts[tcp_syn_nmap(win1024,mss_only)]	10	105	329	1077	1992	2356	2356
+ciciot2023	Recon-OSScan	dst_pkts[tcp_syn_nmap(win1024,mss_only)]	60	39	1197	2454	3001	3001	3001
+ciciot2023	Recon-OSScan	dst_pkts[tcp_xmas_like(FIN+PSH+URG)]	1	163	2	5	8	8	8
+ciciot2023	Recon-OSScan	dst_pkts[tcp_xmas_like(FIN+PSH+URG)]	10	70	5	10	32	32	32
+ciciot2023	Recon-OSScan	dst_pkts[tcp_xmas_like(FIN+PSH+URG)]	60	34	10	16	56	56	56
+ciciot2023	Recon-OSScan	dst_pkts[udp]	1	140	1	2	4	4	4
+ciciot2023	Recon-OSScan	dst_pkts[udp]	10	69	2	5	8	8	8
+ciciot2023	Recon-OSScan	dst_pkts[udp]	60	33	5	8	16	16	16
+ciciot2023	Recon-OSScan	src_hosts[icmp]	1	30	1	1	1	1	1
+ciciot2023	Recon-OSScan	src_hosts[icmp]	10	30	1	1	1	1	1
+ciciot2023	Recon-OSScan	src_hosts[icmp]	60	30	1	1	1	1	1
+ciciot2023	Recon-OSScan	src_hosts[tcp]	1	54492	1	1	1	1	1
+ciciot2023	Recon-OSScan	src_hosts[tcp]	10	50735	1	1	1	1	1
+ciciot2023	Recon-OSScan	src_hosts[tcp]	60	33729	1	1	1	1	1
+ciciot2023	Recon-OSScan	src_hosts[udp]	1	47	1	1	1	1	1
+ciciot2023	Recon-OSScan	src_hosts[udp]	10	47	1	1	1	1	1
+ciciot2023	Recon-OSScan	src_hosts[udp]	60	47	1	1	1	1	1
+ciciot2023	Recon-OSScan	src_new_flows[icmp]	1	30	1	1	1	1	1
+ciciot2023	Recon-OSScan	src_new_flows[icmp]	10	30	1	1	1	1	1
+ciciot2023	Recon-OSScan	src_new_flows[icmp]	60	30	1	1	1	1	1
+ciciot2023	Recon-OSScan	src_new_flows[tcp]	1	775	20	185	980	1006	1006
+ciciot2023	Recon-OSScan	src_new_flows[tcp]	10	133	243	1071	2002	2356	2356
+ciciot2023	Recon-OSScan	src_new_flows[tcp]	60	41	1163	2461	3007	3007	3007
+ciciot2023	Recon-OSScan	src_new_flows[udp]	1	47	1	1	1	1	1
+ciciot2023	Recon-OSScan	src_new_flows[udp]	10	46	1	1	2	2	2
+ciciot2023	Recon-OSScan	src_new_flows[udp]	60	32	1	2	3	3	3
+ciciot2023	Recon-OSScan	src_pkts[icmp]	1	139	2	2	8	8	8
+ciciot2023	Recon-OSScan	src_pkts[icmp]	10	67	4	8	16	16	16
+ciciot2023	Recon-OSScan	src_pkts[icmp]	60	32	10	16	32	32	32
+ciciot2023	Recon-OSScan	src_pkts[icmp_echo]	1	139	2	2	8	8	8
+ciciot2023	Recon-OSScan	src_pkts[icmp_echo]	10	67	4	8	16	16	16
+ciciot2023	Recon-OSScan	src_pkts[icmp_echo]	60	32	10	16	32	32	32
+ciciot2023	Recon-OSScan	src_pkts[tcp]	1	802	20	185	972	1014	1014
+ciciot2023	Recon-OSScan	src_pkts[tcp]	10	134	243	1100	2024	2357	2357
+ciciot2023	Recon-OSScan	src_pkts[tcp]	60	42	1228	2543	3019	3019	3019
+ciciot2023	Recon-OSScan	src_pkts[tcp_ack]	1	146	2	2	5	7	7
+ciciot2023	Recon-OSScan	src_pkts[tcp_ack]	10	70	2	8	14	14	14
+ciciot2023	Recon-OSScan	src_pkts[tcp_ack]	60	35	8	13	32	32	32
+ciciot2023	Recon-OSScan	src_pkts[tcp_null]	1	160	3	4	4	4	4
+ciciot2023	Recon-OSScan	src_pkts[tcp_null]	10	58	4	15	16	16	16
+ciciot2023	Recon-OSScan	src_pkts[tcp_null]	60	29	20	20	40	40	40
+ciciot2023	Recon-OSScan	src_pkts[tcp_rst_any]	1	231	4	8	17	23	23
+ciciot2023	Recon-OSScan	src_pkts[tcp_rst_any]	10	78	9	29	55	55	55
+ciciot2023	Recon-OSScan	src_pkts[tcp_rst_any]	60	31	35	55	73	73	73
+ciciot2023	Recon-OSScan	src_pkts[tcp_syn]	1	769	20	186	980	1006	1006
+ciciot2023	Recon-OSScan	src_pkts[tcp_syn]	10	133	243	1069	2001	2356	2356
+ciciot2023	Recon-OSScan	src_pkts[tcp_syn]	60	41	1157	2466	3007	3007	3007
+ciciot2023	Recon-OSScan	src_pkts[tcp_syn_nmap(win1024,mss_only)]	1	582	25	253	990	1000	1000
+ciciot2023	Recon-OSScan	src_pkts[tcp_syn_nmap(win1024,mss_only)]	10	105	329	1077	1992	2356	2356
+ciciot2023	Recon-OSScan	src_pkts[tcp_syn_nmap(win1024,mss_only)]	60	39	1197	2454	3001	3001	3001
+ciciot2023	Recon-OSScan	src_pkts[tcp_xmas_like(FIN+PSH+URG)]	1	163	2	5	8	8	8
+ciciot2023	Recon-OSScan	src_pkts[tcp_xmas_like(FIN+PSH+URG)]	10	70	5	10	32	32	32
+ciciot2023	Recon-OSScan	src_pkts[tcp_xmas_like(FIN+PSH+URG)]	60	34	10	16	56	56	56
+ciciot2023	Recon-OSScan	src_pkts[udp]	1	140	1	2	4	4	4
+ciciot2023	Recon-OSScan	src_pkts[udp]	10	69	2	5	8	8	8
+ciciot2023	Recon-OSScan	src_pkts[udp]	60	33	5	8	16	16	16
+ciciot2023	Recon-OSScan	src_ports[tcp]	1	775	12	179	972	1000	1000
+ciciot2023	Recon-OSScan	src_ports[tcp]	10	133	157	1000	1000	1001	1001
+ciciot2023	Recon-OSScan	src_ports[tcp]	60	41	1000	1000	1002	1002	1002
+ciciot2023	Recon-OSScan	src_ports[udp]	1	47	1	1	1	1	1
+ciciot2023	Recon-OSScan	src_ports[udp]	10	46	1	1	2	2	2
+ciciot2023	Recon-OSScan	src_ports[udp]	60	32	1	2	3	3	3
+ciciot2023	Recon-OSScan	src_refused_cnt	1	404	3	265	995	999	999
+ciciot2023	Recon-OSScan	src_refused_cnt	10	101	92	1002	1086	1098	1098
+ciciot2023	Recon-OSScan	src_refused_cnt	60	35	845	2077	3007	3007	3007
+ciciot2023	Recon-OSScan	src_unanswered_cnt	1	617	20	91	392	826	826
+ciciot2023	Recon-OSScan	src_unanswered_cnt	10	120	35	622	1997	2321	2321
+ciciot2023	Recon-OSScan	src_unanswered_cnt	60	38	267	1950	2878	2878	2878
+ciciot2023	Recon-OSScan	src_unanswered_pct(>=5 flows)	1	483	95	100	100	100	100
+ciciot2023	Recon-OSScan	src_unanswered_pct(>=5 flows)	10	117	68	100	100	100	100
+ciciot2023	Recon-OSScan	src_unanswered_pct(>=5 flows)	60	37	54	100	100	100	100
+ciciot2023	Recon-OSScan	svc_flows[tcp]	1	54492	1	1	3	7	15
+ciciot2023	Recon-OSScan	svc_flows[tcp]	10	50735	1	2	3	8	45
+ciciot2023	Recon-OSScan	svc_flows[tcp]	60	33729	2	3	3	8	112
+ciciot2023	Recon-OSScan	svc_flows[udp]	1	47	1	1	1	1	1
+ciciot2023	Recon-OSScan	svc_flows[udp]	10	47	1	1	1	1	1
+ciciot2023	Recon-OSScan	svc_flows[udp]	60	47	1	1	1	1	1
+ciciot2023	Recon-PingSweep	arp_reply	1	12	1	1	2	2	2
+ciciot2023	Recon-PingSweep	arp_reply	10	12	1	1	2	2	2
+ciciot2023	Recon-PingSweep	arp_reply	60	9	1	2	2	2	2
+ciciot2023	Recon-PingSweep	arp_who_has_targets	1	23	29	145	183	183	183
+ciciot2023	Recon-PingSweep	arp_who_has_targets	10	5	215	255	255	255	255
+ciciot2023	Recon-PingSweep	arp_who_has_targets	60	2	255	255	255	255	255
+ciciot2023	Recon-PortScan	arp_reply	1	28	1	2	18	18	18
+ciciot2023	Recon-PortScan	arp_reply	10	28	1	2	18	18	18
+ciciot2023	Recon-PortScan	arp_reply	60	27	1	2	18	18	18
+ciciot2023	Recon-PortScan	arp_who_has_targets	1	163	1	1	3	3	3
+ciciot2023	Recon-PortScan	arp_who_has_targets	10	111	1	1	4	4	4
+ciciot2023	Recon-PortScan	arp_who_has_targets	60	63	1	1	4	4	4
+ciciot2023	Recon-PortScan	dst_flows[tcp]	1	75222	1	1	2	3	4
+ciciot2023	Recon-PortScan	dst_flows[tcp]	10	67593	1	2	3	3	6
+ciciot2023	Recon-PortScan	dst_flows[tcp]	60	33300	2	4	6	9	21
+ciciot2023	Recon-PortScan	dst_pkts[tcp]	1	732	25	318	1001	1005	1005
+ciciot2023	Recon-PortScan	dst_pkts[tcp]	10	130	561	1099	2012	2078	2078
+ciciot2023	Recon-PortScan	dst_pkts[tcp]	60	41	2120	3469	6065	6065	6065
+ciciot2023	Recon-PortScan	dst_pkts[tcp_rst_any]	1	85	1	3	5	5	5
+ciciot2023	Recon-PortScan	dst_pkts[tcp_rst_any]	10	55	1	5	10	10	10
+ciciot2023	Recon-PortScan	dst_pkts[tcp_rst_any]	60	24	2	14	23	23	23
+ciciot2023	Recon-PortScan	dst_pkts[tcp_syn]	1	728	25	324	1000	1001	1001
+ciciot2023	Recon-PortScan	dst_pkts[tcp_syn]	10	130	561	1098	2007	2078	2078
+ciciot2023	Recon-PortScan	dst_pkts[tcp_syn]	60	41	2118	3465	6065	6065	6065
+ciciot2023	Recon-PortScan	dst_pkts[tcp_syn_nmap(win1024,mss_only)]	1	728	25	324	1000	1001	1001
+ciciot2023	Recon-PortScan	dst_pkts[tcp_syn_nmap(win1024,mss_only)]	10	130	561	1098	2007	2078	2078
+ciciot2023	Recon-PortScan	dst_pkts[tcp_syn_nmap(win1024,mss_only)]	60	41	2118	3465	6065	6065	6065
+ciciot2023	Recon-PortScan	src_hosts[tcp]	1	75222	1	1	1	1	1
+ciciot2023	Recon-PortScan	src_hosts[tcp]	10	67593	1	1	1	1	1
+ciciot2023	Recon-PortScan	src_hosts[tcp]	60	33140	1	1	1	2	2
+ciciot2023	Recon-PortScan	src_new_flows[tcp]	1	728	25	324	1000	1001	1001
+ciciot2023	Recon-PortScan	src_new_flows[tcp]	10	130	561	1098	2007	2078	2078
+ciciot2023	Recon-PortScan	src_new_flows[tcp]	60	40	2118	3465	6065	6065	6065
+ciciot2023	Recon-PortScan	src_pkts[tcp]	1	732	25	318	1001	1005	1005
+ciciot2023	Recon-PortScan	src_pkts[tcp]	10	130	561	1099	2012	2078	2078
+ciciot2023	Recon-PortScan	src_pkts[tcp]	60	40	2120	3469	6065	6065	6065
+ciciot2023	Recon-PortScan	src_pkts[tcp_rst_any]	1	85	1	3	5	5	5
+ciciot2023	Recon-PortScan	src_pkts[tcp_rst_any]	10	55	1	5	10	10	10
+ciciot2023	Recon-PortScan	src_pkts[tcp_rst_any]	60	24	2	14	23	23	23
+ciciot2023	Recon-PortScan	src_pkts[tcp_syn]	1	728	25	324	1000	1001	1001
+ciciot2023	Recon-PortScan	src_pkts[tcp_syn]	10	130	561	1098	2007	2078	2078
+ciciot2023	Recon-PortScan	src_pkts[tcp_syn]	60	40	2118	3465	6065	6065	6065
+ciciot2023	Recon-PortScan	src_pkts[tcp_syn_nmap(win1024,mss_only)]	1	728	25	324	1000	1001	1001
+ciciot2023	Recon-PortScan	src_pkts[tcp_syn_nmap(win1024,mss_only)]	10	130	561	1098	2007	2078	2078
+ciciot2023	Recon-PortScan	src_pkts[tcp_syn_nmap(win1024,mss_only)]	60	40	2118	3465	6065	6065	6065
+ciciot2023	Recon-PortScan	src_ports[tcp]	1	728	25	276	1000	1000	1000
+ciciot2023	Recon-PortScan	src_ports[tcp]	10	130	419	1000	1000	1000	1000
+ciciot2023	Recon-PortScan	src_ports[tcp]	60	41	1000	1000	1000	1000	1000
+ciciot2023	Recon-PortScan	src_refused_cnt	1	340	30	526	999	1001	1001
+ciciot2023	Recon-PortScan	src_refused_cnt	10	97	243	1084	1993	1993	1993
+ciciot2023	Recon-PortScan	src_refused_cnt	60	34	993	3154	4155	4155	4155
+ciciot2023	Recon-PortScan	src_unanswered_cnt	1	627	15	129	396	806	806
+ciciot2023	Recon-PortScan	src_unanswered_cnt	10	104	110	783	1986	2043	2043
+ciciot2023	Recon-PortScan	src_unanswered_cnt	60	31	380	1782	5961	5961	5961
+ciciot2023	Recon-PortScan	src_unanswered_pct(>=5 flows)	1	494	99	100	100	100	100
+ciciot2023	Recon-PortScan	src_unanswered_pct(>=5 flows)	10	104	89	100	100	100	100
+ciciot2023	Recon-PortScan	src_unanswered_pct(>=5 flows)	60	31	77	100	100	100	100
+ciciot2023	Recon-PortScan	svc_flows[tcp]	1	75222	1	1	2	3	4
+ciciot2023	Recon-PortScan	svc_flows[tcp]	10	67593	1	2	3	3	6
+ciciot2023	Recon-PortScan	svc_flows[tcp]	60	33300	2	4	6	9	21
+ciciot2023	SqlInjection	arp_reply	1	8	1	1	1	1	1
+ciciot2023	SqlInjection	arp_reply	10	4	2	2	2	2	2
+ciciot2023	SqlInjection	arp_reply	60	4	2	2	2	2	2
+ciciot2023	SqlInjection	arp_who_has_targets	1	4	1	1	1	1	1
+ciciot2023	SqlInjection	arp_who_has_targets	10	4	1	1	1	1	1
+ciciot2023	SqlInjection	arp_who_has_targets	60	4	1	1	1	1	1
+ciciot2023	SqlInjection	dst_flows[tcp]	1	34	2	15	34	34	34
+ciciot2023	SqlInjection	dst_flows[tcp]	10	22	2	19	54	54	54
+ciciot2023	SqlInjection	dst_flows[tcp]	60	8	4	84	84	84	84
+ciciot2023	SqlInjection	dst_pkts[http_req_pkt]	1	36	2	15	34	34	34
+ciciot2023	SqlInjection	dst_pkts[http_req_pkt]	10	22	2	19	53	53	53
+ciciot2023	SqlInjection	dst_pkts[http_req_pkt]	60	8	4	82	82	82	82
+ciciot2023	SqlInjection	dst_pkts[tcp]	1	55	6	60	168	168	168
+ciciot2023	SqlInjection	dst_pkts[tcp]	10	28	10	105	271	271	271
+ciciot2023	SqlInjection	dst_pkts[tcp]	60	8	27	478	478	478	478
+ciciot2023	SqlInjection	dst_pkts[tcp_ack]	1	55	3	28	67	67	67
+ciciot2023	SqlInjection	dst_pkts[tcp_ack]	10	28	5	50	110	110	110
+ciciot2023	SqlInjection	dst_pkts[tcp_ack]	60	8	15	226	226	226	226
+ciciot2023	SqlInjection	dst_pkts[tcp_psh_ack]	1	36	2	15	34	34	34
+ciciot2023	SqlInjection	dst_pkts[tcp_psh_ack]	10	22	2	19	53	53	53
+ciciot2023	SqlInjection	dst_pkts[tcp_psh_ack]	60	8	4	82	82	82	82
+ciciot2023	SqlInjection	dst_pkts[tcp_rst_any]	1	1	3	3	3	3	3
+ciciot2023	SqlInjection	dst_pkts[tcp_rst_any]	10	1	3	3	3	3	3
+ciciot2023	SqlInjection	dst_pkts[tcp_rst_any]	60	1	3	3	3	3	3
+ciciot2023	SqlInjection	dst_pkts[tcp_syn]	1	34	2	15	34	34	34
+ciciot2023	SqlInjection	dst_pkts[tcp_syn]	10	22	2	19	54	54	54
+ciciot2023	SqlInjection	dst_pkts[tcp_syn]	60	8	4	84	84	84	84
+ciciot2023	SqlInjection	src_hosts[tcp]	1	34	1	1	1	1	1
+ciciot2023	SqlInjection	src_hosts[tcp]	10	22	1	1	1	1	1
+ciciot2023	SqlInjection	src_hosts[tcp]	60	8	1	1	1	1	1
+ciciot2023	SqlInjection	src_new_flows[tcp]	1	34	2	15	34	34	34
+ciciot2023	SqlInjection	src_new_flows[tcp]	10	22	2	19	54	54	54
+ciciot2023	SqlInjection	src_new_flows[tcp]	60	8	4	84	84	84	84
+ciciot2023	SqlInjection	src_pkts[http_req_pkt]	1	36	2	15	34	34	34
+ciciot2023	SqlInjection	src_pkts[http_req_pkt]	10	22	2	19	53	53	53
+ciciot2023	SqlInjection	src_pkts[http_req_pkt]	60	8	4	82	82	82	82
+ciciot2023	SqlInjection	src_pkts[tcp]	1	55	6	60	168	168	168
+ciciot2023	SqlInjection	src_pkts[tcp]	10	28	10	105	271	271	271
+ciciot2023	SqlInjection	src_pkts[tcp]	60	8	27	478	478	478	478
+ciciot2023	SqlInjection	src_pkts[tcp_ack]	1	55	3	28	67	67	67
+ciciot2023	SqlInjection	src_pkts[tcp_ack]	10	28	5	50	110	110	110
+ciciot2023	SqlInjection	src_pkts[tcp_ack]	60	8	15	226	226	226	226
+ciciot2023	SqlInjection	src_pkts[tcp_psh_ack]	1	36	2	15	34	34	34
+ciciot2023	SqlInjection	src_pkts[tcp_psh_ack]	10	22	2	19	53	53	53
+ciciot2023	SqlInjection	src_pkts[tcp_psh_ack]	60	8	4	82	82	82	82
+ciciot2023	SqlInjection	src_pkts[tcp_rst_any]	1	1	3	3	3	3	3
+ciciot2023	SqlInjection	src_pkts[tcp_rst_any]	10	1	3	3	3	3	3
+ciciot2023	SqlInjection	src_pkts[tcp_rst_any]	60	1	3	3	3	3	3
+ciciot2023	SqlInjection	src_pkts[tcp_syn]	1	34	2	15	34	34	34
+ciciot2023	SqlInjection	src_pkts[tcp_syn]	10	22	2	19	54	54	54
+ciciot2023	SqlInjection	src_pkts[tcp_syn]	60	8	4	84	84	84	84
+ciciot2023	SqlInjection	src_ports[tcp]	1	34	1	1	1	1	1
+ciciot2023	SqlInjection	src_ports[tcp]	10	22	1	1	1	1	1
+ciciot2023	SqlInjection	src_ports[tcp]	60	8	1	1	1	1	1
+ciciot2023	SqlInjection	src_unanswered_cnt	1	3	1	1	1	1	1
+ciciot2023	SqlInjection	src_unanswered_cnt	10	3	1	1	1	1	1
+ciciot2023	SqlInjection	src_unanswered_cnt	60	1	3	3	3	3	3
+ciciot2023	SqlInjection	src_unanswered_pct(>=5 flows)	1	2	5	6	6	6	6
+ciciot2023	SqlInjection	src_unanswered_pct(>=5 flows)	10	3	5	14	14	14	14
+ciciot2023	SqlInjection	src_unanswered_pct(>=5 flows)	60	1	3	3	3	3	3
+ciciot2023	SqlInjection	svc_flows[tcp]	1	34	2	15	34	34	34
+ciciot2023	SqlInjection	svc_flows[tcp]	10	22	2	19	54	54	54
+ciciot2023	SqlInjection	svc_flows[tcp]	60	8	4	84	84	84	84
+ciciot2023	Uploading_Attack	arp_reply	1	2	1	2	2	2	2
+ciciot2023	Uploading_Attack	arp_reply	10	2	1	2	2	2	2
+ciciot2023	Uploading_Attack	arp_reply	60	2	1	2	2	2	2
+ciciot2023	Uploading_Attack	arp_who_has_targets	1	3	1	1	1	1	1
+ciciot2023	Uploading_Attack	arp_who_has_targets	10	3	1	1	1	1	1
+ciciot2023	Uploading_Attack	arp_who_has_targets	60	3	1	1	1	1	1
+ciciot2023	Uploading_Attack	dst_flows[tcp]	1	11	1	1	1	1	1
+ciciot2023	Uploading_Attack	dst_flows[tcp]	10	10	1	1	2	2	2
+ciciot2023	Uploading_Attack	dst_flows[tcp]	60	3	4	5	5	5	5
+ciciot2023	Uploading_Attack	dst_pkts[http_req_pkt]	1	16	1	1	2	2	2
+ciciot2023	Uploading_Attack	dst_pkts[http_req_pkt]	10	14	1	2	3	3	3
+ciciot2023	Uploading_Attack	dst_pkts[http_req_pkt]	60	3	6	7	7	7	7
+ciciot2023	Uploading_Attack	dst_pkts[tcp]	1	28	2	5	12	12	12
+ciciot2023	Uploading_Attack	dst_pkts[tcp]	10	15	5	11	15	15	15
+ciciot2023	Uploading_Attack	dst_pkts[tcp]	60	3	30	36	36	36	36
+ciciot2023	Uploading_Attack	dst_pkts[tcp_ack]	1	28	1	2	4	4	4
+ciciot2023	Uploading_Attack	dst_pkts[tcp_ack]	10	15	2	5	6	6	6
+ciciot2023	Uploading_Attack	dst_pkts[tcp_ack]	60	3	14	17	17	17	17
+ciciot2023	Uploading_Attack	dst_pkts[tcp_psh_ack]	1	16	1	2	4	4	4
+ciciot2023	Uploading_Attack	dst_pkts[tcp_psh_ack]	10	14	1	2	5	5	5
+ciciot2023	Uploading_Attack	dst_pkts[tcp_psh_ack]	60	3	6	9	9	9	9
+ciciot2023	Uploading_Attack	dst_pkts[tcp_rst_any]	1	1	1	1	1	1	1
+ciciot2023	Uploading_Attack	dst_pkts[tcp_rst_any]	10	1	1	1	1	1	1
+ciciot2023	Uploading_Attack	dst_pkts[tcp_rst_any]	60	1	1	1	1	1	1
+ciciot2023	Uploading_Attack	dst_pkts[tcp_syn]	1	11	1	1	1	1	1
+ciciot2023	Uploading_Attack	dst_pkts[tcp_syn]	10	10	1	1	2	2	2
+ciciot2023	Uploading_Attack	dst_pkts[tcp_syn]	60	3	4	5	5	5	5
+ciciot2023	Uploading_Attack	src_hosts[tcp]	1	11	1	1	1	1	1
+ciciot2023	Uploading_Attack	src_hosts[tcp]	10	10	1	1	1	1	1
+ciciot2023	Uploading_Attack	src_hosts[tcp]	60	3	1	1	1	1	1
+ciciot2023	Uploading_Attack	src_new_flows[tcp]	1	11	1	1	1	1	1
+ciciot2023	Uploading_Attack	src_new_flows[tcp]	10	10	1	1	2	2	2
+ciciot2023	Uploading_Attack	src_new_flows[tcp]	60	3	4	5	5	5	5
+ciciot2023	Uploading_Attack	src_pkts[http_req_pkt]	1	16	1	1	2	2	2
+ciciot2023	Uploading_Attack	src_pkts[http_req_pkt]	10	14	1	2	3	3	3
+ciciot2023	Uploading_Attack	src_pkts[http_req_pkt]	60	3	6	7	7	7	7
+ciciot2023	Uploading_Attack	src_pkts[tcp]	1	28	2	5	12	12	12
+ciciot2023	Uploading_Attack	src_pkts[tcp]	10	15	5	11	15	15	15
+ciciot2023	Uploading_Attack	src_pkts[tcp]	60	3	30	36	36	36	36
+ciciot2023	Uploading_Attack	src_pkts[tcp_ack]	1	28	1	2	4	4	4
+ciciot2023	Uploading_Attack	src_pkts[tcp_ack]	10	15	2	5	6	6	6
+ciciot2023	Uploading_Attack	src_pkts[tcp_ack]	60	3	14	17	17	17	17
+ciciot2023	Uploading_Attack	src_pkts[tcp_psh_ack]	1	16	1	2	4	4	4
+ciciot2023	Uploading_Attack	src_pkts[tcp_psh_ack]	10	14	1	2	5	5	5
+ciciot2023	Uploading_Attack	src_pkts[tcp_psh_ack]	60	3	6	9	9	9	9
+ciciot2023	Uploading_Attack	src_pkts[tcp_rst_any]	1	1	1	1	1	1	1
+ciciot2023	Uploading_Attack	src_pkts[tcp_rst_any]	10	1	1	1	1	1	1
+ciciot2023	Uploading_Attack	src_pkts[tcp_rst_any]	60	1	1	1	1	1	1
+ciciot2023	Uploading_Attack	src_pkts[tcp_syn]	1	11	1	1	1	1	1
+ciciot2023	Uploading_Attack	src_pkts[tcp_syn]	10	10	1	1	2	2	2
+ciciot2023	Uploading_Attack	src_pkts[tcp_syn]	60	3	4	5	5	5	5
+ciciot2023	Uploading_Attack	src_ports[tcp]	1	11	1	1	1	1	1
+ciciot2023	Uploading_Attack	src_ports[tcp]	10	10	1	1	1	1	1
+ciciot2023	Uploading_Attack	src_ports[tcp]	60	3	1	1	1	1	1
+ciciot2023	Uploading_Attack	svc_flows[tcp]	1	11	1	1	1	1	1
+ciciot2023	Uploading_Attack	svc_flows[tcp]	10	10	1	1	2	2	2
+ciciot2023	Uploading_Attack	svc_flows[tcp]	60	3	4	5	5	5	5
+ciciot2023	VulnerabilityScan	arp_reply	1	800	1	3	6	41	41
+ciciot2023	VulnerabilityScan	arp_reply	10	413	2	8	21	47	47
+ciciot2023	VulnerabilityScan	arp_reply	60	298	2	4	96	110	110
+ciciot2023	VulnerabilityScan	arp_who_has_targets	1	947	1	4	24	170	170
+ciciot2023	VulnerabilityScan	arp_who_has_targets	10	652	1	2	49	255	255
+ciciot2023	VulnerabilityScan	arp_who_has_targets	60	435	1	2	55	255	255
+ciciot2023	VulnerabilityScan	dst_flows[tcp]	1	73091	1	1	3	4	19
+ciciot2023	VulnerabilityScan	dst_flows[tcp]	10	69323	1	2	3	6	31
+ciciot2023	VulnerabilityScan	dst_flows[tcp]	60	67418	1	2	4	11	35
+ciciot2023	VulnerabilityScan	dst_pkts[http_req_le21]	1	43	1	1	2	2	2
+ciciot2023	VulnerabilityScan	dst_pkts[http_req_le21]	10	42	1	2	2	2	2
+ciciot2023	VulnerabilityScan	dst_pkts[http_req_le21]	60	32	1	2	4	4	4
+ciciot2023	VulnerabilityScan	dst_pkts[http_req_pkt]	1	105	2	4	7	8	8
+ciciot2023	VulnerabilityScan	dst_pkts[http_req_pkt]	10	91	2	5	8	8	8
+ciciot2023	VulnerabilityScan	dst_pkts[http_req_pkt]	60	68	2	7	15	15	15
+ciciot2023	VulnerabilityScan	dst_pkts[tcp]	1	29323	3	15	18	56	1015
+ciciot2023	VulnerabilityScan	dst_pkts[tcp]	10	3912	22	147	157	1004	1953
+ciciot2023	VulnerabilityScan	dst_pkts[tcp]	60	823	123	864	930	1981	1981
+ciciot2023	VulnerabilityScan	dst_pkts[tcp_ack]	1	6174	15	16	19	31	65
+ciciot2023	VulnerabilityScan	dst_pkts[tcp_ack]	10	1148	6	152	158	163	167
+ciciot2023	VulnerabilityScan	dst_pkts[tcp_ack]	60	324	11	894	928	931	931
+ciciot2023	VulnerabilityScan	dst_pkts[tcp_psh_ack]	1	1029	1	2	9	17	20
+ciciot2023	VulnerabilityScan	dst_pkts[tcp_psh_ack]	10	555	2	4	14	31	31
+ciciot2023	VulnerabilityScan	dst_pkts[tcp_psh_ack]	60	203	4	16	31	51	51
+ciciot2023	VulnerabilityScan	dst_pkts[tcp_rst_any]	1	407	1	2	6	25	25
+ciciot2023	VulnerabilityScan	dst_pkts[tcp_rst_any]	10	187	2	5	25	31	31
+ciciot2023	VulnerabilityScan	dst_pkts[tcp_rst_any]	60	105	1	22	30	31	31
+ciciot2023	VulnerabilityScan	dst_pkts[tcp_syn]	1	24036	2	6	15	54	1003
+ciciot2023	VulnerabilityScan	dst_pkts[tcp_syn]	10	3327	19	40	104	1002	1948
+ciciot2023	VulnerabilityScan	dst_pkts[tcp_syn]	60	708	109	176	663	1961	1961
+ciciot2023	VulnerabilityScan	dst_pkts[tcp_syn_nmap(win1024,mss_only)]	1	22956	2	6	16	56	1000
+ciciot2023	VulnerabilityScan	dst_pkts[tcp_syn_nmap(win1024,mss_only)]	10	2719	23	43	111	1000	1946
+ciciot2023	VulnerabilityScan	dst_pkts[tcp_syn_nmap(win1024,mss_only)]	60	506	140	188	1000	1956	1956
+ciciot2023	VulnerabilityScan	src_hosts[tcp]	1	42198	1	3	8	17	56
+ciciot2023	VulnerabilityScan	src_hosts[tcp]	10	17199	1	11	33	55	56
+ciciot2023	VulnerabilityScan	src_hosts[tcp]	60	11473	1	24	56	56	56
+ciciot2023	VulnerabilityScan	src_new_flows[tcp]	1	1854	3	156	359	1003	1003
+ciciot2023	VulnerabilityScan	src_new_flows[tcp]	10	270	29	1243	2530	2843	2843
+ciciot2023	VulnerabilityScan	src_new_flows[tcp]	60	80	9	2826	10255	10255	10255
+ciciot2023	VulnerabilityScan	src_pkts[http_req_le21]	1	26	1	3	8	8	8
+ciciot2023	VulnerabilityScan	src_pkts[http_req_le21]	10	20	1	4	11	11	11
+ciciot2023	VulnerabilityScan	src_pkts[http_req_le21]	60	12	2	5	20	20	20
+ciciot2023	VulnerabilityScan	src_pkts[http_req_pkt]	1	65	2	7	28	28	28
+ciciot2023	VulnerabilityScan	src_pkts[http_req_pkt]	10	56	2	7	53	53	53
+ciciot2023	VulnerabilityScan	src_pkts[http_req_pkt]	60	42	2	7	93	93	93
+ciciot2023	VulnerabilityScan	src_pkts[tcp]	1	6959	15	18	271	532	1015
+ciciot2023	VulnerabilityScan	src_pkts[tcp]	10	789	148	169	2081	2861	2861
+ciciot2023	VulnerabilityScan	src_pkts[tcp]	60	163	872	1015	9989	10297	10297
+ciciot2023	VulnerabilityScan	src_pkts[tcp_ack]	1	5455	15	16	19	60	168
+ciciot2023	VulnerabilityScan	src_pkts[tcp_ack]	10	637	148	154	161	273	273
+ciciot2023	VulnerabilityScan	src_pkts[tcp_ack]	60	140	869	919	935	960	960
+ciciot2023	VulnerabilityScan	src_pkts[tcp_psh_ack]	1	374	2	8	29	61	61
+ciciot2023	VulnerabilityScan	src_pkts[tcp_psh_ack]	10	97	4	50	109	109	109
+ciciot2023	VulnerabilityScan	src_pkts[tcp_psh_ack]	60	50	2	94	347	347	347
+ciciot2023	VulnerabilityScan	src_pkts[tcp_rst_any]	1	319	1	2	14	25	25
+ciciot2023	VulnerabilityScan	src_pkts[tcp_rst_any]	10	92	4	11	39	39	39
+ciciot2023	VulnerabilityScan	src_pkts[tcp_rst_any]	60	27	17	58	63	63	63
+ciciot2023	VulnerabilityScan	src_pkts[tcp_syn]	1	1877	3	153	359	1003	1003
+ciciot2023	VulnerabilityScan	src_pkts[tcp_syn]	10	273	29	1243	2530	2843	2843
+ciciot2023	VulnerabilityScan	src_pkts[tcp_syn]	60	80	12	2826	10255	10255	10255
+ciciot2023	VulnerabilityScan	src_pkts[tcp_syn_nmap(win1024,mss_only)]	1	1464	5	179	396	1000	1000
+ciciot2023	VulnerabilityScan	src_pkts[tcp_syn_nmap(win1024,mss_only)]	10	156	35	1760	2547	2842	2842
+ciciot2023	VulnerabilityScan	src_pkts[tcp_syn_nmap(win1024,mss_only)]	60	32	366	9327	10253	10253	10253
+ciciot2023	VulnerabilityScan	src_ports[tcp]	1	24005	2	5	11	40	1000
+ciciot2023	VulnerabilityScan	src_ports[tcp]	10	3321	18	36	64	1000	1000
+ciciot2023	VulnerabilityScan	src_ports[tcp]	60	708	102	158	484	1000	1000
+ciciot2023	VulnerabilityScan	src_refused_cnt	1	1361	5	151	297	479	508
+ciciot2023	VulnerabilityScan	src_refused_cnt	10	148	34	1414	2056	2290	2290
+ciciot2023	VulnerabilityScan	src_refused_cnt	60	31	206	7259	8209	8209	8209
+ciciot2023	VulnerabilityScan	src_unanswered_cnt	1	775	16	47	243	853	853
+ciciot2023	VulnerabilityScan	src_unanswered_cnt	10	153	5	350	1001	1904	1904
+ciciot2023	VulnerabilityScan	src_unanswered_cnt	60	48	7	1750	2029	2029	2029
+ciciot2023	VulnerabilityScan	src_unanswered_pct(>=5 flows)	1	558	18	86	100	100	100
+ciciot2023	VulnerabilityScan	src_unanswered_pct(>=5 flows)	10	138	18	79	100	100	100
+ciciot2023	VulnerabilityScan	src_unanswered_pct(>=5 flows)	60	39	18	87	100	100	100
+ciciot2023	VulnerabilityScan	svc_flows[tcp]	1	73091	1	1	3	4	19
+ciciot2023	VulnerabilityScan	svc_flows[tcp]	10	69323	1	2	3	6	31
+ciciot2023	VulnerabilityScan	svc_flows[tcp]	60	67418	1	2	4	11	35
+ciciot2023	XSS	arp_reply	1	23	1	2	2	2	2
+ciciot2023	XSS	arp_reply	10	19	2	2	2	2	2
+ciciot2023	XSS	arp_reply	60	17	2	3	4	4	4
+ciciot2023	XSS	arp_who_has_targets	1	21	1	1	1	1	1
+ciciot2023	XSS	arp_who_has_targets	10	21	1	1	1	1	1
+ciciot2023	XSS	arp_who_has_targets	60	18	1	2	2	2	2
+ciciot2023	XSS	dst_flows[tcp]	1	23	1	1	1	1	1
+ciciot2023	XSS	dst_flows[tcp]	10	22	1	1	2	2	2
+ciciot2023	XSS	dst_flows[tcp]	60	10	2	3	3	3	3
+ciciot2023	XSS	dst_pkts[http_req_pkt]	1	28	1	2	2	2	2
+ciciot2023	XSS	dst_pkts[http_req_pkt]	10	24	1	2	2	2	2
+ciciot2023	XSS	dst_pkts[http_req_pkt]	60	10	3	5	5	5	5
+ciciot2023	XSS	dst_pkts[tcp]	1	55	3	6	8	8	8
+ciciot2023	XSS	dst_pkts[tcp]	10	35	6	9	13	13	13
+ciciot2023	XSS	dst_pkts[tcp]	60	10	16	25	26	26	26
+ciciot2023	XSS	dst_pkts[tcp_ack]	1	54	2	3	4	4	4
+ciciot2023	XSS	dst_pkts[tcp_ack]	10	35	3	5	7	7	7
+ciciot2023	XSS	dst_pkts[tcp_ack]	60	10	9	14	15	15	15
+ciciot2023	XSS	dst_pkts[tcp_psh_ack]	1	28	1	2	2	2	2
+ciciot2023	XSS	dst_pkts[tcp_psh_ack]	10	24	1	2	2	2	2
+ciciot2023	XSS	dst_pkts[tcp_psh_ack]	60	10	3	5	5	5	5
+ciciot2023	XSS	dst_pkts[tcp_syn]	1	23	1	1	1	1	1
+ciciot2023	XSS	dst_pkts[tcp_syn]	10	22	1	1	2	2	2
+ciciot2023	XSS	dst_pkts[tcp_syn]	60	10	2	3	3	3	3
+ciciot2023	XSS	src_hosts[tcp]	1	23	1	1	1	1	1
+ciciot2023	XSS	src_hosts[tcp]	10	22	1	1	1	1	1
+ciciot2023	XSS	src_hosts[tcp]	60	10	1	1	1	1	1
+ciciot2023	XSS	src_new_flows[tcp]	1	23	1	1	1	1	1
+ciciot2023	XSS	src_new_flows[tcp]	10	22	1	1	2	2	2
+ciciot2023	XSS	src_new_flows[tcp]	60	10	2	3	3	3	3
+ciciot2023	XSS	src_pkts[http_req_pkt]	1	28	1	2	2	2	2
+ciciot2023	XSS	src_pkts[http_req_pkt]	10	24	1	2	2	2	2
+ciciot2023	XSS	src_pkts[http_req_pkt]	60	10	3	5	5	5	5
+ciciot2023	XSS	src_pkts[tcp]	1	55	3	6	8	8	8
+ciciot2023	XSS	src_pkts[tcp]	10	35	6	9	13	13	13
+ciciot2023	XSS	src_pkts[tcp]	60	10	16	25	26	26	26
+ciciot2023	XSS	src_pkts[tcp_ack]	1	54	2	3	4	4	4
+ciciot2023	XSS	src_pkts[tcp_ack]	10	35	3	5	7	7	7
+ciciot2023	XSS	src_pkts[tcp_ack]	60	10	9	14	15	15	15
+ciciot2023	XSS	src_pkts[tcp_psh_ack]	1	28	1	2	2	2	2
+ciciot2023	XSS	src_pkts[tcp_psh_ack]	10	24	1	2	2	2	2
+ciciot2023	XSS	src_pkts[tcp_psh_ack]	60	10	3	5	5	5	5
+ciciot2023	XSS	src_pkts[tcp_syn]	1	23	1	1	1	1	1
+ciciot2023	XSS	src_pkts[tcp_syn]	10	22	1	1	2	2	2
+ciciot2023	XSS	src_pkts[tcp_syn]	60	10	2	3	3	3	3
+ciciot2023	XSS	src_ports[tcp]	1	23	1	1	1	1	1
+ciciot2023	XSS	src_ports[tcp]	10	22	1	1	1	1	1
+ciciot2023	XSS	src_ports[tcp]	60	10	1	1	1	1	1
+ciciot2023	XSS	svc_flows[tcp]	1	23	1	1	1	1	1
+ciciot2023	XSS	svc_flows[tcp]	10	22	1	1	2	2	2
+ciciot2023	XSS	svc_flows[tcp]	60	10	2	3	3	3	3

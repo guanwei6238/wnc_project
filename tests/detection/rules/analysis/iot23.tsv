@@ -1,0 +1,2575 @@
+dataset	label	metric	window	n	p50	p90	p99	p99.9	max
+iot23	Attack	dst_flows	1	8521	1	1	2	3	4
+iot23	Attack	dst_flows	10	5165	1	3	6	15	28
+iot23	Attack	dst_flows	60	3301	1	9	21	56	66
+iot23	Attack	src_hosts_tcp	1	8063	1	1	2	3	3
+iot23	Attack	src_hosts_tcp	10	3848	1	2	4	5	5
+iot23	Attack	src_hosts_tcp	60	1027	2	7	11	12	14
+iot23	Attack	src_new_flows_tcp	1	8063	1	1	2	3	4
+iot23	Attack	src_new_flows_tcp	10	3848	2	4	9	19	28
+iot23	Attack	src_new_flows_tcp	60	1027	6	19	38	69	71
+iot23	Attack	src_port_syn_pkts	1	8063	1	1	2	3	4
+iot23	Attack	src_port_syn_pkts	10	3848	2	4	9	19	28
+iot23	Attack	src_port_syn_pkts	60	1027	6	19	38	69	71
+iot23	Attack	src_ports	1	8521	1	1	1	1	1
+iot23	Attack	src_ports	10	5165	1	1	1	1	1
+iot23	Attack	src_ports	60	3301	1	1	1	1	1
+iot23	Attack	src_unanswered_n	1	8063	0	1	2	2	3
+iot23	Attack	src_unanswered_n	10	3848	0	2	3	4	5
+iot23	Attack	src_unanswered_n	60	1027	2	6	10	12	12
+iot23	Attack	src_unanswered_ratio(>=10 flows)	10	32	0.0	0.0	0.0	0.0	0.0
+iot23	Attack	src_unanswered_ratio(>=10 flows)	60	299	0.0	0.0	1.0	1.0	1.0
+iot23	Attack	svc_flows	1	8521	1	1	2	3	4
+iot23	Attack	svc_flows	10	5165	1	3	6	15	28
+iot23	Attack	svc_flows	60	3301	1	9	21	56	66
+iot23	Attack	svc_unanswered	1	2510	1	1	1	1	1
+iot23	Attack	svc_unanswered	10	2509	1	1	1	1	2
+iot23	Attack	svc_unanswered	60	2508	1	1	1	1	2
+iot23	C&C	dst_flows	1	15524	1	1	1	2	2
+iot23	C&C	dst_flows	10	11405	1	2	4	6	7
+iot23	C&C	dst_flows	60	3721	3	7	17	22	24
+iot23	C&C	dst_flows	600	396	31	62	156	171	171
+iot23	C&C	dst_flows	3600	82	180	289	931	931	931
+iot23	C&C	src_hosts_tcp	1	15516	1	1	1	1	1
+iot23	C&C	src_hosts_tcp	10	10658	1	1	2	2	2
+iot23	C&C	src_hosts_tcp	60	2342	2	2	2	2	2
+iot23	C&C	src_hosts_tcp	600	250	2	2	2	2	2
+iot23	C&C	src_hosts_tcp	3600	50	1	2	2	2	2
+iot23	C&C	src_hosts_udp	1	8	1	1	1	1	1
+iot23	C&C	src_hosts_udp	10	8	1	1	1	1	1
+iot23	C&C	src_hosts_udp	60	8	1	1	1	1	1
+iot23	C&C	src_hosts_udp	600	8	1	1	1	1	1
+iot23	C&C	src_hosts_udp	3600	8	1	1	1	1	1
+iot23	C&C	src_new_flows_tcp	1	15516	1	1	1	2	2
+iot23	C&C	src_new_flows_tcp	10	10658	1	2	4	6	7
+iot23	C&C	src_new_flows_tcp	60	2342	6	12	18	22	24
+iot23	C&C	src_new_flows_tcp	600	250	60	110	160	171	171
+iot23	C&C	src_new_flows_tcp	3600	50	359	372	931	931	931
+iot23	C&C	src_new_flows_udp	1	8	1	1	1	1	1
+iot23	C&C	src_new_flows_udp	10	8	1	1	1	1	1
+iot23	C&C	src_new_flows_udp	60	8	1	1	1	1	1
+iot23	C&C	src_new_flows_udp	600	8	1	1	1	1	1
+iot23	C&C	src_new_flows_udp	3600	8	1	1	1	1	1
+iot23	C&C	src_port_syn_pkts	1	15516	1	3	6	6	6
+iot23	C&C	src_port_syn_pkts	10	10658	2	4	7	8	9
+iot23	C&C	src_port_syn_pkts	60	2342	10	24	28	46	48
+iot23	C&C	src_port_syn_pkts	600	250	90	222	255	284	284
+iot23	C&C	src_port_syn_pkts	3600	50	540	734	1513	1513	1513
+iot23	C&C	src_ports	1	15524	1	1	1	1	1
+iot23	C&C	src_ports	10	11405	1	1	1	1	1
+iot23	C&C	src_ports	60	3721	1	1	1	1	1
+iot23	C&C	src_ports	600	396	1	1	1	1	1
+iot23	C&C	src_ports	3600	82	1	1	1	1	1
+iot23	C&C	src_unanswered_n	1	15516	1	1	1	2	2
+iot23	C&C	src_unanswered_n	10	10658	1	2	2	4	4
+iot23	C&C	src_unanswered_n	60	2342	6	10	12	22	24
+iot23	C&C	src_unanswered_n	600	250	60	85	116	138	138
+iot23	C&C	src_unanswered_n	3600	50	359	360	649	649	649
+iot23	C&C	src_unanswered_ratio(>=10 flows)	60	335	0.909	1.0	1.0	1.0	1.0
+iot23	C&C	src_unanswered_ratio(>=10 flows)	600	243	1.0	1.0	1.0	1.0	1.0
+iot23	C&C	src_unanswered_ratio(>=10 flows)	3600	44	1.0	1.0	1.0	1.0	1.0
+iot23	C&C	svc_flows	1	15524	1	1	1	2	2
+iot23	C&C	svc_flows	10	11405	1	2	4	6	7
+iot23	C&C	svc_flows	60	3721	3	7	17	22	24
+iot23	C&C	svc_flows	600	396	31	62	156	171	171
+iot23	C&C	svc_flows	3600	82	180	289	931	931	931
+iot23	C&C	svc_unanswered	1	13635	1	1	1	2	2
+iot23	C&C	svc_unanswered	10	10589	1	2	2	4	4
+iot23	C&C	svc_unanswered	60	3627	3	7	12	18	24
+iot23	C&C	svc_unanswered	600	386	30	61	113	138	138
+iot23	C&C	svc_unanswered	3600	72	180	313	649	649	649
+iot23	C&C-FileDownload	dst_flows	1	11	1	1	1	1	1
+iot23	C&C-FileDownload	dst_flows	10	6	2	3	3	3	3
+iot23	C&C-FileDownload	dst_flows	60	4	2	5	5	5	5
+iot23	C&C-FileDownload	dst_flows	600	1	11	11	11	11	11
+iot23	C&C-FileDownload	dst_flows	3600	1	11	11	11	11	11
+iot23	C&C-FileDownload	src_hosts_tcp	1	11	1	1	1	1	1
+iot23	C&C-FileDownload	src_hosts_tcp	10	6	1	1	1	1	1
+iot23	C&C-FileDownload	src_hosts_tcp	60	4	1	1	1	1	1
+iot23	C&C-FileDownload	src_hosts_tcp	600	1	1	1	1	1	1
+iot23	C&C-FileDownload	src_hosts_tcp	3600	1	1	1	1	1	1
+iot23	C&C-FileDownload	src_new_flows_tcp	1	11	1	1	1	1	1
+iot23	C&C-FileDownload	src_new_flows_tcp	10	6	2	3	3	3	3
+iot23	C&C-FileDownload	src_new_flows_tcp	60	4	2	5	5	5	5
+iot23	C&C-FileDownload	src_new_flows_tcp	600	1	11	11	11	11	11
+iot23	C&C-FileDownload	src_new_flows_tcp	3600	1	11	11	11	11	11
+iot23	C&C-FileDownload	src_port_syn_pkts	1	11	1	1	1	1	1
+iot23	C&C-FileDownload	src_port_syn_pkts	10	6	2	3	3	3	3
+iot23	C&C-FileDownload	src_port_syn_pkts	60	4	2	5	5	5	5
+iot23	C&C-FileDownload	src_port_syn_pkts	600	1	11	11	11	11	11
+iot23	C&C-FileDownload	src_port_syn_pkts	3600	1	11	11	11	11	11
+iot23	C&C-FileDownload	src_ports	1	11	1	1	1	1	1
+iot23	C&C-FileDownload	src_ports	10	6	1	1	1	1	1
+iot23	C&C-FileDownload	src_ports	60	4	1	1	1	1	1
+iot23	C&C-FileDownload	src_ports	600	1	1	1	1	1	1
+iot23	C&C-FileDownload	src_ports	3600	1	1	1	1	1	1
+iot23	C&C-FileDownload	src_unanswered_n	1	11	0	0	0	0	0
+iot23	C&C-FileDownload	src_unanswered_n	10	6	0	0	0	0	0
+iot23	C&C-FileDownload	src_unanswered_n	60	4	0	0	0	0	0
+iot23	C&C-FileDownload	src_unanswered_n	600	1	0	0	0	0	0
+iot23	C&C-FileDownload	src_unanswered_n	3600	1	0	0	0	0	0
+iot23	C&C-FileDownload	src_unanswered_ratio(>=10 flows)	600	1	0.0	0.0	0.0	0.0	0.0
+iot23	C&C-FileDownload	src_unanswered_ratio(>=10 flows)	3600	1	0.0	0.0	0.0	0.0	0.0
+iot23	C&C-FileDownload	svc_flows	1	11	1	1	1	1	1
+iot23	C&C-FileDownload	svc_flows	10	6	2	3	3	3	3
+iot23	C&C-FileDownload	svc_flows	60	4	2	5	5	5	5
+iot23	C&C-FileDownload	svc_flows	600	1	11	11	11	11	11
+iot23	C&C-FileDownload	svc_flows	3600	1	11	11	11	11	11
+iot23	C&C-HeartBeat	dst_flows	1	3549	1	1	1	1	1
+iot23	C&C-HeartBeat	dst_flows	10	2201	2	2	4	4	5
+iot23	C&C-HeartBeat	dst_flows	60	408	10	12	13	15	15
+iot23	C&C-HeartBeat	dst_flows	600	45	100	107	109	109	109
+iot23	C&C-HeartBeat	dst_flows	3600	11	266	622	629	629	629
+iot23	C&C-HeartBeat	src_hosts_tcp	1	3549	1	1	1	1	1
+iot23	C&C-HeartBeat	src_hosts_tcp	10	2201	1	1	1	1	1
+iot23	C&C-HeartBeat	src_hosts_tcp	60	408	1	1	1	1	1
+iot23	C&C-HeartBeat	src_hosts_tcp	600	45	1	1	1	1	1
+iot23	C&C-HeartBeat	src_hosts_tcp	3600	11	1	1	1	1	1
+iot23	C&C-HeartBeat	src_new_flows_tcp	1	3549	1	1	1	1	1
+iot23	C&C-HeartBeat	src_new_flows_tcp	10	2201	2	2	4	4	5
+iot23	C&C-HeartBeat	src_new_flows_tcp	60	408	10	12	13	15	15
+iot23	C&C-HeartBeat	src_new_flows_tcp	600	45	100	107	109	109	109
+iot23	C&C-HeartBeat	src_new_flows_tcp	3600	11	266	622	629	629	629
+iot23	C&C-HeartBeat	src_port_syn_pkts	1	3549	1	3	6	6	6
+iot23	C&C-HeartBeat	src_port_syn_pkts	10	2201	2	4	6	8	8
+iot23	C&C-HeartBeat	src_port_syn_pkts	60	408	14	19	23	23	23
+iot23	C&C-HeartBeat	src_port_syn_pkts	600	45	141	163	177	177	177
+iot23	C&C-HeartBeat	src_port_syn_pkts	3600	11	569	928	937	937	937
+iot23	C&C-HeartBeat	src_ports	1	3549	1	1	1	1	1
+iot23	C&C-HeartBeat	src_ports	10	2201	1	1	1	1	1
+iot23	C&C-HeartBeat	src_ports	60	408	1	1	1	1	1
+iot23	C&C-HeartBeat	src_ports	600	45	1	1	1	1	1
+iot23	C&C-HeartBeat	src_ports	3600	11	1	1	1	1	1
+iot23	C&C-HeartBeat	src_unanswered_n	1	3549	1	1	1	1	1
+iot23	C&C-HeartBeat	src_unanswered_n	10	2201	2	2	4	4	5
+iot23	C&C-HeartBeat	src_unanswered_n	60	408	10	12	13	15	15
+iot23	C&C-HeartBeat	src_unanswered_n	600	45	100	107	109	109	109
+iot23	C&C-HeartBeat	src_unanswered_n	3600	11	266	622	629	629	629
+iot23	C&C-HeartBeat	src_unanswered_ratio(>=10 flows)	60	225	1.0	1.0	1.0	1.0	1.0
+iot23	C&C-HeartBeat	src_unanswered_ratio(>=10 flows)	600	44	1.0	1.0	1.0	1.0	1.0
+iot23	C&C-HeartBeat	src_unanswered_ratio(>=10 flows)	3600	11	1.0	1.0	1.0	1.0	1.0
+iot23	C&C-HeartBeat	svc_flows	1	3549	1	1	1	1	1
+iot23	C&C-HeartBeat	svc_flows	10	2201	2	2	4	4	5
+iot23	C&C-HeartBeat	svc_flows	60	408	10	12	13	15	15
+iot23	C&C-HeartBeat	svc_flows	600	45	100	107	109	109	109
+iot23	C&C-HeartBeat	svc_flows	3600	11	266	622	629	629	629
+iot23	C&C-HeartBeat	svc_unanswered	1	3549	1	1	1	1	1
+iot23	C&C-HeartBeat	svc_unanswered	10	2201	2	2	4	4	5
+iot23	C&C-HeartBeat	svc_unanswered	60	408	10	12	13	15	15
+iot23	C&C-HeartBeat	svc_unanswered	600	45	100	107	109	109	109
+iot23	C&C-HeartBeat	svc_unanswered	3600	11	266	622	629	629	629
+iot23	C&C-HeartBeat-Attack	dst_flows	1	833	1	1	1	1	1
+iot23	C&C-HeartBeat-Attack	dst_flows	10	611	1	2	2	3	3
+iot23	C&C-HeartBeat-Attack	dst_flows	60	211	4	7	9	10	10
+iot23	C&C-HeartBeat-Attack	dst_flows	600	23	37	45	53	53	53
+iot23	C&C-HeartBeat-Attack	dst_flows	3600	5	228	247	247	247	247
+iot23	C&C-HeartBeat-Attack	src_hosts_tcp	1	833	1	1	1	1	1
+iot23	C&C-HeartBeat-Attack	src_hosts_tcp	10	611	1	1	1	1	1
+iot23	C&C-HeartBeat-Attack	src_hosts_tcp	60	211	1	1	1	1	1
+iot23	C&C-HeartBeat-Attack	src_hosts_tcp	600	23	1	1	1	1	1
+iot23	C&C-HeartBeat-Attack	src_hosts_tcp	3600	5	1	1	1	1	1
+iot23	C&C-HeartBeat-Attack	src_new_flows_tcp	1	833	1	1	1	1	1
+iot23	C&C-HeartBeat-Attack	src_new_flows_tcp	10	611	1	2	2	3	3
+iot23	C&C-HeartBeat-Attack	src_new_flows_tcp	60	211	4	7	9	10	10
+iot23	C&C-HeartBeat-Attack	src_new_flows_tcp	600	23	37	45	53	53	53
+iot23	C&C-HeartBeat-Attack	src_new_flows_tcp	3600	5	228	247	247	247	247
+iot23	C&C-HeartBeat-Attack	src_port_syn_pkts	1	833	1	1	1	1	1
+iot23	C&C-HeartBeat-Attack	src_port_syn_pkts	10	611	1	2	2	3	3
+iot23	C&C-HeartBeat-Attack	src_port_syn_pkts	60	211	4	7	9	10	10
+iot23	C&C-HeartBeat-Attack	src_port_syn_pkts	600	23	37	45	53	53	53
+iot23	C&C-HeartBeat-Attack	src_port_syn_pkts	3600	5	228	247	247	247	247
+iot23	C&C-HeartBeat-Attack	src_ports	1	833	1	1	1	1	1
+iot23	C&C-HeartBeat-Attack	src_ports	10	611	1	1	1	1	1
+iot23	C&C-HeartBeat-Attack	src_ports	60	211	1	1	1	1	1
+iot23	C&C-HeartBeat-Attack	src_ports	600	23	1	1	1	1	1
+iot23	C&C-HeartBeat-Attack	src_ports	3600	5	1	1	1	1	1
+iot23	C&C-HeartBeat-Attack	src_unanswered_n	1	833	1	1	1	1	1
+iot23	C&C-HeartBeat-Attack	src_unanswered_n	10	611	1	2	2	3	3
+iot23	C&C-HeartBeat-Attack	src_unanswered_n	60	211	4	7	9	10	10
+iot23	C&C-HeartBeat-Attack	src_unanswered_n	600	23	37	45	53	53	53
+iot23	C&C-HeartBeat-Attack	src_unanswered_n	3600	5	228	247	247	247	247
+iot23	C&C-HeartBeat-Attack	src_unanswered_ratio(>=10 flows)	60	1	1.0	1.0	1.0	1.0	1.0
+iot23	C&C-HeartBeat-Attack	src_unanswered_ratio(>=10 flows)	600	21	1.0	1.0	1.0	1.0	1.0
+iot23	C&C-HeartBeat-Attack	src_unanswered_ratio(>=10 flows)	3600	4	1.0	1.0	1.0	1.0	1.0
+iot23	C&C-HeartBeat-Attack	svc_flows	1	833	1	1	1	1	1
+iot23	C&C-HeartBeat-Attack	svc_flows	10	611	1	2	2	3	3
+iot23	C&C-HeartBeat-Attack	svc_flows	60	211	4	7	9	10	10
+iot23	C&C-HeartBeat-Attack	svc_flows	600	23	37	45	53	53	53
+iot23	C&C-HeartBeat-Attack	svc_flows	3600	5	228	247	247	247	247
+iot23	C&C-HeartBeat-Attack	svc_unanswered	1	833	1	1	1	1	1
+iot23	C&C-HeartBeat-Attack	svc_unanswered	10	611	1	2	2	3	3
+iot23	C&C-HeartBeat-Attack	svc_unanswered	60	211	4	7	9	10	10
+iot23	C&C-HeartBeat-Attack	svc_unanswered	600	23	37	45	53	53	53
+iot23	C&C-HeartBeat-Attack	svc_unanswered	3600	5	228	247	247	247	247
+iot23	C&C-HeartBeat-FileDownload	dst_flows	1	10	1	1	2	2	2
+iot23	C&C-HeartBeat-FileDownload	dst_flows	10	2	3	8	8	8	8
+iot23	C&C-HeartBeat-FileDownload	dst_flows	60	1	11	11	11	11	11
+iot23	C&C-HeartBeat-FileDownload	dst_flows	600	1	11	11	11	11	11
+iot23	C&C-HeartBeat-FileDownload	dst_flows	3600	1	11	11	11	11	11
+iot23	C&C-HeartBeat-FileDownload	src_hosts_tcp	1	10	1	1	1	1	1
+iot23	C&C-HeartBeat-FileDownload	src_hosts_tcp	10	2	1	1	1	1	1
+iot23	C&C-HeartBeat-FileDownload	src_hosts_tcp	60	1	1	1	1	1	1
+iot23	C&C-HeartBeat-FileDownload	src_hosts_tcp	600	1	1	1	1	1	1
+iot23	C&C-HeartBeat-FileDownload	src_hosts_tcp	3600	1	1	1	1	1	1
+iot23	C&C-HeartBeat-FileDownload	src_new_flows_tcp	1	10	1	1	2	2	2
+iot23	C&C-HeartBeat-FileDownload	src_new_flows_tcp	10	2	3	8	8	8	8
+iot23	C&C-HeartBeat-FileDownload	src_new_flows_tcp	60	1	11	11	11	11	11
+iot23	C&C-HeartBeat-FileDownload	src_new_flows_tcp	600	1	11	11	11	11	11
+iot23	C&C-HeartBeat-FileDownload	src_new_flows_tcp	3600	1	11	11	11	11	11
+iot23	C&C-HeartBeat-FileDownload	src_port_syn_pkts	1	10	1	1	2	2	2
+iot23	C&C-HeartBeat-FileDownload	src_port_syn_pkts	10	2	3	8	8	8	8
+iot23	C&C-HeartBeat-FileDownload	src_port_syn_pkts	60	1	11	11	11	11	11
+iot23	C&C-HeartBeat-FileDownload	src_port_syn_pkts	600	1	11	11	11	11	11
+iot23	C&C-HeartBeat-FileDownload	src_port_syn_pkts	3600	1	11	11	11	11	11
+iot23	C&C-HeartBeat-FileDownload	src_ports	1	10	1	1	1	1	1
+iot23	C&C-HeartBeat-FileDownload	src_ports	10	2	1	1	1	1	1
+iot23	C&C-HeartBeat-FileDownload	src_ports	60	1	1	1	1	1	1
+iot23	C&C-HeartBeat-FileDownload	src_ports	600	1	1	1	1	1	1
+iot23	C&C-HeartBeat-FileDownload	src_ports	3600	1	1	1	1	1	1
+iot23	C&C-HeartBeat-FileDownload	src_unanswered_n	1	10	0	0	0	0	0
+iot23	C&C-HeartBeat-FileDownload	src_unanswered_n	10	2	0	0	0	0	0
+iot23	C&C-HeartBeat-FileDownload	src_unanswered_n	60	1	0	0	0	0	0
+iot23	C&C-HeartBeat-FileDownload	src_unanswered_n	600	1	0	0	0	0	0
+iot23	C&C-HeartBeat-FileDownload	src_unanswered_n	3600	1	0	0	0	0	0
+iot23	C&C-HeartBeat-FileDownload	src_unanswered_ratio(>=10 flows)	60	1	0.0	0.0	0.0	0.0	0.0
+iot23	C&C-HeartBeat-FileDownload	src_unanswered_ratio(>=10 flows)	600	1	0.0	0.0	0.0	0.0	0.0
+iot23	C&C-HeartBeat-FileDownload	src_unanswered_ratio(>=10 flows)	3600	1	0.0	0.0	0.0	0.0	0.0
+iot23	C&C-HeartBeat-FileDownload	svc_flows	1	10	1	1	2	2	2
+iot23	C&C-HeartBeat-FileDownload	svc_flows	10	2	3	8	8	8	8
+iot23	C&C-HeartBeat-FileDownload	svc_flows	60	1	11	11	11	11	11
+iot23	C&C-HeartBeat-FileDownload	svc_flows	600	1	11	11	11	11	11
+iot23	C&C-HeartBeat-FileDownload	svc_flows	3600	1	11	11	11	11	11
+iot23	C&C-PartOfAHorizontalPortScan	dst_flows	1	888	1	1	1	1	1
+iot23	C&C-PartOfAHorizontalPortScan	dst_flows	10	766	1	2	2	2	2
+iot23	C&C-PartOfAHorizontalPortScan	dst_flows	60	211	4	6	7	7	7
+iot23	C&C-PartOfAHorizontalPortScan	dst_flows	600	22	42	45	49	49	49
+iot23	C&C-PartOfAHorizontalPortScan	dst_flows	3600	5	244	252	252	252	252
+iot23	C&C-PartOfAHorizontalPortScan	src_hosts_tcp	1	888	1	1	1	1	1
+iot23	C&C-PartOfAHorizontalPortScan	src_hosts_tcp	10	766	1	1	1	1	1
+iot23	C&C-PartOfAHorizontalPortScan	src_hosts_tcp	60	211	1	1	1	1	1
+iot23	C&C-PartOfAHorizontalPortScan	src_hosts_tcp	600	22	1	1	1	1	1
+iot23	C&C-PartOfAHorizontalPortScan	src_hosts_tcp	3600	5	1	1	1	1	1
+iot23	C&C-PartOfAHorizontalPortScan	src_new_flows_tcp	1	888	1	1	1	1	1
+iot23	C&C-PartOfAHorizontalPortScan	src_new_flows_tcp	10	766	1	2	2	2	2
+iot23	C&C-PartOfAHorizontalPortScan	src_new_flows_tcp	60	211	4	6	7	7	7
+iot23	C&C-PartOfAHorizontalPortScan	src_new_flows_tcp	600	22	42	45	49	49	49
+iot23	C&C-PartOfAHorizontalPortScan	src_new_flows_tcp	3600	5	244	252	252	252	252
+iot23	C&C-PartOfAHorizontalPortScan	src_port_syn_pkts	1	888	2	6	6	6	6
+iot23	C&C-PartOfAHorizontalPortScan	src_port_syn_pkts	10	766	2	8	8	8	8
+iot23	C&C-PartOfAHorizontalPortScan	src_port_syn_pkts	60	211	14	20	22	22	22
+iot23	C&C-PartOfAHorizontalPortScan	src_port_syn_pkts	600	22	142	154	158	158	158
+iot23	C&C-PartOfAHorizontalPortScan	src_port_syn_pkts	3600	5	836	860	860	860	860
+iot23	C&C-PartOfAHorizontalPortScan	src_ports	1	888	1	1	1	1	1
+iot23	C&C-PartOfAHorizontalPortScan	src_ports	10	766	1	1	1	1	1
+iot23	C&C-PartOfAHorizontalPortScan	src_ports	60	211	1	1	1	1	1
+iot23	C&C-PartOfAHorizontalPortScan	src_ports	600	22	1	1	1	1	1
+iot23	C&C-PartOfAHorizontalPortScan	src_ports	3600	5	1	1	1	1	1
+iot23	C&C-PartOfAHorizontalPortScan	src_unanswered_n	1	888	1	1	1	1	1
+iot23	C&C-PartOfAHorizontalPortScan	src_unanswered_n	10	766	1	2	2	2	2
+iot23	C&C-PartOfAHorizontalPortScan	src_unanswered_n	60	211	4	6	7	7	7
+iot23	C&C-PartOfAHorizontalPortScan	src_unanswered_n	600	22	42	45	49	49	49
+iot23	C&C-PartOfAHorizontalPortScan	src_unanswered_n	3600	5	244	252	252	252	252
+iot23	C&C-PartOfAHorizontalPortScan	src_unanswered_ratio(>=10 flows)	600	22	1.0	1.0	1.0	1.0	1.0
+iot23	C&C-PartOfAHorizontalPortScan	src_unanswered_ratio(>=10 flows)	3600	5	1.0	1.0	1.0	1.0	1.0
+iot23	C&C-PartOfAHorizontalPortScan	svc_flows	1	888	1	1	1	1	1
+iot23	C&C-PartOfAHorizontalPortScan	svc_flows	10	766	1	2	2	2	2
+iot23	C&C-PartOfAHorizontalPortScan	svc_flows	60	211	4	6	7	7	7
+iot23	C&C-PartOfAHorizontalPortScan	svc_flows	600	22	42	45	49	49	49
+iot23	C&C-PartOfAHorizontalPortScan	svc_flows	3600	5	244	252	252	252	252
+iot23	C&C-PartOfAHorizontalPortScan	svc_unanswered	1	888	1	1	1	1	1
+iot23	C&C-PartOfAHorizontalPortScan	svc_unanswered	10	766	1	2	2	2	2
+iot23	C&C-PartOfAHorizontalPortScan	svc_unanswered	60	211	4	6	7	7	7
+iot23	C&C-PartOfAHorizontalPortScan	svc_unanswered	600	22	42	45	49	49	49
+iot23	C&C-PartOfAHorizontalPortScan	svc_unanswered	3600	5	244	252	252	252	252
+iot23	C&C-Torii	dst_flows	1	14	1	1	1	1	1
+iot23	C&C-Torii	dst_flows	10	11	1	2	2	2	2
+iot23	C&C-Torii	dst_flows	60	5	3	4	4	4	4
+iot23	C&C-Torii	dst_flows	600	3	5	6	6	6	6
+iot23	C&C-Torii	dst_flows	3600	2	5	9	9	9	9
+iot23	C&C-Torii	src_hosts_tcp	1	14	1	1	1	1	1
+iot23	C&C-Torii	src_hosts_tcp	10	11	1	1	1	1	1
+iot23	C&C-Torii	src_hosts_tcp	60	5	1	1	1	1	1
+iot23	C&C-Torii	src_hosts_tcp	600	3	1	1	1	1	1
+iot23	C&C-Torii	src_hosts_tcp	3600	2	1	1	1	1	1
+iot23	C&C-Torii	src_new_flows_tcp	1	14	1	1	1	1	1
+iot23	C&C-Torii	src_new_flows_tcp	10	11	1	2	2	2	2
+iot23	C&C-Torii	src_new_flows_tcp	60	5	3	4	4	4	4
+iot23	C&C-Torii	src_new_flows_tcp	600	3	5	6	6	6	6
+iot23	C&C-Torii	src_new_flows_tcp	3600	2	5	9	9	9	9
+iot23	C&C-Torii	src_port_syn_pkts	1	14	1	3	3	3	3
+iot23	C&C-Torii	src_port_syn_pkts	10	11	2	4	4	4	4
+iot23	C&C-Torii	src_port_syn_pkts	60	5	5	8	8	8	8
+iot23	C&C-Torii	src_port_syn_pkts	600	3	9	10	10	10	10
+iot23	C&C-Torii	src_port_syn_pkts	3600	2	9	15	15	15	15
+iot23	C&C-Torii	src_ports	1	14	1	1	1	1	1
+iot23	C&C-Torii	src_ports	10	11	1	1	1	1	1
+iot23	C&C-Torii	src_ports	60	5	1	1	1	1	1
+iot23	C&C-Torii	src_ports	600	3	1	1	1	1	1
+iot23	C&C-Torii	src_ports	3600	2	1	1	1	1	1
+iot23	C&C-Torii	src_unanswered_n	1	14	1	1	1	1	1
+iot23	C&C-Torii	src_unanswered_n	10	11	1	2	2	2	2
+iot23	C&C-Torii	src_unanswered_n	60	5	3	3	3	3	3
+iot23	C&C-Torii	src_unanswered_n	600	3	4	6	6	6	6
+iot23	C&C-Torii	src_unanswered_n	3600	2	4	9	9	9	9
+iot23	C&C-Torii	svc_flows	1	14	1	1	1	1	1
+iot23	C&C-Torii	svc_flows	10	11	1	2	2	2	2
+iot23	C&C-Torii	svc_flows	60	5	3	4	4	4	4
+iot23	C&C-Torii	svc_flows	600	3	5	6	6	6	6
+iot23	C&C-Torii	svc_flows	3600	2	5	9	9	9	9
+iot23	C&C-Torii	svc_unanswered	1	13	1	1	1	1	1
+iot23	C&C-Torii	svc_unanswered	10	11	1	2	2	2	2
+iot23	C&C-Torii	svc_unanswered	60	5	3	3	3	3	3
+iot23	C&C-Torii	svc_unanswered	600	3	4	6	6	6	6
+iot23	C&C-Torii	svc_unanswered	3600	2	4	9	9	9	9
+iot23	DDoS	dst_flows	1	99	535	1180	1449	1449	1449
+iot23	DDoS	dst_flows	10	14	1192	11163	11258	11258	11258
+iot23	DDoS	dst_flows	60	6	133	39584	39584	39584	39584
+iot23	DDoS	dst_pkts_all	1	423	4351	4517	5691	7800	7800
+iot23	DDoS	dst_pkts_all	10	46	42260	44603	49201	49201	49201
+iot23	DDoS	dst_pkts_all	60	11	60770	261362	261583	261583	261583
+iot23	DDoS	dst_pkts_syn	1	23	1843	1878	1894	1894	1894
+iot23	DDoS	dst_pkts_syn	10	3	16463	18482	18482	18482	18482
+iot23	DDoS	dst_pkts_syn	60	1	40568	40568	40568	40568	40568
+iot23	DDoS	dst_pkts_tcp_3a	1	32	905	1047	1576	1576	1576
+iot23	DDoS	dst_pkts_tcp_3a	10	4	8515	9762	9762	9762	9762
+iot23	DDoS	dst_pkts_tcp_3a	60	2	8515	19916	19916	19916	19916
+iot23	DDoS	dst_pkts_udp	1	368	4381	4524	6668	7800	7800
+iot23	DDoS	dst_pkts_udp	10	39	43194	44663	49201	49201	49201
+iot23	DDoS	dst_pkts_udp	60	8	230536	261583	261583	261583	261583
+iot23	DDoS	src_hosts_tcp	1	55	1	1	1	1	1
+iot23	DDoS	src_hosts_tcp	10	7	1	1	1	1	1
+iot23	DDoS	src_hosts_tcp	60	3	1	1	1	1	1
+iot23	DDoS	src_hosts_udp	1	44	1	1	1	1	1
+iot23	DDoS	src_hosts_udp	10	7	1	1	1	1	1
+iot23	DDoS	src_hosts_udp	60	3	1	1	1	1	1
+iot23	DDoS	src_new_flows_tcp	1	55	328	599	677	677	677
+iot23	DDoS	src_new_flows_tcp	10	7	509	4793	4793	4793	4793
+iot23	DDoS	src_new_flows_tcp	60	3	4358	9902	9902	9902	9902
+iot23	DDoS	src_new_flows_udp	1	44	919	1377	1449	1449	1449
+iot23	DDoS	src_new_flows_udp	10	7	7046	11258	11258	11258	11258
+iot23	DDoS	src_new_flows_udp	60	3	1	39584	39584	39584	39584
+iot23	DDoS	src_port_syn_pkts	1	55	370	3069	9202	9202	9202
+iot23	DDoS	src_port_syn_pkts	10	7	4793	18413	18413	18413	18413
+iot23	DDoS	src_port_syn_pkts	60	3	9902	40568	40568	40568	40568
+iot23	DDoS	src_ports	1	99	1	1	1	1	1
+iot23	DDoS	src_ports	10	14	1	1	1	1	1
+iot23	DDoS	src_ports	60	6	1	1	1	1	1
+iot23	DDoS	src_unanswered_n	1	55	0	8	13	13	13
+iot23	DDoS	src_unanswered_n	10	7	0	77	77	77	77
+iot23	DDoS	src_unanswered_n	60	3	0	133	133	133	133
+iot23	DDoS	src_unanswered_ratio(>=10 flows)	1	35	0.0	1.0	1.0	1.0	1.0
+iot23	DDoS	src_unanswered_ratio(>=10 flows)	10	6	0.0	1.0	1.0	1.0	1.0
+iot23	DDoS	src_unanswered_ratio(>=10 flows)	60	3	0.0	1.0	1.0	1.0	1.0
+iot23	DDoS	svc_flows	1	99	535	1180	1449	1449	1449
+iot23	DDoS	svc_flows	10	14	1192	11163	11258	11258	11258
+iot23	DDoS	svc_flows	60	6	133	39584	39584	39584	39584
+iot23	DDoS	svc_unanswered	1	23	6	10	13	13	13
+iot23	DDoS	svc_unanswered	10	3	49	77	77	77	77
+iot23	DDoS	svc_unanswered	60	1	133	133	133	133	133
+iot23	DDoS(17-1: scan of port 52869)	dst_flows	1	999280	1	1	1	1	1
+iot23	DDoS(17-1: scan of port 52869)	dst_flows	10	999267	1	1	1	1	2
+iot23	DDoS(17-1: scan of port 52869)	dst_flows	60	999206	1	1	1	1	2
+iot23	DDoS(17-1: scan of port 52869)	src_hosts_tcp	1	6310	160	160	160	160	161
+iot23	DDoS(17-1: scan of port 52869)	src_hosts_tcp	10	633	1600	1600	1600	1600	1600
+iot23	DDoS(17-1: scan of port 52869)	src_hosts_tcp	60	107	9439	9599	9600	9600	9600
+iot23	DDoS(17-1: scan of port 52869)	src_new_flows_tcp	1	6310	160	160	160	160	161
+iot23	DDoS(17-1: scan of port 52869)	src_new_flows_tcp	10	633	1600	1600	1600	1601	1601
+iot23	DDoS(17-1: scan of port 52869)	src_new_flows_tcp	60	107	9440	9600	9600	9600	9600
+iot23	DDoS(17-1: scan of port 52869)	src_port_syn_pkts	1	6310	320	320	320	322	326
+iot23	DDoS(17-1: scan of port 52869)	src_port_syn_pkts	10	633	3199	3200	3201	3205	3205
+iot23	DDoS(17-1: scan of port 52869)	src_port_syn_pkts	60	107	18877	19197	19199	19199	19199
+iot23	DDoS(17-1: scan of port 52869)	src_ports	1	999280	1	1	1	1	1
+iot23	DDoS(17-1: scan of port 52869)	src_ports	10	999267	1	1	1	1	1
+iot23	DDoS(17-1: scan of port 52869)	src_ports	60	999206	1	1	1	1	1
+iot23	DDoS(17-1: scan of port 52869)	src_unanswered_n	1	6310	160	160	160	160	161
+iot23	DDoS(17-1: scan of port 52869)	src_unanswered_n	10	633	1600	1600	1600	1600	1600
+iot23	DDoS(17-1: scan of port 52869)	src_unanswered_n	60	107	9440	9600	9600	9600	9600
+iot23	DDoS(17-1: scan of port 52869)	src_unanswered_ratio(>=10 flows)	1	6306	1.0	1.0	1.0	1.0	1.0
+iot23	DDoS(17-1: scan of port 52869)	src_unanswered_ratio(>=10 flows)	10	633	1.0	1.0	1.0	1.0	1.0
+iot23	DDoS(17-1: scan of port 52869)	src_unanswered_ratio(>=10 flows)	60	107	1.0	1.0	1.0	1.0	1.0
+iot23	DDoS(17-1: scan of port 52869)	svc_flows	1	999280	1	1	1	1	1
+iot23	DDoS(17-1: scan of port 52869)	svc_flows	10	999267	1	1	1	1	2
+iot23	DDoS(17-1: scan of port 52869)	svc_flows	60	999206	1	1	1	1	2
+iot23	DDoS(17-1: scan of port 52869)	svc_unanswered	1	999276	1	1	1	1	1
+iot23	DDoS(17-1: scan of port 52869)	svc_unanswered	10	999267	1	1	1	1	2
+iot23	DDoS(17-1: scan of port 52869)	svc_unanswered	60	999206	1	1	1	1	2
+iot23	FileDownload	dst_flows	1	13	1	1	1	1	1
+iot23	FileDownload	dst_flows	10	5	3	3	3	3	3
+iot23	FileDownload	dst_flows	60	2	6	7	7	7	7
+iot23	FileDownload	src_hosts_tcp	1	13	1	1	1	1	1
+iot23	FileDownload	src_hosts_tcp	10	5	1	1	1	1	1
+iot23	FileDownload	src_hosts_tcp	60	2	1	1	1	1	1
+iot23	FileDownload	src_new_flows_tcp	1	13	1	1	1	1	1
+iot23	FileDownload	src_new_flows_tcp	10	5	3	3	3	3	3
+iot23	FileDownload	src_new_flows_tcp	60	2	6	7	7	7	7
+iot23	FileDownload	src_port_syn_pkts	1	13	1	1	1	1	1
+iot23	FileDownload	src_port_syn_pkts	10	5	3	3	3	3	3
+iot23	FileDownload	src_port_syn_pkts	60	2	6	7	7	7	7
+iot23	FileDownload	src_ports	1	13	1	1	1	1	1
+iot23	FileDownload	src_ports	10	5	1	1	1	1	1
+iot23	FileDownload	src_ports	60	2	1	1	1	1	1
+iot23	FileDownload	src_unanswered_n	1	13	0	0	0	0	0
+iot23	FileDownload	src_unanswered_n	10	5	0	0	0	0	0
+iot23	FileDownload	src_unanswered_n	60	2	0	0	0	0	0
+iot23	FileDownload	svc_flows	1	13	1	1	1	1	1
+iot23	FileDownload	svc_flows	10	5	3	3	3	3	3
+iot23	FileDownload	svc_flows	60	2	6	7	7	7	7
+iot23	Okiru	dst_flows	1	4952563	1	1	1	1	2
+iot23	Okiru	dst_flows	10	4952468	1	1	1	1	3
+iot23	Okiru	dst_flows	60	4952378	1	1	1	1	3
+iot23	Okiru	src_hosts_tcp	1	31952	160	160	160	161	161
+iot23	Okiru	src_hosts_tcp	10	3203	1600	1600	1600	1601	1601
+iot23	Okiru	src_hosts_tcp	60	536	9280	9439	9600	9600	9600
+iot23	Okiru	src_new_flows_tcp	1	31952	160	160	160	161	161
+iot23	Okiru	src_new_flows_tcp	10	3203	1600	1600	1601	1601	1602
+iot23	Okiru	src_new_flows_tcp	60	536	9280	9440	9600	9600	9600
+iot23	Okiru	src_port_syn_pkts	1	31952	160	320	320	320	326
+iot23	Okiru	src_port_syn_pkts	10	3203	1600	3200	3200	3202	3206
+iot23	Okiru	src_port_syn_pkts	60	536	9280	18878	19200	19200	19200
+iot23	Okiru	src_ports	1	4952563	1	1	1	1	1
+iot23	Okiru	src_ports	10	4952468	1	1	1	1	1
+iot23	Okiru	src_ports	60	4952378	1	1	1	1	1
+iot23	Okiru	src_unanswered_n	1	31952	160	160	160	161	161
+iot23	Okiru	src_unanswered_n	10	3203	1600	1600	1600	1601	1601
+iot23	Okiru	src_unanswered_n	60	536	9280	9440	9600	9600	9600
+iot23	Okiru	src_unanswered_ratio(>=10 flows)	1	31821	1.0	1.0	1.0	1.0	1.0
+iot23	Okiru	src_unanswered_ratio(>=10 flows)	10	3203	1.0	1.0	1.0	1.0	1.0
+iot23	Okiru	src_unanswered_ratio(>=10 flows)	60	536	1.0	1.0	1.0	1.0	1.0
+iot23	Okiru	svc_flows	1	4952563	1	1	1	1	2
+iot23	Okiru	svc_flows	10	4952468	1	1	1	1	3
+iot23	Okiru	svc_flows	60	4952378	1	1	1	1	3
+iot23	Okiru	svc_unanswered	1	4952458	1	1	1	1	1
+iot23	Okiru	svc_unanswered	10	4952453	1	1	1	1	2
+iot23	Okiru	svc_unanswered	60	4952369	1	1	1	1	2
+iot23	PartOfAHorizontalPortScan	dst_flows	1	9064825	1	1	1	1	34
+iot23	PartOfAHorizontalPortScan	dst_flows	10	8476794	1	1	2	2	121
+iot23	PartOfAHorizontalPortScan	dst_flows	60	7182273	1	2	3	3	123
+iot23	PartOfAHorizontalPortScan	src_hosts_tcp	1	616262	1	5	225	523	724
+iot23	PartOfAHorizontalPortScan	src_hosts_tcp	10	164253	3	8	1600	2132	2219
+iot23	PartOfAHorizontalPortScan	src_hosts_tcp	60	30900	7	21	9437	12388	12539
+iot23	PartOfAHorizontalPortScan	src_hosts_udp	1	26	1	1	1	1	1
+iot23	PartOfAHorizontalPortScan	src_hosts_udp	10	26	1	1	1	1	1
+iot23	PartOfAHorizontalPortScan	src_hosts_udp	60	26	1	1	1	1	1
+iot23	PartOfAHorizontalPortScan	src_new_flows_tcp	1	469912	2	13	320	534	724
+iot23	PartOfAHorizontalPortScan	src_new_flows_tcp	10	58726	14	22	3038	3200	3203
+iot23	PartOfAHorizontalPortScan	src_new_flows_tcp	60	9794	82	131	18872	19188	19199
+iot23	PartOfAHorizontalPortScan	src_new_flows_udp	1	26	1	1	1	1	1
+iot23	PartOfAHorizontalPortScan	src_new_flows_udp	10	26	1	1	1	1	1
+iot23	PartOfAHorizontalPortScan	src_new_flows_udp	60	26	1	1	1	1	1
+iot23	PartOfAHorizontalPortScan	src_port_syn_pkts	1	616262	3	18	650	2946	4342
+iot23	PartOfAHorizontalPortScan	src_port_syn_pkts	10	164253	5	18	5552	6396	6414
+iot23	PartOfAHorizontalPortScan	src_port_syn_pkts	60	30900	27	83	23576	37100	37122
+iot23	PartOfAHorizontalPortScan	src_ports	1	9064825	1	1	1	1	1
+iot23	PartOfAHorizontalPortScan	src_ports	10	8476792	1	1	1	1	2
+iot23	PartOfAHorizontalPortScan	src_ports	60	7182262	1	1	1	1	2
+iot23	PartOfAHorizontalPortScan	src_unanswered_n	1	469912	2	13	320	534	724
+iot23	PartOfAHorizontalPortScan	src_unanswered_n	10	58726	14	22	3038	3200	3203
+iot23	PartOfAHorizontalPortScan	src_unanswered_n	60	9794	80	131	18872	19188	19199
+iot23	PartOfAHorizontalPortScan	src_unanswered_ratio(>=10 flows)	1	47991	1.0	1.0	1.0	1.0	1.0
+iot23	PartOfAHorizontalPortScan	src_unanswered_ratio(>=10 flows)	10	50177	1.0	1.0	1.0	1.0	1.0
+iot23	PartOfAHorizontalPortScan	src_unanswered_ratio(>=10 flows)	60	9790	1.0	1.0	1.0	1.0	1.0
+iot23	PartOfAHorizontalPortScan	svc_flows	1	9064825	1	1	1	1	34
+iot23	PartOfAHorizontalPortScan	svc_flows	10	8476794	1	1	2	2	121
+iot23	PartOfAHorizontalPortScan	svc_flows	60	7182273	1	2	3	3	123
+iot23	PartOfAHorizontalPortScan	svc_unanswered	1	9057950	1	1	1	1	2
+iot23	PartOfAHorizontalPortScan	svc_unanswered	10	8472300	1	1	2	2	4
+iot23	PartOfAHorizontalPortScan	svc_unanswered	60	7181013	1	2	3	3	12
+iot23	PartOfAHorizontalPortScan(34-1: SYN flood)	dst_flows	1	22	5	10	11	11	11
+iot23	PartOfAHorizontalPortScan(34-1: SYN flood)	dst_flows	10	4	15	55	55	55	55
+iot23	PartOfAHorizontalPortScan(34-1: SYN flood)	dst_flows	60	3	15	106	106	106	106
+iot23	PartOfAHorizontalPortScan(34-1: SYN flood)	src_hosts_tcp	1	21	1	1	1	1	1
+iot23	PartOfAHorizontalPortScan(34-1: SYN flood)	src_hosts_tcp	10	3	1	1	1	1	1
+iot23	PartOfAHorizontalPortScan(34-1: SYN flood)	src_hosts_tcp	60	2	1	1	1	1	1
+iot23	PartOfAHorizontalPortScan(34-1: SYN flood)	src_hosts_udp	1	1	1	1	1	1	1
+iot23	PartOfAHorizontalPortScan(34-1: SYN flood)	src_hosts_udp	10	1	1	1	1	1	1
+iot23	PartOfAHorizontalPortScan(34-1: SYN flood)	src_hosts_udp	60	1	1	1	1	1	1
+iot23	PartOfAHorizontalPortScan(34-1: SYN flood)	src_new_flows_tcp	1	21	6	10	11	11	11
+iot23	PartOfAHorizontalPortScan(34-1: SYN flood)	src_new_flows_tcp	10	3	51	55	55	55	55
+iot23	PartOfAHorizontalPortScan(34-1: SYN flood)	src_new_flows_tcp	60	2	15	106	106	106	106
+iot23	PartOfAHorizontalPortScan(34-1: SYN flood)	src_new_flows_udp	1	1	1	1	1	1	1
+iot23	PartOfAHorizontalPortScan(34-1: SYN flood)	src_new_flows_udp	10	1	1	1	1	1	1
+iot23	PartOfAHorizontalPortScan(34-1: SYN flood)	src_new_flows_udp	60	1	1	1	1	1	1
+iot23	PartOfAHorizontalPortScan(34-1: SYN flood)	src_port_syn_pkts	1	21	8	5110	6139	6139	6139
+iot23	PartOfAHorizontalPortScan(34-1: SYN flood)	src_port_syn_pkts	10	3	15347	18420	18420	18420	18420
+iot23	PartOfAHorizontalPortScan(34-1: SYN flood)	src_port_syn_pkts	60	2	15347	22713	22713	22713	22713
+iot23	PartOfAHorizontalPortScan(34-1: SYN flood)	src_ports	1	22	1	1	1	1	1
+iot23	PartOfAHorizontalPortScan(34-1: SYN flood)	src_ports	10	4	1	1	1	1	1
+iot23	PartOfAHorizontalPortScan(34-1: SYN flood)	src_ports	60	3	1	1	1	1	1
+iot23	PartOfAHorizontalPortScan(34-1: SYN flood)	src_unanswered_n	1	21	6	10	11	11	11
+iot23	PartOfAHorizontalPortScan(34-1: SYN flood)	src_unanswered_n	10	3	51	55	55	55	55
+iot23	PartOfAHorizontalPortScan(34-1: SYN flood)	src_unanswered_n	60	2	15	106	106	106	106
+iot23	PartOfAHorizontalPortScan(34-1: SYN flood)	src_unanswered_ratio(>=10 flows)	1	3	1.0	1.0	1.0	1.0	1.0
+iot23	PartOfAHorizontalPortScan(34-1: SYN flood)	src_unanswered_ratio(>=10 flows)	10	3	1.0	1.0	1.0	1.0	1.0
+iot23	PartOfAHorizontalPortScan(34-1: SYN flood)	src_unanswered_ratio(>=10 flows)	60	2	1.0	1.0	1.0	1.0	1.0
+iot23	PartOfAHorizontalPortScan(34-1: SYN flood)	svc_flows	1	22	5	10	11	11	11
+iot23	PartOfAHorizontalPortScan(34-1: SYN flood)	svc_flows	10	4	15	55	55	55	55
+iot23	PartOfAHorizontalPortScan(34-1: SYN flood)	svc_flows	60	3	15	106	106	106	106
+iot23	PartOfAHorizontalPortScan(34-1: SYN flood)	svc_unanswered	1	21	6	10	11	11	11
+iot23	PartOfAHorizontalPortScan(34-1: SYN flood)	svc_unanswered	10	3	51	55	55	55	55
+iot23	PartOfAHorizontalPortScan(34-1: SYN flood)	svc_unanswered	60	2	15	106	106	106	106
+iot23	PartOfAHorizontalPortScan-Attack	dst_flows	1	5	1	1	1	1	1
+iot23	PartOfAHorizontalPortScan-Attack	dst_flows	10	2	2	3	3	3	3
+iot23	PartOfAHorizontalPortScan-Attack	dst_flows	60	1	5	5	5	5	5
+iot23	PartOfAHorizontalPortScan-Attack	src_hosts_tcp	1	5	1	1	1	1	1
+iot23	PartOfAHorizontalPortScan-Attack	src_hosts_tcp	10	2	1	1	1	1	1
+iot23	PartOfAHorizontalPortScan-Attack	src_hosts_tcp	60	1	1	1	1	1	1
+iot23	PartOfAHorizontalPortScan-Attack	src_new_flows_tcp	1	5	1	1	1	1	1
+iot23	PartOfAHorizontalPortScan-Attack	src_new_flows_tcp	10	2	2	3	3	3	3
+iot23	PartOfAHorizontalPortScan-Attack	src_new_flows_tcp	60	1	5	5	5	5	5
+iot23	PartOfAHorizontalPortScan-Attack	src_port_syn_pkts	1	5	6	6	6	6	6
+iot23	PartOfAHorizontalPortScan-Attack	src_port_syn_pkts	10	2	12	18	18	18	18
+iot23	PartOfAHorizontalPortScan-Attack	src_port_syn_pkts	60	1	30	30	30	30	30
+iot23	PartOfAHorizontalPortScan-Attack	src_ports	1	5	1	1	1	1	1
+iot23	PartOfAHorizontalPortScan-Attack	src_ports	10	2	1	1	1	1	1
+iot23	PartOfAHorizontalPortScan-Attack	src_ports	60	1	1	1	1	1	1
+iot23	PartOfAHorizontalPortScan-Attack	src_unanswered_n	1	5	1	1	1	1	1
+iot23	PartOfAHorizontalPortScan-Attack	src_unanswered_n	10	2	2	3	3	3	3
+iot23	PartOfAHorizontalPortScan-Attack	src_unanswered_n	60	1	5	5	5	5	5
+iot23	PartOfAHorizontalPortScan-Attack	svc_flows	1	5	1	1	1	1	1
+iot23	PartOfAHorizontalPortScan-Attack	svc_flows	10	2	2	3	3	3	3
+iot23	PartOfAHorizontalPortScan-Attack	svc_flows	60	1	5	5	5	5	5
+iot23	PartOfAHorizontalPortScan-Attack	svc_unanswered	1	5	1	1	1	1	1
+iot23	PartOfAHorizontalPortScan-Attack	svc_unanswered	10	2	2	3	3	3	3
+iot23	PartOfAHorizontalPortScan-Attack	svc_unanswered	60	1	5	5	5	5	5
+iot23	all SYN	src_syn_no_option	1	28241	160	640	1280	1845	1910
+iot23	all SYN	src_syn_no_option	10	2834	1600	6188	12798	17574	18493
+iot23	all SYN	src_syn_no_option	60	479	9280	37106	75840	76474	76474
+iot23	all SYN	src_syn_pkts	1	539616	3	5	640	1280	1910
+iot23	all SYN	src_syn_pkts	10	66709	23	43	6080	8966	18493
+iot23	all SYN	src_syn_pkts	60	11608	136	258	36808	37162	76504
+iot23	benign:devices	dst_flows	1	501	1	1	4	6	6
+iot23	benign:devices	dst_flows	10	474	1	1	4	11	11
+iot23	benign:devices	dst_flows	60	436	1	2	5	14	14
+iot23	benign:devices	dst_flows	600	389	1	2	8	14	14
+iot23	benign:devices	dst_flows	3600	215	1	8	17	27	27
+iot23	benign:devices	dst_pkts_ack	1	33175	2	4	8	8	14
+iot23	benign:devices	dst_pkts_ack	10	30220	2	4	10	12	17
+iot23	benign:devices	dst_pkts_ack	60	7280	14	24	28	32	38
+iot23	benign:devices	dst_pkts_all	1	51261	4	6	12	14	26
+iot23	benign:devices	dst_pkts_all	10	34748	6	10	18	20	38
+iot23	benign:devices	dst_pkts_all	60	9151	12	42	48	56	66
+iot23	benign:devices	dst_pkts_finack	1	274	1	1	3	4	4
+iot23	benign:devices	dst_pkts_finack	10	259	1	2	3	6	6
+iot23	benign:devices	dst_pkts_finack	60	233	1	3	4	8	8
+iot23	benign:devices	dst_pkts_icmp	1	2	2	2	2	2	2
+iot23	benign:devices	dst_pkts_icmp	10	2	2	2	2	2	2
+iot23	benign:devices	dst_pkts_icmp	60	2	2	2	2	2	2
+iot23	benign:devices	dst_pkts_pshack	1	29215	4	4	8	10	12
+iot23	benign:devices	dst_pkts_pshack	10	26705	4	6	12	14	18
+iot23	benign:devices	dst_pkts_pshack	60	5877	14	28	32	40	46
+iot23	benign:devices	dst_pkts_rst	1	2	1	2	2	2	2
+iot23	benign:devices	dst_pkts_rst	10	2	1	2	2	2	2
+iot23	benign:devices	dst_pkts_rst	60	2	1	2	2	2	2
+iot23	benign:devices	dst_pkts_rstack	1	1	2	2	2	2	2
+iot23	benign:devices	dst_pkts_rstack	10	1	2	2	2	2	2
+iot23	benign:devices	dst_pkts_rstack	60	1	2	2	2	2	2
+iot23	benign:devices	dst_pkts_syn	1	142	1	1	2	4	4
+iot23	benign:devices	dst_pkts_syn	10	139	1	1	3	5	5
+iot23	benign:devices	dst_pkts_syn	60	138	1	1	3	5	5
+iot23	benign:devices	dst_pkts_synack	1	121	1	2	3	4	4
+iot23	benign:devices	dst_pkts_synack	10	113	2	2	4	6	6
+iot23	benign:devices	dst_pkts_synack	60	91	2	3	8	8	8
+iot23	benign:devices	dst_pkts_udp	1	2718	4	6	6	6	21
+iot23	benign:devices	dst_pkts_udp	10	2276	6	6	6	12	24
+iot23	benign:devices	dst_pkts_udp	60	1862	6	12	12	14	28
+iot23	benign:devices	src_hosts_tcp	1	131	1	2	2	2	2
+iot23	benign:devices	src_hosts_tcp	10	120	1	2	3	5	5
+iot23	benign:devices	src_hosts_tcp	60	117	1	2	3	5	5
+iot23	benign:devices	src_hosts_tcp	600	112	1	2	3	5	5
+iot23	benign:devices	src_hosts_tcp	3600	44	2	3	5	5	5
+iot23	benign:devices	src_hosts_udp	1	242	1	1	1	1	1
+iot23	benign:devices	src_hosts_udp	10	228	1	1	1	1	1
+iot23	benign:devices	src_hosts_udp	60	204	1	1	1	2	2
+iot23	benign:devices	src_hosts_udp	600	161	1	2	3	4	4
+iot23	benign:devices	src_hosts_udp	3600	54	1	4	4	4	4
+iot23	benign:devices	src_new_flows_icmp	1	1	1	1	1	1	1
+iot23	benign:devices	src_new_flows_icmp	10	1	1	1	1	1	1
+iot23	benign:devices	src_new_flows_icmp	60	1	1	1	1	1	1
+iot23	benign:devices	src_new_flows_icmp	600	1	1	1	1	1	1
+iot23	benign:devices	src_new_flows_icmp	3600	1	1	1	1	1	1
+iot23	benign:devices	src_new_flows_tcp	1	131	1	2	3	3	3
+iot23	benign:devices	src_new_flows_tcp	10	120	1	2	4	6	6
+iot23	benign:devices	src_new_flows_tcp	60	96	1	3	8	8	8
+iot23	benign:devices	src_new_flows_tcp	600	89	1	3	8	8	8
+iot23	benign:devices	src_new_flows_tcp	3600	23	6	9	11	11	11
+iot23	benign:devices	src_new_flows_udp	1	240	1	2	4	6	6
+iot23	benign:devices	src_new_flows_udp	10	223	1	3	5	11	11
+iot23	benign:devices	src_new_flows_udp	60	193	1	5	8	14	14
+iot23	benign:devices	src_new_flows_udp	600	111	2	5	9	15	15
+iot23	benign:devices	src_new_flows_udp	3600	24	12	18	22	22	22
+iot23	benign:devices	src_port_syn_pkts	1	131	1	2	3	3	3
+iot23	benign:devices	src_port_syn_pkts	10	120	1	2	4	6	6
+iot23	benign:devices	src_port_syn_pkts	60	117	1	2	4	7	7
+iot23	benign:devices	src_port_syn_pkts	600	112	1	2	6	7	7
+iot23	benign:devices	src_port_syn_pkts	3600	44	4	4	9	9	9
+iot23	benign:devices	src_ports	1	389	1	1	1	1	1
+iot23	benign:devices	src_ports	10	373	1	1	1	2	2
+iot23	benign:devices	src_ports	60	348	1	1	1	2	2
+iot23	benign:devices	src_ports	600	338	1	1	1	2	2
+iot23	benign:devices	src_ports	3600	200	1	1	2	2	2
+iot23	benign:devices	src_syn_pkts	1	126	1	2	3	4	4
+iot23	benign:devices	src_syn_pkts	10	113	1	2	5	6	6
+iot23	benign:devices	src_syn_pkts	60	91	1	3	8	8	8
+iot23	benign:devices	src_unanswered_n	1	131	0	0	0	0	0
+iot23	benign:devices	src_unanswered_n	10	120	0	0	0	0	0
+iot23	benign:devices	src_unanswered_n	60	96	0	0	0	0	0
+iot23	benign:devices	src_unanswered_n	600	89	0	0	0	0	0
+iot23	benign:devices	src_unanswered_n	3600	23	0	0	0	0	0
+iot23	benign:devices	src_unanswered_ratio(>=10 flows)	3600	2	0.0	0.0	0.0	0.0	0.0
+iot23	benign:devices	svc_flows	1	390	1	1	4	6	6
+iot23	benign:devices	svc_flows	10	375	1	1	5	11	11
+iot23	benign:devices	svc_flows	60	350	1	1	6	14	14
+iot23	benign:devices	svc_flows	600	342	1	1	6	14	14
+iot23	benign:devices	svc_flows	3600	204	1	8	10	17	17
+iot23	benign:devices(pcap flows)	dst_flows	1	479	1	1	4	6	6
+iot23	benign:devices(pcap flows)	dst_flows	10	464	1	1	4	11	11
+iot23	benign:devices(pcap flows)	dst_flows	60	441	1	1	5	14	14
+iot23	benign:devices(pcap flows)	dst_flows	600	430	1	1	5	14	14
+iot23	benign:devices(pcap flows)	dst_flows	3600	282	1	4	10	17	17
+iot23	benign:devices(pcap flows)	src_hosts_tcp	1	124	1	2	2	2	2
+iot23	benign:devices(pcap flows)	src_hosts_tcp	10	113	1	2	3	5	5
+iot23	benign:devices(pcap flows)	src_hosts_tcp	60	112	1	2	3	5	5
+iot23	benign:devices(pcap flows)	src_hosts_tcp	600	112	1	2	3	5	5
+iot23	benign:devices(pcap flows)	src_hosts_tcp	3600	45	2	3	5	5	5
+iot23	benign:devices(pcap flows)	src_hosts_udp	1	326	1	1	1	1	1
+iot23	benign:devices(pcap flows)	src_hosts_udp	10	312	1	1	1	1	1
+iot23	benign:devices(pcap flows)	src_hosts_udp	60	288	1	1	1	2	2
+iot23	benign:devices(pcap flows)	src_hosts_udp	600	240	1	2	3	4	4
+iot23	benign:devices(pcap flows)	src_hosts_udp	3600	128	1	4	4	4	4
+iot23	benign:devices(pcap flows)	src_new_flows_tcp	1	124	1	2	3	3	3
+iot23	benign:devices(pcap flows)	src_new_flows_tcp	10	113	1	2	4	6	6
+iot23	benign:devices(pcap flows)	src_new_flows_tcp	60	91	1	3	8	8	8
+iot23	benign:devices(pcap flows)	src_new_flows_tcp	600	89	1	3	8	8	8
+iot23	benign:devices(pcap flows)	src_new_flows_tcp	3600	24	6	8	11	11	11
+iot23	benign:devices(pcap flows)	src_new_flows_udp	1	289	1	2	4	6	6
+iot23	benign:devices(pcap flows)	src_new_flows_udp	10	271	1	2	5	11	11
+iot23	benign:devices(pcap flows)	src_new_flows_udp	60	240	1	2	6	14	14
+iot23	benign:devices(pcap flows)	src_new_flows_udp	600	153	2	5	9	15	15
+iot23	benign:devices(pcap flows)	src_new_flows_udp	3600	62	2	15	22	22	22
+iot23	benign:devices(pcap flows)	src_port_syn_pkts	1	124	1	2	3	3	3
+iot23	benign:devices(pcap flows)	src_port_syn_pkts	10	113	1	2	4	6	6
+iot23	benign:devices(pcap flows)	src_port_syn_pkts	60	112	1	2	4	7	7
+iot23	benign:devices(pcap flows)	src_port_syn_pkts	600	112	1	2	4	7	7
+iot23	benign:devices(pcap flows)	src_port_syn_pkts	3600	45	4	4	7	7	7
+iot23	benign:devices(pcap flows)	src_ports	1	466	1	1	1	1	1
+iot23	benign:devices(pcap flows)	src_ports	10	451	1	1	1	1	1
+iot23	benign:devices(pcap flows)	src_ports	60	428	1	1	1	1	1
+iot23	benign:devices(pcap flows)	src_ports	600	419	1	1	1	2	2
+iot23	benign:devices(pcap flows)	src_ports	3600	277	1	1	2	2	2
+iot23	benign:devices(pcap flows)	svc_flows	1	466	1	1	4	6	6
+iot23	benign:devices(pcap flows)	svc_flows	10	451	1	1	4	11	11
+iot23	benign:devices(pcap flows)	svc_flows	60	428	1	1	5	14	14
+iot23	benign:devices(pcap flows)	svc_flows	600	421	1	1	5	14	14
+iot23	benign:devices(pcap flows)	svc_flows	3600	280	1	3	10	17	17
+iot23	benign:infected-scenarios	dst_flows	1	492749	1	1	1	1	7
+iot23	benign:infected-scenarios	dst_flows	10	483366	1	1	2	2	38
+iot23	benign:infected-scenarios	dst_flows	60	457450	1	1	3	4	41
+iot23	benign:infected-scenarios	dst_flows	600	428085	1	1	3	16	83
+iot23	benign:infected-scenarios	dst_flows	3600	421124	1	1	3	46	260
+iot23	benign:infected-scenarios	src_hosts_tcp	1	47732	1	1	1	2	2
+iot23	benign:infected-scenarios	src_hosts_tcp	10	39531	1	1	2	4	5
+iot23	benign:infected-scenarios	src_hosts_tcp	60	19725	1	1	6	10	16
+iot23	benign:infected-scenarios	src_hosts_tcp	600	15566	1	1	3	54	89
+iot23	benign:infected-scenarios	src_hosts_tcp	3600	15133	1	1	1	74	364
+iot23	benign:infected-scenarios	src_hosts_udp	1	419146	1	1	1	1	4
+iot23	benign:infected-scenarios	src_hosts_udp	10	416995	1	1	1	2	10
+iot23	benign:infected-scenarios	src_hosts_udp	60	410376	1	1	2	4	10
+iot23	benign:infected-scenarios	src_hosts_udp	600	399202	1	1	1	4	21
+iot23	benign:infected-scenarios	src_hosts_udp	3600	389251	1	1	2	3	27
+iot23	benign:infected-scenarios	src_new_flows_icmp	1	1661	1	1	1	1	1
+iot23	benign:infected-scenarios	src_new_flows_icmp	10	1661	1	1	1	1	1
+iot23	benign:infected-scenarios	src_new_flows_icmp	60	1661	1	1	1	1	1
+iot23	benign:infected-scenarios	src_new_flows_icmp	600	661	2	4	5	6	6
+iot23	benign:infected-scenarios	src_new_flows_icmp	3600	122	14	18	21	22	22
+iot23	benign:infected-scenarios	src_new_flows_tcp	1	46281	1	1	2	2	7
+iot23	benign:infected-scenarios	src_new_flows_tcp	10	27482	1	3	5	7	38
+iot23	benign:infected-scenarios	src_new_flows_tcp	60	7415	6	12	17	21	41
+iot23	benign:infected-scenarios	src_new_flows_tcp	600	848	61	80	97	126	126
+iot23	benign:infected-scenarios	src_new_flows_tcp	3600	180	352	433	479	479	479
+iot23	benign:infected-scenarios	src_new_flows_udp	1	409818	1	1	2	2	6
+iot23	benign:infected-scenarios	src_new_flows_udp	10	49717	10	11	12	12	15
+iot23	benign:infected-scenarios	src_new_flows_udp	60	12320	59	62	64	64	65
+iot23	benign:infected-scenarios	src_new_flows_udp	600	1446	36	613	632	634	634
+iot23	benign:infected-scenarios	src_new_flows_udp	3600	255	170	3680	3762	3796	3796
+iot23	benign:infected-scenarios	src_port_syn_pkts	1	47732	1	3	3	3	5113
+iot23	benign:infected-scenarios	src_port_syn_pkts	10	39531	1	4	4	4	19434
+iot23	benign:infected-scenarios	src_port_syn_pkts	60	19725	5	5	6	13	19437
+iot23	benign:infected-scenarios	src_port_syn_pkts	600	15566	5	5	5	60	19437
+iot23	benign:infected-scenarios	src_port_syn_pkts	3600	15133	5	5	5	86	19437
+iot23	benign:infected-scenarios	src_ports	1	467254	1	1	1	1	1
+iot23	benign:infected-scenarios	src_ports	10	459989	1	1	1	1	1
+iot23	benign:infected-scenarios	src_ports	60	441579	1	1	1	1	2
+iot23	benign:infected-scenarios	src_ports	600	424480	1	1	1	1	2
+iot23	benign:infected-scenarios	src_ports	3600	420033	1	1	1	1	2
+iot23	benign:infected-scenarios	src_unanswered_n	1	46281	1	1	2	2	7
+iot23	benign:infected-scenarios	src_unanswered_n	10	27482	1	3	5	7	38
+iot23	benign:infected-scenarios	src_unanswered_n	60	7415	6	12	17	21	41
+iot23	benign:infected-scenarios	src_unanswered_n	600	848	60	80	97	126	126
+iot23	benign:infected-scenarios	src_unanswered_n	3600	180	352	433	478	479	479
+iot23	benign:infected-scenarios	src_unanswered_ratio(>=10 flows)	10	1	1.0	1.0	1.0	1.0	1.0
+iot23	benign:infected-scenarios	src_unanswered_ratio(>=10 flows)	60	1476	1.0	1.0	1.0	1.0	1.0
+iot23	benign:infected-scenarios	src_unanswered_ratio(>=10 flows)	600	780	1.0	1.0	1.0	1.0	1.0
+iot23	benign:infected-scenarios	src_unanswered_ratio(>=10 flows)	3600	151	1.0	1.0	1.0	1.0	1.0
+iot23	benign:infected-scenarios	svc_flows	1	468915	1	1	1	1	7
+iot23	benign:infected-scenarios	svc_flows	10	461650	1	1	2	2	38
+iot23	benign:infected-scenarios	svc_flows	60	443241	1	1	3	3	41
+iot23	benign:infected-scenarios	svc_flows	600	425143	1	1	3	9	83
+iot23	benign:infected-scenarios	svc_flows	3600	420158	1	1	3	15	260
+iot23	benign:infected-scenarios	svc_unanswered	1	47369	1	1	1	1	7
+iot23	benign:infected-scenarios	svc_unanswered	10	40243	1	2	2	2	38
+iot23	benign:infected-scenarios	svc_unanswered	60	22254	2	3	3	4	41
+iot23	benign:infected-scenarios	svc_unanswered	600	19094	3	3	3	4	41
+iot23	benign:infected-scenarios	svc_unanswered	3600	18793	3	3	3	4	41
+iot23/1-1	C&C	dst_flows	1	8	1	1	1	1	1
+iot23/1-1	C&C	dst_flows	10	8	1	1	1	1	1
+iot23/1-1	C&C	dst_flows	60	8	1	1	1	1	1
+iot23/1-1	C&C	dst_flows	600	8	1	1	1	1	1
+iot23/1-1	C&C	dst_flows	3600	8	1	1	1	1	1
+iot23/1-1	C&C	src_hosts_udp	1	8	1	1	1	1	1
+iot23/1-1	C&C	src_hosts_udp	10	8	1	1	1	1	1
+iot23/1-1	C&C	src_hosts_udp	60	8	1	1	1	1	1
+iot23/1-1	C&C	src_hosts_udp	600	8	1	1	1	1	1
+iot23/1-1	C&C	src_hosts_udp	3600	8	1	1	1	1	1
+iot23/1-1	C&C	src_new_flows_udp	1	8	1	1	1	1	1
+iot23/1-1	C&C	src_new_flows_udp	10	8	1	1	1	1	1
+iot23/1-1	C&C	src_new_flows_udp	60	8	1	1	1	1	1
+iot23/1-1	C&C	src_new_flows_udp	600	8	1	1	1	1	1
+iot23/1-1	C&C	src_new_flows_udp	3600	8	1	1	1	1	1
+iot23/1-1	C&C	src_ports	1	8	1	1	1	1	1
+iot23/1-1	C&C	src_ports	10	8	1	1	1	1	1
+iot23/1-1	C&C	src_ports	60	8	1	1	1	1	1
+iot23/1-1	C&C	src_ports	600	8	1	1	1	1	1
+iot23/1-1	C&C	src_ports	3600	8	1	1	1	1	1
+iot23/1-1	C&C	svc_flows	1	8	1	1	1	1	1
+iot23/1-1	C&C	svc_flows	10	8	1	1	1	1	1
+iot23/1-1	C&C	svc_flows	60	8	1	1	1	1	1
+iot23/1-1	C&C	svc_flows	600	8	1	1	1	1	1
+iot23/1-1	C&C	svc_flows	3600	8	1	1	1	1	1
+iot23/1-1	PartOfAHorizontalPortScan	dst_flows	1	537393	1	1	1	2	34
+iot23/1-1	PartOfAHorizontalPortScan	dst_flows	10	448325	1	2	2	3	121
+iot23/1-1	PartOfAHorizontalPortScan	dst_flows	60	227350	3	3	3	6	123
+iot23/1-1	PartOfAHorizontalPortScan	src_hosts_tcp	1	461925	1	2	3	3	4
+iot23/1-1	PartOfAHorizontalPortScan	src_hosts_tcp	10	138100	3	6	9	11	14
+iot23/1-1	PartOfAHorizontalPortScan	src_hosts_tcp	60	26517	7	18	23	27	33
+iot23/1-1	PartOfAHorizontalPortScan	src_hosts_udp	1	26	1	1	1	1	1
+iot23/1-1	PartOfAHorizontalPortScan	src_hosts_udp	10	26	1	1	1	1	1
+iot23/1-1	PartOfAHorizontalPortScan	src_hosts_udp	60	26	1	1	1	1	1
+iot23/1-1	PartOfAHorizontalPortScan	src_new_flows_tcp	1	339855	1	2	3	4	36
+iot23/1-1	PartOfAHorizontalPortScan	src_new_flows_tcp	10	40286	13	16	19	34	133
+iot23/1-1	PartOfAHorizontalPortScan	src_new_flows_tcp	60	6715	80	90	100	191	210
+iot23/1-1	PartOfAHorizontalPortScan	src_new_flows_udp	1	26	1	1	1	1	1
+iot23/1-1	PartOfAHorizontalPortScan	src_new_flows_udp	10	26	1	1	1	1	1
+iot23/1-1	PartOfAHorizontalPortScan	src_new_flows_udp	60	26	1	1	1	1	1
+iot23/1-1	PartOfAHorizontalPortScan	src_port_syn_pkts	1	461925	1	4	5	5	34
+iot23/1-1	PartOfAHorizontalPortScan	src_port_syn_pkts	10	138100	5	13	20	25	130
+iot23/1-1	PartOfAHorizontalPortScan	src_port_syn_pkts	60	26517	27	70	92	111	166
+iot23/1-1	PartOfAHorizontalPortScan	src_ports	1	537393	1	1	1	1	1
+iot23/1-1	PartOfAHorizontalPortScan	src_ports	10	448325	1	1	1	1	1
+iot23/1-1	PartOfAHorizontalPortScan	src_ports	60	227350	1	1	1	1	1
+iot23/1-1	PartOfAHorizontalPortScan	src_unanswered_n	1	339855	1	2	3	3	4
+iot23/1-1	PartOfAHorizontalPortScan	src_unanswered_n	10	40286	13	16	19	20	22
+iot23/1-1	PartOfAHorizontalPortScan	src_unanswered_n	60	6715	78	88	94	98	100
+iot23/1-1	PartOfAHorizontalPortScan	src_unanswered_ratio(>=10 flows)	1	43	0.091	0.182	0.2	0.2	0.2
+iot23/1-1	PartOfAHorizontalPortScan	src_unanswered_ratio(>=10 flows)	10	38122	1.0	1.0	1.0	1.0	1.0
+iot23/1-1	PartOfAHorizontalPortScan	src_unanswered_ratio(>=10 flows)	60	6715	1.0	1.0	1.0	1.0	1.0
+iot23/1-1	PartOfAHorizontalPortScan	svc_flows	1	537393	1	1	1	2	34
+iot23/1-1	PartOfAHorizontalPortScan	svc_flows	10	448325	1	2	2	3	121
+iot23/1-1	PartOfAHorizontalPortScan	svc_flows	60	227350	3	3	3	6	123
+iot23/1-1	PartOfAHorizontalPortScan	svc_unanswered	1	530518	1	1	1	1	1
+iot23/1-1	PartOfAHorizontalPortScan	svc_unanswered	10	443831	1	2	2	2	3
+iot23/1-1	PartOfAHorizontalPortScan	svc_unanswered	60	226090	3	3	3	3	7
+iot23/1-1	all SYN	src_syn_pkts	1	390323	2	4	5	5	39
+iot23/1-1	all SYN	src_syn_pkts	10	40287	24	30	35	47	152
+iot23/1-1	all SYN	src_syn_pkts	60	6716	145	157	170	256	275
+iot23/1-1	benign:infected-scenarios	dst_flows	1	469211	1	1	1	1	2
+iot23/1-1	benign:infected-scenarios	dst_flows	10	460846	1	1	2	2	4
+iot23/1-1	benign:infected-scenarios	dst_flows	60	437915	1	1	3	4	7
+iot23/1-1	benign:infected-scenarios	dst_flows	600	419542	1	1	3	13	28
+iot23/1-1	benign:infected-scenarios	dst_flows	3600	415782	1	1	3	20	123
+iot23/1-1	benign:infected-scenarios	src_hosts_tcp	1	43443	1	1	1	1	1
+iot23/1-1	benign:infected-scenarios	src_hosts_tcp	10	36437	1	1	1	1	1
+iot23/1-1	benign:infected-scenarios	src_hosts_tcp	60	18502	1	1	1	1	1
+iot23/1-1	benign:infected-scenarios	src_hosts_tcp	600	15368	1	1	1	1	2
+iot23/1-1	benign:infected-scenarios	src_hosts_tcp	3600	15059	1	1	1	1	3
+iot23/1-1	benign:infected-scenarios	src_hosts_udp	1	408063	1	1	1	1	2
+iot23/1-1	benign:infected-scenarios	src_hosts_udp	10	407378	1	1	1	2	3
+iot23/1-1	benign:infected-scenarios	src_hosts_udp	60	404644	1	1	1	3	5
+iot23/1-1	benign:infected-scenarios	src_hosts_udp	600	398390	1	1	1	3	5
+iot23/1-1	benign:infected-scenarios	src_hosts_udp	3600	389083	1	1	2	2	5
+iot23/1-1	benign:infected-scenarios	src_new_flows_icmp	1	1649	1	1	1	1	1
+iot23/1-1	benign:infected-scenarios	src_new_flows_icmp	10	1649	1	1	1	1	1
+iot23/1-1	benign:infected-scenarios	src_new_flows_icmp	60	1649	1	1	1	1	1
+iot23/1-1	benign:infected-scenarios	src_new_flows_icmp	600	649	2	4	5	6	6
+iot23/1-1	benign:infected-scenarios	src_new_flows_icmp	3600	113	15	18	21	22	22
+iot23/1-1	benign:infected-scenarios	src_new_flows_tcp	1	42014	1	1	2	2	3
+iot23/1-1	benign:infected-scenarios	src_new_flows_tcp	10	24536	1	3	5	6	9
+iot23/1-1	benign:infected-scenarios	src_new_flows_tcp	60	6343	6	12	17	20	23
+iot23/1-1	benign:infected-scenarios	src_new_flows_tcp	600	673	64	82	96	110	110
+iot23/1-1	benign:infected-scenarios	src_new_flows_tcp	3600	114	388	441	479	479	479
+iot23/1-1	benign:infected-scenarios	src_new_flows_udp	1	398787	1	1	2	2	3
+iot23/1-1	benign:infected-scenarios	src_new_flows_udp	10	40286	10	11	12	12	13
+iot23/1-1	benign:infected-scenarios	src_new_flows_udp	60	6715	61	63	64	65	65
+iot23/1-1	benign:infected-scenarios	src_new_flows_udp	600	672	606	619	633	634	634
+iot23/1-1	benign:infected-scenarios	src_new_flows_udp	3600	113	3635	3703	3768	3796	3796
+iot23/1-1	benign:infected-scenarios	src_port_syn_pkts	1	43443	1	3	3	3	3
+iot23/1-1	benign:infected-scenarios	src_port_syn_pkts	10	36437	1	4	4	4	5
+iot23/1-1	benign:infected-scenarios	src_port_syn_pkts	60	18502	5	5	5	5	5
+iot23/1-1	benign:infected-scenarios	src_port_syn_pkts	600	15368	5	5	5	5	10
+iot23/1-1	benign:infected-scenarios	src_port_syn_pkts	3600	15059	5	5	5	5	15
+iot23/1-1	benign:infected-scenarios	src_ports	1	451584	1	1	1	1	1
+iot23/1-1	benign:infected-scenarios	src_ports	10	444578	1	1	1	1	1
+iot23/1-1	benign:infected-scenarios	src_ports	60	426643	1	1	1	1	1
+iot23/1-1	benign:infected-scenarios	src_ports	600	417062	1	1	1	1	1
+iot23/1-1	benign:infected-scenarios	src_ports	3600	415113	1	1	1	1	1
+iot23/1-1	benign:infected-scenarios	src_unanswered_n	1	42014	1	1	2	2	3
+iot23/1-1	benign:infected-scenarios	src_unanswered_n	10	24536	1	3	5	6	9
+iot23/1-1	benign:infected-scenarios	src_unanswered_n	60	6343	6	12	17	20	23
+iot23/1-1	benign:infected-scenarios	src_unanswered_n	600	673	64	82	96	110	110
+iot23/1-1	benign:infected-scenarios	src_unanswered_n	3600	114	388	441	478	479	479
+iot23/1-1	benign:infected-scenarios	src_unanswered_ratio(>=10 flows)	60	1408	1.0	1.0	1.0	1.0	1.0
+iot23/1-1	benign:infected-scenarios	src_unanswered_ratio(>=10 flows)	600	672	1.0	1.0	1.0	1.0	1.0
+iot23/1-1	benign:infected-scenarios	src_unanswered_ratio(>=10 flows)	3600	113	1.0	1.0	1.0	1.0	1.0
+iot23/1-1	benign:infected-scenarios	svc_flows	1	453233	1	1	1	1	1
+iot23/1-1	benign:infected-scenarios	svc_flows	10	446227	1	1	2	2	2
+iot23/1-1	benign:infected-scenarios	svc_flows	60	428292	1	1	3	3	4
+iot23/1-1	benign:infected-scenarios	svc_flows	600	417712	1	1	3	9	10
+iot23/1-1	benign:infected-scenarios	svc_flows	3600	415227	1	1	3	9	56
+iot23/1-1	benign:infected-scenarios	svc_unanswered	1	43433	1	1	1	1	1
+iot23/1-1	benign:infected-scenarios	svc_unanswered	10	36429	1	2	2	2	2
+iot23/1-1	benign:infected-scenarios	svc_unanswered	60	18497	3	3	3	3	3
+iot23/1-1	benign:infected-scenarios	svc_unanswered	600	15365	3	3	3	3	4
+iot23/1-1	benign:infected-scenarios	svc_unanswered	3600	15067	3	3	3	3	4
+iot23/17-1	Attack	dst_flows	1	3	1	1	1	1	1
+iot23/17-1	Attack	dst_flows	10	2	1	2	2	2	2
+iot23/17-1	Attack	dst_flows	60	1	3	3	3	3	3
+iot23/17-1	Attack	src_hosts_tcp	1	3	1	1	1	1	1
+iot23/17-1	Attack	src_hosts_tcp	10	2	1	1	1	1	1
+iot23/17-1	Attack	src_hosts_tcp	60	1	1	1	1	1	1
+iot23/17-1	Attack	src_new_flows_tcp	1	3	1	1	1	1	1
+iot23/17-1	Attack	src_new_flows_tcp	10	2	1	2	2	2	2
+iot23/17-1	Attack	src_new_flows_tcp	60	1	3	3	3	3	3
+iot23/17-1	Attack	src_port_syn_pkts	1	3	1	1	1	1	1
+iot23/17-1	Attack	src_port_syn_pkts	10	2	1	2	2	2	2
+iot23/17-1	Attack	src_port_syn_pkts	60	1	3	3	3	3	3
+iot23/17-1	Attack	src_ports	1	3	1	1	1	1	1
+iot23/17-1	Attack	src_ports	10	2	1	1	1	1	1
+iot23/17-1	Attack	src_ports	60	1	1	1	1	1	1
+iot23/17-1	Attack	src_unanswered_n	1	3	0	0	0	0	0
+iot23/17-1	Attack	src_unanswered_n	10	2	0	0	0	0	0
+iot23/17-1	Attack	src_unanswered_n	60	1	0	0	0	0	0
+iot23/17-1	Attack	svc_flows	1	3	1	1	1	1	1
+iot23/17-1	Attack	svc_flows	10	2	1	2	2	2	2
+iot23/17-1	Attack	svc_flows	60	1	3	3	3	3	3
+iot23/17-1	C&C-HeartBeat	dst_flows	1	469	1	1	1	1	1
+iot23/17-1	C&C-HeartBeat	dst_flows	10	432	1	1	2	2	2
+iot23/17-1	C&C-HeartBeat	dst_flows	60	106	4	5	6	6	6
+iot23/17-1	C&C-HeartBeat	dst_flows	600	11	44	46	48	48	48
+iot23/17-1	C&C-HeartBeat	dst_flows	3600	3	131	266	266	266	266
+iot23/17-1	C&C-HeartBeat	src_hosts_tcp	1	469	1	1	1	1	1
+iot23/17-1	C&C-HeartBeat	src_hosts_tcp	10	432	1	1	1	1	1
+iot23/17-1	C&C-HeartBeat	src_hosts_tcp	60	106	1	1	1	1	1
+iot23/17-1	C&C-HeartBeat	src_hosts_tcp	600	11	1	1	1	1	1
+iot23/17-1	C&C-HeartBeat	src_hosts_tcp	3600	3	1	1	1	1	1
+iot23/17-1	C&C-HeartBeat	src_new_flows_tcp	1	469	1	1	1	1	1
+iot23/17-1	C&C-HeartBeat	src_new_flows_tcp	10	432	1	1	2	2	2
+iot23/17-1	C&C-HeartBeat	src_new_flows_tcp	60	106	4	5	6	6	6
+iot23/17-1	C&C-HeartBeat	src_new_flows_tcp	600	11	44	46	48	48	48
+iot23/17-1	C&C-HeartBeat	src_new_flows_tcp	3600	3	131	266	266	266	266
+iot23/17-1	C&C-HeartBeat	src_port_syn_pkts	1	469	2	6	6	6	6
+iot23/17-1	C&C-HeartBeat	src_port_syn_pkts	10	432	2	6	8	8	8
+iot23/17-1	C&C-HeartBeat	src_port_syn_pkts	60	106	12	17	20	20	20
+iot23/17-1	C&C-HeartBeat	src_port_syn_pkts	600	11	124	130	137	137	137
+iot23/17-1	C&C-HeartBeat	src_port_syn_pkts	3600	3	366	733	733	733	733
+iot23/17-1	C&C-HeartBeat	src_ports	1	469	1	1	1	1	1
+iot23/17-1	C&C-HeartBeat	src_ports	10	432	1	1	1	1	1
+iot23/17-1	C&C-HeartBeat	src_ports	60	106	1	1	1	1	1
+iot23/17-1	C&C-HeartBeat	src_ports	600	11	1	1	1	1	1
+iot23/17-1	C&C-HeartBeat	src_ports	3600	3	1	1	1	1	1
+iot23/17-1	C&C-HeartBeat	src_unanswered_n	1	469	1	1	1	1	1
+iot23/17-1	C&C-HeartBeat	src_unanswered_n	10	432	1	1	2	2	2
+iot23/17-1	C&C-HeartBeat	src_unanswered_n	60	106	4	5	6	6	6
+iot23/17-1	C&C-HeartBeat	src_unanswered_n	600	11	44	46	48	48	48
+iot23/17-1	C&C-HeartBeat	src_unanswered_n	3600	3	131	266	266	266	266
+iot23/17-1	C&C-HeartBeat	src_unanswered_ratio(>=10 flows)	600	11	1.0	1.0	1.0	1.0	1.0
+iot23/17-1	C&C-HeartBeat	src_unanswered_ratio(>=10 flows)	3600	3	1.0	1.0	1.0	1.0	1.0
+iot23/17-1	C&C-HeartBeat	svc_flows	1	469	1	1	1	1	1
+iot23/17-1	C&C-HeartBeat	svc_flows	10	432	1	1	2	2	2
+iot23/17-1	C&C-HeartBeat	svc_flows	60	106	4	5	6	6	6
+iot23/17-1	C&C-HeartBeat	svc_flows	600	11	44	46	48	48	48
+iot23/17-1	C&C-HeartBeat	svc_flows	3600	3	131	266	266	266	266
+iot23/17-1	C&C-HeartBeat	svc_unanswered	1	469	1	1	1	1	1
+iot23/17-1	C&C-HeartBeat	svc_unanswered	10	432	1	1	2	2	2
+iot23/17-1	C&C-HeartBeat	svc_unanswered	60	106	4	5	6	6	6
+iot23/17-1	C&C-HeartBeat	svc_unanswered	600	11	44	46	48	48	48
+iot23/17-1	C&C-HeartBeat	svc_unanswered	3600	3	131	266	266	266	266
+iot23/17-1	DDoS(17-1: scan of port 52869)	dst_flows	1	999280	1	1	1	1	1
+iot23/17-1	DDoS(17-1: scan of port 52869)	dst_flows	10	999267	1	1	1	1	2
+iot23/17-1	DDoS(17-1: scan of port 52869)	dst_flows	60	999206	1	1	1	1	2
+iot23/17-1	DDoS(17-1: scan of port 52869)	src_hosts_tcp	1	6310	160	160	160	160	161
+iot23/17-1	DDoS(17-1: scan of port 52869)	src_hosts_tcp	10	633	1600	1600	1600	1600	1600
+iot23/17-1	DDoS(17-1: scan of port 52869)	src_hosts_tcp	60	107	9439	9599	9600	9600	9600
+iot23/17-1	DDoS(17-1: scan of port 52869)	src_new_flows_tcp	1	6310	160	160	160	160	161
+iot23/17-1	DDoS(17-1: scan of port 52869)	src_new_flows_tcp	10	633	1600	1600	1600	1601	1601
+iot23/17-1	DDoS(17-1: scan of port 52869)	src_new_flows_tcp	60	107	9440	9600	9600	9600	9600
+iot23/17-1	DDoS(17-1: scan of port 52869)	src_port_syn_pkts	1	6310	320	320	320	322	326
+iot23/17-1	DDoS(17-1: scan of port 52869)	src_port_syn_pkts	10	633	3199	3200	3201	3205	3205
+iot23/17-1	DDoS(17-1: scan of port 52869)	src_port_syn_pkts	60	107	18877	19197	19199	19199	19199
+iot23/17-1	DDoS(17-1: scan of port 52869)	src_ports	1	999280	1	1	1	1	1
+iot23/17-1	DDoS(17-1: scan of port 52869)	src_ports	10	999267	1	1	1	1	1
+iot23/17-1	DDoS(17-1: scan of port 52869)	src_ports	60	999206	1	1	1	1	1
+iot23/17-1	DDoS(17-1: scan of port 52869)	src_unanswered_n	1	6310	160	160	160	160	161
+iot23/17-1	DDoS(17-1: scan of port 52869)	src_unanswered_n	10	633	1600	1600	1600	1600	1600
+iot23/17-1	DDoS(17-1: scan of port 52869)	src_unanswered_n	60	107	9440	9600	9600	9600	9600
+iot23/17-1	DDoS(17-1: scan of port 52869)	src_unanswered_ratio(>=10 flows)	1	6306	1.0	1.0	1.0	1.0	1.0
+iot23/17-1	DDoS(17-1: scan of port 52869)	src_unanswered_ratio(>=10 flows)	10	633	1.0	1.0	1.0	1.0	1.0
+iot23/17-1	DDoS(17-1: scan of port 52869)	src_unanswered_ratio(>=10 flows)	60	107	1.0	1.0	1.0	1.0	1.0
+iot23/17-1	DDoS(17-1: scan of port 52869)	svc_flows	1	999280	1	1	1	1	1
+iot23/17-1	DDoS(17-1: scan of port 52869)	svc_flows	10	999267	1	1	1	1	2
+iot23/17-1	DDoS(17-1: scan of port 52869)	svc_flows	60	999206	1	1	1	1	2
+iot23/17-1	DDoS(17-1: scan of port 52869)	svc_unanswered	1	999276	1	1	1	1	1
+iot23/17-1	DDoS(17-1: scan of port 52869)	svc_unanswered	10	999267	1	1	1	1	2
+iot23/17-1	DDoS(17-1: scan of port 52869)	svc_unanswered	60	999206	1	1	1	1	2
+iot23/17-1	Okiru	dst_flows	1	999377	1	1	1	1	1
+iot23/17-1	Okiru	dst_flows	10	999368	1	1	1	1	2
+iot23/17-1	Okiru	dst_flows	60	999289	1	1	1	1	3
+iot23/17-1	Okiru	src_hosts_tcp	1	6315	160	160	160	160	161
+iot23/17-1	Okiru	src_hosts_tcp	10	633	1600	1600	1600	1601	1601
+iot23/17-1	Okiru	src_hosts_tcp	60	107	9439	9599	9600	9600	9600
+iot23/17-1	Okiru	src_new_flows_tcp	1	6315	160	160	160	160	161
+iot23/17-1	Okiru	src_new_flows_tcp	10	633	1600	1600	1600	1601	1601
+iot23/17-1	Okiru	src_new_flows_tcp	60	107	9440	9600	9600	9600	9600
+iot23/17-1	Okiru	src_port_syn_pkts	1	6315	320	320	320	322	326
+iot23/17-1	Okiru	src_port_syn_pkts	10	633	3200	3200	3200	3206	3206
+iot23/17-1	Okiru	src_port_syn_pkts	60	107	18878	19199	19200	19200	19200
+iot23/17-1	Okiru	src_ports	1	999377	1	1	1	1	1
+iot23/17-1	Okiru	src_ports	10	999368	1	1	1	1	1
+iot23/17-1	Okiru	src_ports	60	999289	1	1	1	1	1
+iot23/17-1	Okiru	src_unanswered_n	1	6315	160	160	160	160	161
+iot23/17-1	Okiru	src_unanswered_n	10	633	1600	1600	1600	1601	1601
+iot23/17-1	Okiru	src_unanswered_n	60	107	9440	9600	9600	9600	9600
+iot23/17-1	Okiru	src_unanswered_ratio(>=10 flows)	1	6307	1.0	1.0	1.0	1.0	1.0
+iot23/17-1	Okiru	src_unanswered_ratio(>=10 flows)	10	633	1.0	1.0	1.0	1.0	1.0
+iot23/17-1	Okiru	src_unanswered_ratio(>=10 flows)	60	107	1.0	1.0	1.0	1.0	1.0
+iot23/17-1	Okiru	svc_flows	1	999377	1	1	1	1	1
+iot23/17-1	Okiru	svc_flows	10	999368	1	1	1	1	2
+iot23/17-1	Okiru	svc_flows	60	999289	1	1	1	1	3
+iot23/17-1	Okiru	svc_unanswered	1	999371	1	1	1	1	1
+iot23/17-1	Okiru	svc_unanswered	10	999367	1	1	1	1	2
+iot23/17-1	Okiru	svc_unanswered	60	999289	1	1	1	1	2
+iot23/17-1	PartOfAHorizontalPortScan	dst_flows	1	1998882	1	1	1	1	2
+iot23/17-1	PartOfAHorizontalPortScan	dst_flows	10	1998853	1	1	1	1	4
+iot23/17-1	PartOfAHorizontalPortScan	dst_flows	60	1998808	1	1	1	1	5
+iot23/17-1	PartOfAHorizontalPortScan	src_hosts_tcp	1	18936	144	160	160	161	161
+iot23/17-1	PartOfAHorizontalPortScan	src_hosts_tcp	10	1899	1440	1600	1600	1601	1601
+iot23/17-1	PartOfAHorizontalPortScan	src_hosts_tcp	60	321	8495	9593	9599	9599	9599
+iot23/17-1	PartOfAHorizontalPortScan	src_new_flows_tcp	1	6321	320	320	321	321	322
+iot23/17-1	PartOfAHorizontalPortScan	src_new_flows_tcp	10	633	3199	3200	3201	3203	3203
+iot23/17-1	PartOfAHorizontalPortScan	src_new_flows_tcp	60	107	19028	19111	19198	19199	19199
+iot23/17-1	PartOfAHorizontalPortScan	src_port_syn_pkts	1	18936	288	320	320	326	332
+iot23/17-1	PartOfAHorizontalPortScan	src_port_syn_pkts	10	1899	2880	3200	3204	3222	3222
+iot23/17-1	PartOfAHorizontalPortScan	src_port_syn_pkts	60	321	16994	19186	19218	19230	19230
+iot23/17-1	PartOfAHorizontalPortScan	src_ports	1	1998882	1	1	1	1	1
+iot23/17-1	PartOfAHorizontalPortScan	src_ports	10	1998851	1	1	1	1	2
+iot23/17-1	PartOfAHorizontalPortScan	src_ports	60	1998797	1	1	1	1	2
+iot23/17-1	PartOfAHorizontalPortScan	src_unanswered_n	1	6321	320	320	321	321	322
+iot23/17-1	PartOfAHorizontalPortScan	src_unanswered_n	10	633	3199	3200	3201	3203	3203
+iot23/17-1	PartOfAHorizontalPortScan	src_unanswered_n	60	107	19028	19111	19198	19199	19199
+iot23/17-1	PartOfAHorizontalPortScan	src_unanswered_ratio(>=10 flows)	1	6321	1.0	1.0	1.0	1.0	1.0
+iot23/17-1	PartOfAHorizontalPortScan	src_unanswered_ratio(>=10 flows)	10	633	1.0	1.0	1.0	1.0	1.0
+iot23/17-1	PartOfAHorizontalPortScan	src_unanswered_ratio(>=10 flows)	60	107	1.0	1.0	1.0	1.0	1.0
+iot23/17-1	PartOfAHorizontalPortScan	svc_flows	1	1998882	1	1	1	1	2
+iot23/17-1	PartOfAHorizontalPortScan	svc_flows	10	1998853	1	1	1	1	4
+iot23/17-1	PartOfAHorizontalPortScan	svc_flows	60	1998808	1	1	1	1	5
+iot23/17-1	PartOfAHorizontalPortScan	svc_unanswered	1	1998882	1	1	1	1	2
+iot23/17-1	PartOfAHorizontalPortScan	svc_unanswered	10	1998853	1	1	1	1	4
+iot23/17-1	PartOfAHorizontalPortScan	svc_unanswered	60	1998808	1	1	1	1	5
+iot23/17-1	PartOfAHorizontalPortScan-Attack	dst_flows	1	5	1	1	1	1	1
+iot23/17-1	PartOfAHorizontalPortScan-Attack	dst_flows	10	2	2	3	3	3	3
+iot23/17-1	PartOfAHorizontalPortScan-Attack	dst_flows	60	1	5	5	5	5	5
+iot23/17-1	PartOfAHorizontalPortScan-Attack	src_hosts_tcp	1	5	1	1	1	1	1
+iot23/17-1	PartOfAHorizontalPortScan-Attack	src_hosts_tcp	10	2	1	1	1	1	1
+iot23/17-1	PartOfAHorizontalPortScan-Attack	src_hosts_tcp	60	1	1	1	1	1	1
+iot23/17-1	PartOfAHorizontalPortScan-Attack	src_new_flows_tcp	1	5	1	1	1	1	1
+iot23/17-1	PartOfAHorizontalPortScan-Attack	src_new_flows_tcp	10	2	2	3	3	3	3
+iot23/17-1	PartOfAHorizontalPortScan-Attack	src_new_flows_tcp	60	1	5	5	5	5	5
+iot23/17-1	PartOfAHorizontalPortScan-Attack	src_port_syn_pkts	1	5	6	6	6	6	6
+iot23/17-1	PartOfAHorizontalPortScan-Attack	src_port_syn_pkts	10	2	12	18	18	18	18
+iot23/17-1	PartOfAHorizontalPortScan-Attack	src_port_syn_pkts	60	1	30	30	30	30	30
+iot23/17-1	PartOfAHorizontalPortScan-Attack	src_ports	1	5	1	1	1	1	1
+iot23/17-1	PartOfAHorizontalPortScan-Attack	src_ports	10	2	1	1	1	1	1
+iot23/17-1	PartOfAHorizontalPortScan-Attack	src_ports	60	1	1	1	1	1	1
+iot23/17-1	PartOfAHorizontalPortScan-Attack	src_unanswered_n	1	5	1	1	1	1	1
+iot23/17-1	PartOfAHorizontalPortScan-Attack	src_unanswered_n	10	2	2	3	3	3	3
+iot23/17-1	PartOfAHorizontalPortScan-Attack	src_unanswered_n	60	1	5	5	5	5	5
+iot23/17-1	PartOfAHorizontalPortScan-Attack	svc_flows	1	5	1	1	1	1	1
+iot23/17-1	PartOfAHorizontalPortScan-Attack	svc_flows	10	2	2	3	3	3	3
+iot23/17-1	PartOfAHorizontalPortScan-Attack	svc_flows	60	1	5	5	5	5	5
+iot23/17-1	PartOfAHorizontalPortScan-Attack	svc_unanswered	1	5	1	1	1	1	1
+iot23/17-1	PartOfAHorizontalPortScan-Attack	svc_unanswered	10	2	2	3	3	3	3
+iot23/17-1	PartOfAHorizontalPortScan-Attack	svc_unanswered	60	1	5	5	5	5	5
+iot23/17-1	all SYN	src_syn_no_option	1	623	1280	1280	1280	1280	1280
+iot23/17-1	all SYN	src_syn_no_option	10	63	12798	12800	12800	12800	12800
+iot23/17-1	all SYN	src_syn_no_option	60	12	75520	76474	76474	76474	76474
+iot23/17-1	all SYN	src_syn_pkts	1	623	1280	1282	1282	1286	1286
+iot23/17-1	all SYN	src_syn_pkts	10	63	12800	12806	12816	12816	12816
+iot23/17-1	all SYN	src_syn_pkts	60	12	75550	76496	76504	76504	76504
+iot23/17-1	benign:infected-scenarios	dst_flows	1	1965	1	1	1	2	2
+iot23/17-1	benign:infected-scenarios	dst_flows	10	1821	1	1	2	4	4
+iot23/17-1	benign:infected-scenarios	dst_flows	60	1427	1	3	6	8	8
+iot23/17-1	benign:infected-scenarios	dst_flows	600	809	1	5	28	56	56
+iot23/17-1	benign:infected-scenarios	dst_flows	3600	720	1	1	47	195	195
+iot23/17-1	benign:infected-scenarios	src_hosts_tcp	1	683	1	1	1	2	2
+iot23/17-1	benign:infected-scenarios	src_hosts_tcp	10	560	1	2	3	4	4
+iot23/17-1	benign:infected-scenarios	src_hosts_tcp	60	257	2	5	8	8	8
+iot23/17-1	benign:infected-scenarios	src_hosts_tcp	600	34	19	39	45	45	45
+iot23/17-1	benign:infected-scenarios	src_hosts_tcp	3600	10	43	148	204	204	204
+iot23/17-1	benign:infected-scenarios	src_hosts_udp	1	352	1	1	2	3	3
+iot23/17-1	benign:infected-scenarios	src_hosts_udp	10	265	1	2	4	5	5
+iot23/17-1	benign:infected-scenarios	src_hosts_udp	60	106	3	6	7	7	7
+iot23/17-1	benign:infected-scenarios	src_hosts_udp	600	12	6	6	7	7	7
+iot23/17-1	benign:infected-scenarios	src_hosts_udp	3600	4	6	7	7	7	7
+iot23/17-1	benign:infected-scenarios	src_new_flows_tcp	1	661	1	1	2	2	2
+iot23/17-1	benign:infected-scenarios	src_new_flows_tcp	10	412	1	3	4	5	5
+iot23/17-1	benign:infected-scenarios	src_new_flows_tcp	60	107	6	10	13	13	13
+iot23/17-1	benign:infected-scenarios	src_new_flows_tcp	600	12	62	77	85	85	85
+iot23/17-1	benign:infected-scenarios	src_new_flows_tcp	3600	4	113	400	400	400	400
+iot23/17-1	benign:infected-scenarios	src_new_flows_udp	1	352	1	1	2	3	3
+iot23/17-1	benign:infected-scenarios	src_new_flows_udp	10	263	1	2	4	5	5
+iot23/17-1	benign:infected-scenarios	src_new_flows_udp	60	105	3	6	7	7	7
+iot23/17-1	benign:infected-scenarios	src_new_flows_udp	600	11	34	54	54	54	54
+iot23/17-1	benign:infected-scenarios	src_new_flows_udp	3600	3	96	212	212	212	212
+iot23/17-1	benign:infected-scenarios	src_port_syn_pkts	1	683	1	1	1	2	2
+iot23/17-1	benign:infected-scenarios	src_port_syn_pkts	10	560	1	2	3	4	4
+iot23/17-1	benign:infected-scenarios	src_port_syn_pkts	60	257	2	5	8	8	8
+iot23/17-1	benign:infected-scenarios	src_port_syn_pkts	600	34	19	39	45	45	45
+iot23/17-1	benign:infected-scenarios	src_port_syn_pkts	3600	10	45	151	204	204	204
+iot23/17-1	benign:infected-scenarios	src_ports	1	1058	1	1	1	1	1
+iot23/17-1	benign:infected-scenarios	src_ports	10	1056	1	1	1	1	1
+iot23/17-1	benign:infected-scenarios	src_ports	60	1053	1	1	1	1	1
+iot23/17-1	benign:infected-scenarios	src_ports	600	748	1	1	1	1	1
+iot23/17-1	benign:infected-scenarios	src_ports	3600	702	1	1	1	1	1
+iot23/17-1	benign:infected-scenarios	src_unanswered_n	1	661	1	1	2	2	2
+iot23/17-1	benign:infected-scenarios	src_unanswered_n	10	412	1	2	3	5	5
+iot23/17-1	benign:infected-scenarios	src_unanswered_n	60	107	5	8	11	11	11
+iot23/17-1	benign:infected-scenarios	src_unanswered_n	600	12	47	62	64	64	64
+iot23/17-1	benign:infected-scenarios	src_unanswered_n	3600	4	90	298	298	298	298
+iot23/17-1	benign:infected-scenarios	src_unanswered_ratio(>=10 flows)	60	17	0.8	0.909	1.0	1.0	1.0
+iot23/17-1	benign:infected-scenarios	src_unanswered_ratio(>=10 flows)	600	11	0.791	0.853	0.887	0.887	0.887
+iot23/17-1	benign:infected-scenarios	src_unanswered_ratio(>=10 flows)	3600	3	0.796	0.85	0.85	0.85	0.85
+iot23/17-1	benign:infected-scenarios	svc_flows	1	1058	1	1	1	1	1
+iot23/17-1	benign:infected-scenarios	svc_flows	10	1056	1	1	1	2	2
+iot23/17-1	benign:infected-scenarios	svc_flows	60	1053	1	1	1	2	3
+iot23/17-1	benign:infected-scenarios	svc_flows	600	748	1	1	9	9	9
+iot23/17-1	benign:infected-scenarios	svc_flows	3600	702	1	1	25	54	54
+iot23/17-1	benign:infected-scenarios	svc_unanswered	1	535	1	1	1	1	1
+iot23/17-1	benign:infected-scenarios	svc_unanswered	10	535	1	1	1	1	1
+iot23/17-1	benign:infected-scenarios	svc_unanswered	60	535	1	1	1	1	1
+iot23/17-1	benign:infected-scenarios	svc_unanswered	600	535	1	1	1	1	1
+iot23/17-1	benign:infected-scenarios	svc_unanswered	3600	535	1	1	1	1	1
+iot23/20-1	C&C-Torii	dst_flows	1	14	1	1	1	1	1
+iot23/20-1	C&C-Torii	dst_flows	10	11	1	2	2	2	2
+iot23/20-1	C&C-Torii	dst_flows	60	5	3	4	4	4	4
+iot23/20-1	C&C-Torii	dst_flows	600	3	5	6	6	6	6
+iot23/20-1	C&C-Torii	dst_flows	3600	2	5	9	9	9	9
+iot23/20-1	C&C-Torii	src_hosts_tcp	1	14	1	1	1	1	1
+iot23/20-1	C&C-Torii	src_hosts_tcp	10	11	1	1	1	1	1
+iot23/20-1	C&C-Torii	src_hosts_tcp	60	5	1	1	1	1	1
+iot23/20-1	C&C-Torii	src_hosts_tcp	600	3	1	1	1	1	1
+iot23/20-1	C&C-Torii	src_hosts_tcp	3600	2	1	1	1	1	1
+iot23/20-1	C&C-Torii	src_new_flows_tcp	1	14	1	1	1	1	1
+iot23/20-1	C&C-Torii	src_new_flows_tcp	10	11	1	2	2	2	2
+iot23/20-1	C&C-Torii	src_new_flows_tcp	60	5	3	4	4	4	4
+iot23/20-1	C&C-Torii	src_new_flows_tcp	600	3	5	6	6	6	6
+iot23/20-1	C&C-Torii	src_new_flows_tcp	3600	2	5	9	9	9	9
+iot23/20-1	C&C-Torii	src_port_syn_pkts	1	14	1	3	3	3	3
+iot23/20-1	C&C-Torii	src_port_syn_pkts	10	11	2	4	4	4	4
+iot23/20-1	C&C-Torii	src_port_syn_pkts	60	5	5	8	8	8	8
+iot23/20-1	C&C-Torii	src_port_syn_pkts	600	3	9	10	10	10	10
+iot23/20-1	C&C-Torii	src_port_syn_pkts	3600	2	9	15	15	15	15
+iot23/20-1	C&C-Torii	src_ports	1	14	1	1	1	1	1
+iot23/20-1	C&C-Torii	src_ports	10	11	1	1	1	1	1
+iot23/20-1	C&C-Torii	src_ports	60	5	1	1	1	1	1
+iot23/20-1	C&C-Torii	src_ports	600	3	1	1	1	1	1
+iot23/20-1	C&C-Torii	src_ports	3600	2	1	1	1	1	1
+iot23/20-1	C&C-Torii	src_unanswered_n	1	14	1	1	1	1	1
+iot23/20-1	C&C-Torii	src_unanswered_n	10	11	1	2	2	2	2
+iot23/20-1	C&C-Torii	src_unanswered_n	60	5	3	3	3	3	3
+iot23/20-1	C&C-Torii	src_unanswered_n	600	3	4	6	6	6	6
+iot23/20-1	C&C-Torii	src_unanswered_n	3600	2	4	9	9	9	9
+iot23/20-1	C&C-Torii	svc_flows	1	14	1	1	1	1	1
+iot23/20-1	C&C-Torii	svc_flows	10	11	1	2	2	2	2
+iot23/20-1	C&C-Torii	svc_flows	60	5	3	4	4	4	4
+iot23/20-1	C&C-Torii	svc_flows	600	3	5	6	6	6	6
+iot23/20-1	C&C-Torii	svc_flows	3600	2	5	9	9	9	9
+iot23/20-1	C&C-Torii	svc_unanswered	1	13	1	1	1	1	1
+iot23/20-1	C&C-Torii	svc_unanswered	10	11	1	2	2	2	2
+iot23/20-1	C&C-Torii	svc_unanswered	60	5	3	3	3	3	3
+iot23/20-1	C&C-Torii	svc_unanswered	600	3	4	6	6	6	6
+iot23/20-1	C&C-Torii	svc_unanswered	3600	2	4	9	9	9	9
+iot23/20-1	benign:infected-scenarios	dst_flows	1	2974	1	1	3	4	5
+iot23/20-1	benign:infected-scenarios	dst_flows	10	2933	1	1	3	4	5
+iot23/20-1	benign:infected-scenarios	dst_flows	60	2690	1	1	9	12	12
+iot23/20-1	benign:infected-scenarios	dst_flows	600	765	2	9	34	83	83
+iot23/20-1	benign:infected-scenarios	dst_flows	3600	231	4	54	72	260	260
+iot23/20-1	benign:infected-scenarios	src_hosts_tcp	1	1	1	1	1	1	1
+iot23/20-1	benign:infected-scenarios	src_hosts_tcp	10	1	1	1	1	1	1
+iot23/20-1	benign:infected-scenarios	src_hosts_tcp	60	1	1	1	1	1	1
+iot23/20-1	benign:infected-scenarios	src_hosts_tcp	600	1	1	1	1	1	1
+iot23/20-1	benign:infected-scenarios	src_hosts_tcp	3600	1	1	1	1	1	1
+iot23/20-1	benign:infected-scenarios	src_hosts_udp	1	2913	1	1	2	2	3
+iot23/20-1	benign:infected-scenarios	src_hosts_udp	10	2498	1	2	3	4	6
+iot23/20-1	benign:infected-scenarios	src_hosts_udp	60	1457	1	4	6	8	8
+iot23/20-1	benign:infected-scenarios	src_hosts_udp	600	159	5	6	18	20	20
+iot23/20-1	benign:infected-scenarios	src_hosts_udp	3600	31	6	19	27	27	27
+iot23/20-1	benign:infected-scenarios	src_new_flows_tcp	1	1	1	1	1	1	1
+iot23/20-1	benign:infected-scenarios	src_new_flows_tcp	10	1	1	1	1	1	1
+iot23/20-1	benign:infected-scenarios	src_new_flows_tcp	60	1	1	1	1	1	1
+iot23/20-1	benign:infected-scenarios	src_new_flows_tcp	600	1	1	1	1	1	1
+iot23/20-1	benign:infected-scenarios	src_new_flows_tcp	3600	1	1	1	1	1	1
+iot23/20-1	benign:infected-scenarios	src_new_flows_udp	1	2884	1	1	3	4	6
+iot23/20-1	benign:infected-scenarios	src_new_flows_udp	10	2395	1	2	4	6	7
+iot23/20-1	benign:infected-scenarios	src_new_flows_udp	60	1380	1	5	13	16	20
+iot23/20-1	benign:infected-scenarios	src_new_flows_udp	600	145	15	45	102	103	103
+iot23/20-1	benign:infected-scenarios	src_new_flows_udp	3600	25	90	279	404	404	404
+iot23/20-1	benign:infected-scenarios	src_port_syn_pkts	1	1	1	1	1	1	1
+iot23/20-1	benign:infected-scenarios	src_port_syn_pkts	10	1	1	1	1	1	1
+iot23/20-1	benign:infected-scenarios	src_port_syn_pkts	60	1	1	1	1	1	1
+iot23/20-1	benign:infected-scenarios	src_port_syn_pkts	600	1	1	1	1	1	1
+iot23/20-1	benign:infected-scenarios	src_port_syn_pkts	3600	1	1	1	1	1	1
+iot23/20-1	benign:infected-scenarios	src_ports	1	2973	1	1	1	1	1
+iot23/20-1	benign:infected-scenarios	src_ports	10	2932	1	1	1	1	1
+iot23/20-1	benign:infected-scenarios	src_ports	60	2689	1	1	1	1	1
+iot23/20-1	benign:infected-scenarios	src_ports	600	764	1	1	1	1	1
+iot23/20-1	benign:infected-scenarios	src_ports	3600	230	1	1	1	1	1
+iot23/20-1	benign:infected-scenarios	src_unanswered_n	1	1	0	0	0	0	0
+iot23/20-1	benign:infected-scenarios	src_unanswered_n	10	1	0	0	0	0	0
+iot23/20-1	benign:infected-scenarios	src_unanswered_n	60	1	0	0	0	0	0
+iot23/20-1	benign:infected-scenarios	src_unanswered_n	600	1	0	0	0	0	0
+iot23/20-1	benign:infected-scenarios	src_unanswered_n	3600	1	0	0	0	0	0
+iot23/20-1	benign:infected-scenarios	svc_flows	1	2973	1	1	3	4	5
+iot23/20-1	benign:infected-scenarios	svc_flows	10	2932	1	1	3	4	5
+iot23/20-1	benign:infected-scenarios	svc_flows	60	2689	1	1	9	12	12
+iot23/20-1	benign:infected-scenarios	svc_flows	600	764	2	9	34	83	83
+iot23/20-1	benign:infected-scenarios	svc_flows	3600	230	4	54	72	260	260
+iot23/3-1	Attack	dst_flows	1	5819	1	1	2	3	4
+iot23/3-1	Attack	dst_flows	10	2465	2	4	9	17	28
+iot23/3-1	Attack	dst_flows	60	603	10	19	37	66	66
+iot23/3-1	Attack	src_hosts_tcp	1	5519	1	1	2	3	3
+iot23/3-1	Attack	src_hosts_tcp	10	1995	1	2	3	4	4
+iot23/3-1	Attack	src_hosts_tcp	60	447	1	2	4	4	4
+iot23/3-1	Attack	src_new_flows_tcp	1	5519	1	1	2	3	4
+iot23/3-1	Attack	src_new_flows_tcp	10	1995	3	5	12	27	28
+iot23/3-1	Attack	src_new_flows_tcp	60	447	12	26	58	71	71
+iot23/3-1	Attack	src_port_syn_pkts	1	5519	1	1	2	3	4
+iot23/3-1	Attack	src_port_syn_pkts	10	1995	3	5	12	27	28
+iot23/3-1	Attack	src_port_syn_pkts	60	447	12	26	58	71	71
+iot23/3-1	Attack	src_ports	1	5819	1	1	1	1	1
+iot23/3-1	Attack	src_ports	10	2465	1	1	1	1	1
+iot23/3-1	Attack	src_ports	60	603	1	1	1	1	1
+iot23/3-1	Attack	src_unanswered_n	1	5519	0	0	0	0	0
+iot23/3-1	Attack	src_unanswered_n	10	1995	0	0	0	0	0
+iot23/3-1	Attack	src_unanswered_n	60	447	0	0	0	0	0
+iot23/3-1	Attack	src_unanswered_ratio(>=10 flows)	10	32	0.0	0.0	0.0	0.0	0.0
+iot23/3-1	Attack	src_unanswered_ratio(>=10 flows)	60	281	0.0	0.0	0.0	0.0	0.0
+iot23/3-1	Attack	svc_flows	1	5819	1	1	2	3	4
+iot23/3-1	Attack	svc_flows	10	2465	2	4	9	17	28
+iot23/3-1	Attack	svc_flows	60	603	10	19	37	66	66
+iot23/3-1	C&C	dst_flows	1	3	1	1	1	1	1
+iot23/3-1	C&C	dst_flows	10	3	1	1	1	1	1
+iot23/3-1	C&C	dst_flows	60	3	1	1	1	1	1
+iot23/3-1	C&C	dst_flows	600	3	1	1	1	1	1
+iot23/3-1	C&C	dst_flows	3600	3	1	1	1	1	1
+iot23/3-1	C&C	src_hosts_tcp	1	3	1	1	1	1	1
+iot23/3-1	C&C	src_hosts_tcp	10	3	1	1	1	1	1
+iot23/3-1	C&C	src_hosts_tcp	60	3	1	1	1	1	1
+iot23/3-1	C&C	src_hosts_tcp	600	3	1	1	1	1	1
+iot23/3-1	C&C	src_hosts_tcp	3600	3	1	1	1	1	1
+iot23/3-1	C&C	src_new_flows_tcp	1	3	1	1	1	1	1
+iot23/3-1	C&C	src_new_flows_tcp	10	3	1	1	1	1	1
+iot23/3-1	C&C	src_new_flows_tcp	60	3	1	1	1	1	1
+iot23/3-1	C&C	src_new_flows_tcp	600	3	1	1	1	1	1
+iot23/3-1	C&C	src_new_flows_tcp	3600	3	1	1	1	1	1
+iot23/3-1	C&C	src_port_syn_pkts	1	3	1	3	3	3	3
+iot23/3-1	C&C	src_port_syn_pkts	10	3	1	3	3	3	3
+iot23/3-1	C&C	src_port_syn_pkts	60	3	1	3	3	3	3
+iot23/3-1	C&C	src_port_syn_pkts	600	3	1	3	3	3	3
+iot23/3-1	C&C	src_port_syn_pkts	3600	3	1	3	3	3	3
+iot23/3-1	C&C	src_ports	1	3	1	1	1	1	1
+iot23/3-1	C&C	src_ports	10	3	1	1	1	1	1
+iot23/3-1	C&C	src_ports	60	3	1	1	1	1	1
+iot23/3-1	C&C	src_ports	600	3	1	1	1	1	1
+iot23/3-1	C&C	src_ports	3600	3	1	1	1	1	1
+iot23/3-1	C&C	src_unanswered_n	1	3	0	1	1	1	1
+iot23/3-1	C&C	src_unanswered_n	10	3	0	1	1	1	1
+iot23/3-1	C&C	src_unanswered_n	60	3	0	1	1	1	1
+iot23/3-1	C&C	src_unanswered_n	600	3	0	1	1	1	1
+iot23/3-1	C&C	src_unanswered_n	3600	3	0	1	1	1	1
+iot23/3-1	C&C	svc_flows	1	3	1	1	1	1	1
+iot23/3-1	C&C	svc_flows	10	3	1	1	1	1	1
+iot23/3-1	C&C	svc_flows	60	3	1	1	1	1	1
+iot23/3-1	C&C	svc_flows	600	3	1	1	1	1	1
+iot23/3-1	C&C	svc_flows	3600	3	1	1	1	1	1
+iot23/3-1	C&C	svc_unanswered	1	1	1	1	1	1	1
+iot23/3-1	C&C	svc_unanswered	10	1	1	1	1	1	1
+iot23/3-1	C&C	svc_unanswered	60	1	1	1	1	1	1
+iot23/3-1	C&C	svc_unanswered	600	1	1	1	1	1	1
+iot23/3-1	C&C	svc_unanswered	3600	1	1	1	1	1	1
+iot23/3-1	PartOfAHorizontalPortScan	dst_flows	1	145597	1	1	1	1	1
+iot23/3-1	PartOfAHorizontalPortScan	dst_flows	10	116971	1	2	2	2	2
+iot23/3-1	PartOfAHorizontalPortScan	dst_flows	60	70968	2	2	11	12	12
+iot23/3-1	PartOfAHorizontalPortScan	src_hosts_tcp	1	87458	2	2	2	2	3
+iot23/3-1	PartOfAHorizontalPortScan	src_hosts_tcp	10	19273	1	17	17	17	18
+iot23/3-1	PartOfAHorizontalPortScan	src_hosts_tcp	60	3230	1	66	67	67	67
+iot23/3-1	PartOfAHorizontalPortScan	src_new_flows_tcp	1	75793	2	3	3	3	4
+iot23/3-1	PartOfAHorizontalPortScan	src_new_flows_tcp	10	12826	13	22	22	22	24
+iot23/3-1	PartOfAHorizontalPortScan	src_new_flows_tcp	60	2140	94	130	131	132	132
+iot23/3-1	PartOfAHorizontalPortScan	src_port_syn_pkts	1	87458	4	4	4	4	7
+iot23/3-1	PartOfAHorizontalPortScan	src_port_syn_pkts	10	19273	4	40	40	40	44
+iot23/3-1	PartOfAHorizontalPortScan	src_port_syn_pkts	60	3230	23	236	240	240	243
+iot23/3-1	PartOfAHorizontalPortScan	src_ports	1	145597	1	1	1	1	1
+iot23/3-1	PartOfAHorizontalPortScan	src_ports	10	116971	1	1	1	1	1
+iot23/3-1	PartOfAHorizontalPortScan	src_ports	60	70968	1	1	1	1	1
+iot23/3-1	PartOfAHorizontalPortScan	src_unanswered_n	1	75793	2	3	3	3	4
+iot23/3-1	PartOfAHorizontalPortScan	src_unanswered_n	10	12826	13	22	22	22	24
+iot23/3-1	PartOfAHorizontalPortScan	src_unanswered_n	60	2140	94	130	131	132	132
+iot23/3-1	PartOfAHorizontalPortScan	src_unanswered_ratio(>=10 flows)	10	6441	1.0	1.0	1.0	1.0	1.0
+iot23/3-1	PartOfAHorizontalPortScan	src_unanswered_ratio(>=10 flows)	60	2136	1.0	1.0	1.0	1.0	1.0
+iot23/3-1	PartOfAHorizontalPortScan	svc_flows	1	145597	1	1	1	1	1
+iot23/3-1	PartOfAHorizontalPortScan	svc_flows	10	116971	1	2	2	2	2
+iot23/3-1	PartOfAHorizontalPortScan	svc_flows	60	70968	2	2	11	12	12
+iot23/3-1	PartOfAHorizontalPortScan	svc_unanswered	1	145597	1	1	1	1	1
+iot23/3-1	PartOfAHorizontalPortScan	svc_unanswered	10	116971	1	2	2	2	2
+iot23/3-1	PartOfAHorizontalPortScan	svc_unanswered	60	70968	2	2	11	12	12
+iot23/3-1	all SYN	src_syn_pkts	1	87773	4	5	6	7	9
+iot23/3-1	all SYN	src_syn_pkts	10	12826	29	44	49	57	71
+iot23/3-1	all SYN	src_syn_pkts	60	2140	213	263	288	319	339
+iot23/3-1	benign:infected-scenarios	dst_flows	1	4461	1	1	1	1	2
+iot23/3-1	benign:infected-scenarios	dst_flows	10	4233	1	1	3	4	4
+iot23/3-1	benign:infected-scenarios	dst_flows	60	3935	1	1	4	16	20
+iot23/3-1	benign:infected-scenarios	dst_flows	600	3091	1	2	9	16	42
+iot23/3-1	benign:infected-scenarios	dst_flows	3600	2515	1	3	19	58	76
+iot23/3-1	benign:infected-scenarios	src_hosts_tcp	1	2488	1	1	2	2	2
+iot23/3-1	benign:infected-scenarios	src_hosts_tcp	10	1697	1	2	4	5	5
+iot23/3-1	benign:infected-scenarios	src_hosts_tcp	60	684	2	8	12	16	16
+iot23/3-1	benign:infected-scenarios	src_hosts_tcp	600	122	11	58	87	89	89
+iot23/3-1	benign:infected-scenarios	src_hosts_tcp	3600	43	20	99	364	364	364
+iot23/3-1	benign:infected-scenarios	src_hosts_udp	1	729	1	1	2	3	3
+iot23/3-1	benign:infected-scenarios	src_hosts_udp	10	674	1	1	3	3	3
+iot23/3-1	benign:infected-scenarios	src_hosts_udp	60	534	1	3	4	4	4
+iot23/3-1	benign:infected-scenarios	src_hosts_udp	600	190	3	4	4	4	4
+iot23/3-1	benign:infected-scenarios	src_hosts_udp	3600	41	4	4	4	4	4
+iot23/3-1	benign:infected-scenarios	src_new_flows_tcp	1	2488	1	1	2	2	2
+iot23/3-1	benign:infected-scenarios	src_new_flows_tcp	10	1697	1	3	5	8	8
+iot23/3-1	benign:infected-scenarios	src_new_flows_tcp	60	684	2	9	18	24	24
+iot23/3-1	benign:infected-scenarios	src_new_flows_tcp	600	122	11	60	111	126	126
+iot23/3-1	benign:infected-scenarios	src_new_flows_tcp	3600	43	22	145	479	479	479
+iot23/3-1	benign:infected-scenarios	src_new_flows_udp	1	728	1	1	2	3	3
+iot23/3-1	benign:infected-scenarios	src_new_flows_udp	10	673	1	1	3	3	3
+iot23/3-1	benign:infected-scenarios	src_new_flows_udp	60	533	1	3	4	4	4
+iot23/3-1	benign:infected-scenarios	src_new_flows_udp	600	186	3	5	36	36	36
+iot23/3-1	benign:infected-scenarios	src_new_flows_udp	3600	37	14	28	165	165	165
+iot23/3-1	benign:infected-scenarios	src_port_syn_pkts	1	2488	1	1	2	2	2
+iot23/3-1	benign:infected-scenarios	src_port_syn_pkts	10	1697	1	3	5	8	8
+iot23/3-1	benign:infected-scenarios	src_port_syn_pkts	60	684	2	9	18	24	24
+iot23/3-1	benign:infected-scenarios	src_port_syn_pkts	600	122	11	60	111	126	126
+iot23/3-1	benign:infected-scenarios	src_port_syn_pkts	3600	43	22	145	479	479	479
+iot23/3-1	benign:infected-scenarios	src_ports	1	3257	1	1	1	1	1
+iot23/3-1	benign:infected-scenarios	src_ports	10	3087	1	1	1	1	1
+iot23/3-1	benign:infected-scenarios	src_ports	60	3018	1	1	1	1	1
+iot23/3-1	benign:infected-scenarios	src_ports	600	2784	1	1	1	1	1
+iot23/3-1	benign:infected-scenarios	src_ports	3600	2398	1	1	1	1	1
+iot23/3-1	benign:infected-scenarios	src_unanswered_n	1	2488	1	1	1	2	2
+iot23/3-1	benign:infected-scenarios	src_unanswered_n	10	1697	1	2	5	8	8
+iot23/3-1	benign:infected-scenarios	src_unanswered_n	60	684	2	8	16	24	24
+iot23/3-1	benign:infected-scenarios	src_unanswered_n	600	122	10	58	111	126	126
+iot23/3-1	benign:infected-scenarios	src_unanswered_n	3600	43	19	120	478	478	478
+iot23/3-1	benign:infected-scenarios	src_unanswered_ratio(>=10 flows)	60	48	1.0	1.0	1.0	1.0	1.0
+iot23/3-1	benign:infected-scenarios	src_unanswered_ratio(>=10 flows)	600	69	1.0	1.0	1.0	1.0	1.0
+iot23/3-1	benign:infected-scenarios	src_unanswered_ratio(>=10 flows)	3600	27	0.964	1.0	1.0	1.0	1.0
+iot23/3-1	benign:infected-scenarios	svc_flows	1	3257	1	1	1	1	1
+iot23/3-1	benign:infected-scenarios	svc_flows	10	3087	1	1	3	4	4
+iot23/3-1	benign:infected-scenarios	svc_flows	60	3018	1	1	4	16	20
+iot23/3-1	benign:infected-scenarios	svc_flows	600	2784	1	1	5	13	42
+iot23/3-1	benign:infected-scenarios	svc_flows	3600	2398	1	1	4	41	76
+iot23/3-1	benign:infected-scenarios	svc_unanswered	1	2323	1	1	1	1	1
+iot23/3-1	benign:infected-scenarios	svc_unanswered	10	2217	1	1	3	4	4
+iot23/3-1	benign:infected-scenarios	svc_unanswered	60	2191	1	1	4	4	4
+iot23/3-1	benign:infected-scenarios	svc_unanswered	600	2179	1	1	4	4	4
+iot23/3-1	benign:infected-scenarios	svc_unanswered	3600	2179	1	1	4	4	4
+iot23/34-1	C&C	dst_flows	1	6204	1	1	2	2	2
+iot23/34-1	C&C	dst_flows	10	3061	2	3	5	7	7
+iot23/34-1	C&C	dst_flows	60	718	8	15	20	24	24
+iot23/34-1	C&C	dst_flows	600	83	61	146	171	171	171
+iot23/34-1	C&C	dst_flows	3600	17	289	856	931	931	931
+iot23/34-1	C&C	src_hosts_tcp	1	6204	1	1	1	1	1
+iot23/34-1	C&C	src_hosts_tcp	10	3061	1	1	1	1	1
+iot23/34-1	C&C	src_hosts_tcp	60	718	1	1	1	1	1
+iot23/34-1	C&C	src_hosts_tcp	600	83	1	1	1	1	1
+iot23/34-1	C&C	src_hosts_tcp	3600	17	1	1	1	1	1
+iot23/34-1	C&C	src_new_flows_tcp	1	6204	1	1	2	2	2
+iot23/34-1	C&C	src_new_flows_tcp	10	3061	2	3	5	7	7
+iot23/34-1	C&C	src_new_flows_tcp	60	718	8	15	20	24	24
+iot23/34-1	C&C	src_new_flows_tcp	600	83	61	146	171	171	171
+iot23/34-1	C&C	src_new_flows_tcp	3600	17	289	856	931	931	931
+iot23/34-1	C&C	src_port_syn_pkts	1	6204	1	3	3	6	6
+iot23/34-1	C&C	src_port_syn_pkts	10	3061	4	5	8	8	9
+iot23/34-1	C&C	src_port_syn_pkts	60	718	16	26	34	48	48
+iot23/34-1	C&C	src_port_syn_pkts	600	83	122	248	284	284	284
+iot23/34-1	C&C	src_port_syn_pkts	3600	17	577	1472	1513	1513	1513
+iot23/34-1	C&C	src_ports	1	6204	1	1	1	1	1
+iot23/34-1	C&C	src_ports	10	3061	1	1	1	1	1
+iot23/34-1	C&C	src_ports	60	718	1	1	1	1	1
+iot23/34-1	C&C	src_ports	600	83	1	1	1	1	1
+iot23/34-1	C&C	src_ports	3600	17	1	1	1	1	1
+iot23/34-1	C&C	src_unanswered_n	1	6204	1	1	1	2	2
+iot23/34-1	C&C	src_unanswered_n	10	3061	2	2	4	4	4
+iot23/34-1	C&C	src_unanswered_n	60	718	7	12	17	24	24
+iot23/34-1	C&C	src_unanswered_n	600	83	57	109	138	138	138
+iot23/34-1	C&C	src_unanswered_n	3600	17	276	627	649	649	649
+iot23/34-1	C&C	src_unanswered_ratio(>=10 flows)	60	335	0.909	1.0	1.0	1.0	1.0
+iot23/34-1	C&C	src_unanswered_ratio(>=10 flows)	600	79	0.905	0.984	1.0	1.0	1.0
+iot23/34-1	C&C	src_unanswered_ratio(>=10 flows)	3600	14	0.918	0.957	0.98	0.98	0.98
+iot23/34-1	C&C	svc_flows	1	6204	1	1	2	2	2
+iot23/34-1	C&C	svc_flows	10	3061	2	3	5	7	7
+iot23/34-1	C&C	svc_flows	60	718	8	15	20	24	24
+iot23/34-1	C&C	svc_flows	600	83	61	146	171	171	171
+iot23/34-1	C&C	svc_flows	3600	17	289	856	931	931	931
+iot23/34-1	C&C	svc_unanswered	1	5006	1	1	2	2	2
+iot23/34-1	C&C	svc_unanswered	10	2893	2	2	4	4	4
+iot23/34-1	C&C	svc_unanswered	60	700	7	12	17	24	24
+iot23/34-1	C&C	svc_unanswered	600	83	57	109	138	138	138
+iot23/34-1	C&C	svc_unanswered	3600	17	276	627	649	649	649
+iot23/34-1	DDoS	dst_flows	1	56	310	599	677	677	677
+iot23/34-1	DDoS	dst_flows	10	8	77	4793	4793	4793	4793
+iot23/34-1	DDoS	dst_flows	60	4	133	9902	9902	9902	9902
+iot23/34-1	DDoS	dst_pkts_all	1	80	1837	2310	2359	2359	2359
+iot23/34-1	DDoS	dst_pkts_all	10	10	9762	20625	22959	22959	22959
+iot23/34-1	DDoS	dst_pkts_all	60	4	19916	55332	55332	55332	55332
+iot23/34-1	DDoS	dst_pkts_syn	1	23	1843	1878	1894	1894	1894
+iot23/34-1	DDoS	dst_pkts_syn	10	3	16463	18482	18482	18482	18482
+iot23/34-1	DDoS	dst_pkts_syn	60	1	40568	40568	40568	40568	40568
+iot23/34-1	DDoS	dst_pkts_tcp_3a	1	32	905	1047	1576	1576	1576
+iot23/34-1	DDoS	dst_pkts_tcp_3a	10	4	8515	9762	9762	9762	9762
+iot23/34-1	DDoS	dst_pkts_tcp_3a	60	2	8515	19916	19916	19916	19916
+iot23/34-1	DDoS	dst_pkts_udp	1	25	2280	2337	2359	2359	2359
+iot23/34-1	DDoS	dst_pkts_udp	10	3	20625	22959	22959	22959	22959
+iot23/34-1	DDoS	dst_pkts_udp	60	1	55332	55332	55332	55332	55332
+iot23/34-1	DDoS	src_hosts_tcp	1	55	1	1	1	1	1
+iot23/34-1	DDoS	src_hosts_tcp	10	7	1	1	1	1	1
+iot23/34-1	DDoS	src_hosts_tcp	60	3	1	1	1	1	1
+iot23/34-1	DDoS	src_hosts_udp	1	1	1	1	1	1	1
+iot23/34-1	DDoS	src_hosts_udp	10	1	1	1	1	1	1
+iot23/34-1	DDoS	src_hosts_udp	60	1	1	1	1	1	1
+iot23/34-1	DDoS	src_new_flows_tcp	1	55	328	599	677	677	677
+iot23/34-1	DDoS	src_new_flows_tcp	10	7	509	4793	4793	4793	4793
+iot23/34-1	DDoS	src_new_flows_tcp	60	3	4358	9902	9902	9902	9902
+iot23/34-1	DDoS	src_new_flows_udp	1	1	1	1	1	1	1
+iot23/34-1	DDoS	src_new_flows_udp	10	1	1	1	1	1	1
+iot23/34-1	DDoS	src_new_flows_udp	60	1	1	1	1	1	1
+iot23/34-1	DDoS	src_port_syn_pkts	1	55	370	3069	9202	9202	9202
+iot23/34-1	DDoS	src_port_syn_pkts	10	7	4793	18413	18413	18413	18413
+iot23/34-1	DDoS	src_port_syn_pkts	60	3	9902	40568	40568	40568	40568
+iot23/34-1	DDoS	src_ports	1	56	1	1	1	1	1
+iot23/34-1	DDoS	src_ports	10	8	1	1	1	1	1
+iot23/34-1	DDoS	src_ports	60	4	1	1	1	1	1
+iot23/34-1	DDoS	src_unanswered_n	1	55	0	8	13	13	13
+iot23/34-1	DDoS	src_unanswered_n	10	7	0	77	77	77	77
+iot23/34-1	DDoS	src_unanswered_n	60	3	0	133	133	133	133
+iot23/34-1	DDoS	src_unanswered_ratio(>=10 flows)	1	35	0.0	1.0	1.0	1.0	1.0
+iot23/34-1	DDoS	src_unanswered_ratio(>=10 flows)	10	6	0.0	1.0	1.0	1.0	1.0
+iot23/34-1	DDoS	src_unanswered_ratio(>=10 flows)	60	3	0.0	1.0	1.0	1.0	1.0
+iot23/34-1	DDoS	svc_flows	1	56	310	599	677	677	677
+iot23/34-1	DDoS	svc_flows	10	8	77	4793	4793	4793	4793
+iot23/34-1	DDoS	svc_flows	60	4	133	9902	9902	9902	9902
+iot23/34-1	DDoS	svc_unanswered	1	23	6	10	13	13	13
+iot23/34-1	DDoS	svc_unanswered	10	3	49	77	77	77	77
+iot23/34-1	DDoS	svc_unanswered	60	1	133	133	133	133	133
+iot23/34-1	PartOfAHorizontalPortScan(34-1: SYN flood)	dst_flows	1	22	5	10	11	11	11
+iot23/34-1	PartOfAHorizontalPortScan(34-1: SYN flood)	dst_flows	10	4	15	55	55	55	55
+iot23/34-1	PartOfAHorizontalPortScan(34-1: SYN flood)	dst_flows	60	3	15	106	106	106	106
+iot23/34-1	PartOfAHorizontalPortScan(34-1: SYN flood)	src_hosts_tcp	1	21	1	1	1	1	1
+iot23/34-1	PartOfAHorizontalPortScan(34-1: SYN flood)	src_hosts_tcp	10	3	1	1	1	1	1
+iot23/34-1	PartOfAHorizontalPortScan(34-1: SYN flood)	src_hosts_tcp	60	2	1	1	1	1	1
+iot23/34-1	PartOfAHorizontalPortScan(34-1: SYN flood)	src_hosts_udp	1	1	1	1	1	1	1
+iot23/34-1	PartOfAHorizontalPortScan(34-1: SYN flood)	src_hosts_udp	10	1	1	1	1	1	1
+iot23/34-1	PartOfAHorizontalPortScan(34-1: SYN flood)	src_hosts_udp	60	1	1	1	1	1	1
+iot23/34-1	PartOfAHorizontalPortScan(34-1: SYN flood)	src_new_flows_tcp	1	21	6	10	11	11	11
+iot23/34-1	PartOfAHorizontalPortScan(34-1: SYN flood)	src_new_flows_tcp	10	3	51	55	55	55	55
+iot23/34-1	PartOfAHorizontalPortScan(34-1: SYN flood)	src_new_flows_tcp	60	2	15	106	106	106	106
+iot23/34-1	PartOfAHorizontalPortScan(34-1: SYN flood)	src_new_flows_udp	1	1	1	1	1	1	1
+iot23/34-1	PartOfAHorizontalPortScan(34-1: SYN flood)	src_new_flows_udp	10	1	1	1	1	1	1
+iot23/34-1	PartOfAHorizontalPortScan(34-1: SYN flood)	src_new_flows_udp	60	1	1	1	1	1	1
+iot23/34-1	PartOfAHorizontalPortScan(34-1: SYN flood)	src_port_syn_pkts	1	21	8	5110	6139	6139	6139
+iot23/34-1	PartOfAHorizontalPortScan(34-1: SYN flood)	src_port_syn_pkts	10	3	15347	18420	18420	18420	18420
+iot23/34-1	PartOfAHorizontalPortScan(34-1: SYN flood)	src_port_syn_pkts	60	2	15347	22713	22713	22713	22713
+iot23/34-1	PartOfAHorizontalPortScan(34-1: SYN flood)	src_ports	1	22	1	1	1	1	1
+iot23/34-1	PartOfAHorizontalPortScan(34-1: SYN flood)	src_ports	10	4	1	1	1	1	1
+iot23/34-1	PartOfAHorizontalPortScan(34-1: SYN flood)	src_ports	60	3	1	1	1	1	1
+iot23/34-1	PartOfAHorizontalPortScan(34-1: SYN flood)	src_unanswered_n	1	21	6	10	11	11	11
+iot23/34-1	PartOfAHorizontalPortScan(34-1: SYN flood)	src_unanswered_n	10	3	51	55	55	55	55
+iot23/34-1	PartOfAHorizontalPortScan(34-1: SYN flood)	src_unanswered_n	60	2	15	106	106	106	106
+iot23/34-1	PartOfAHorizontalPortScan(34-1: SYN flood)	src_unanswered_ratio(>=10 flows)	1	3	1.0	1.0	1.0	1.0	1.0
+iot23/34-1	PartOfAHorizontalPortScan(34-1: SYN flood)	src_unanswered_ratio(>=10 flows)	10	3	1.0	1.0	1.0	1.0	1.0
+iot23/34-1	PartOfAHorizontalPortScan(34-1: SYN flood)	src_unanswered_ratio(>=10 flows)	60	2	1.0	1.0	1.0	1.0	1.0
+iot23/34-1	PartOfAHorizontalPortScan(34-1: SYN flood)	svc_flows	1	22	5	10	11	11	11
+iot23/34-1	PartOfAHorizontalPortScan(34-1: SYN flood)	svc_flows	10	4	15	55	55	55	55
+iot23/34-1	PartOfAHorizontalPortScan(34-1: SYN flood)	svc_flows	60	3	15	106	106	106	106
+iot23/34-1	PartOfAHorizontalPortScan(34-1: SYN flood)	svc_unanswered	1	21	6	10	11	11	11
+iot23/34-1	PartOfAHorizontalPortScan(34-1: SYN flood)	svc_unanswered	10	3	51	55	55	55	55
+iot23/34-1	PartOfAHorizontalPortScan(34-1: SYN flood)	svc_unanswered	60	2	15	106	106	106	106
+iot23/34-1	all SYN	src_syn_no_option	1	60	1842	1877	1910	1910	1910
+iot23/34-1	all SYN	src_syn_no_option	10	9	10995	18493	18493	18493	18493
+iot23/34-1	all SYN	src_syn_no_option	60	5	19437	40568	40568	40568	40568
+iot23/34-1	all SYN	src_syn_pkts	1	13228	1	1	2	1871	1910
+iot23/34-1	all SYN	src_syn_pkts	10	3403	4	6	9	16467	18493
+iot23/34-1	all SYN	src_syn_pkts	60	774	15	31	46	40590	40590
+iot23/34-1	benign:infected-scenarios	dst_flows	1	1872	1	1	2	6	7
+iot23/34-1	benign:infected-scenarios	dst_flows	10	1835	1	1	2	5	38
+iot23/34-1	benign:infected-scenarios	dst_flows	60	1686	1	1	6	8	41
+iot23/34-1	benign:infected-scenarios	dst_flows	600	665	1	9	21	48	48
+iot23/34-1	benign:infected-scenarios	dst_flows	3600	227	3	21	55	89	89
+iot23/34-1	benign:infected-scenarios	src_hosts_tcp	1	78	1	1	1	1	1
+iot23/34-1	benign:infected-scenarios	src_hosts_tcp	10	54	1	1	1	1	1
+iot23/34-1	benign:infected-scenarios	src_hosts_tcp	60	22	1	1	1	1	1
+iot23/34-1	benign:infected-scenarios	src_hosts_tcp	600	5	1	1	1	1	1
+iot23/34-1	benign:infected-scenarios	src_hosts_tcp	3600	4	1	1	1	1	1
+iot23/34-1	benign:infected-scenarios	src_hosts_udp	1	1782	1	1	1	2	2
+iot23/34-1	benign:infected-scenarios	src_hosts_udp	10	1658	1	1	2	3	4
+iot23/34-1	benign:infected-scenarios	src_hosts_udp	60	1073	1	3	5	6	7
+iot23/34-1	benign:infected-scenarios	src_hosts_udp	600	156	4	6	19	21	21
+iot23/34-1	benign:infected-scenarios	src_hosts_udp	3600	32	6	19	27	27	27
+iot23/34-1	benign:infected-scenarios	src_new_flows_tcp	1	78	1	3	7	7	7
+iot23/34-1	benign:infected-scenarios	src_new_flows_tcp	10	54	1	3	38	38	38
+iot23/34-1	benign:infected-scenarios	src_new_flows_tcp	60	22	3	7	41	41	41
+iot23/34-1	benign:infected-scenarios	src_new_flows_tcp	600	5	29	41	41	41	41
+iot23/34-1	benign:infected-scenarios	src_new_flows_tcp	3600	3	36	45	45	45	45
+iot23/34-1	benign:infected-scenarios	src_new_flows_udp	1	1765	1	1	2	3	6
+iot23/34-1	benign:infected-scenarios	src_new_flows_udp	10	1582	1	2	3	6	8
+iot23/34-1	benign:infected-scenarios	src_new_flows_udp	60	1032	1	3	10	12	13
+iot23/34-1	benign:infected-scenarios	src_new_flows_udp	600	145	12	19	84	88	88
+iot23/34-1	benign:infected-scenarios	src_new_flows_udp	3600	25	75	160	235	235	235
+iot23/34-1	benign:infected-scenarios	src_port_syn_pkts	1	78	1	1025	5113	5113	5113
+iot23/34-1	benign:infected-scenarios	src_port_syn_pkts	10	54	1	5	19434	19434	19434
+iot23/34-1	benign:infected-scenarios	src_port_syn_pkts	60	22	4	11	19437	19437	19437
+iot23/34-1	benign:infected-scenarios	src_port_syn_pkts	600	5	45	19437	19437	19437	19437
+iot23/34-1	benign:infected-scenarios	src_port_syn_pkts	3600	4	52	19437	19437	19437	19437
+iot23/34-1	benign:infected-scenarios	src_ports	1	1872	1	1	1	1	1
+iot23/34-1	benign:infected-scenarios	src_ports	10	1835	1	1	1	1	1
+iot23/34-1	benign:infected-scenarios	src_ports	60	1686	1	1	1	1	1
+iot23/34-1	benign:infected-scenarios	src_ports	600	665	1	1	1	1	1
+iot23/34-1	benign:infected-scenarios	src_ports	3600	226	1	1	1	2	2
+iot23/34-1	benign:infected-scenarios	src_unanswered_n	1	78	1	3	7	7	7
+iot23/34-1	benign:infected-scenarios	src_unanswered_n	10	54	1	2	38	38	38
+iot23/34-1	benign:infected-scenarios	src_unanswered_n	60	22	3	4	41	41	41
+iot23/34-1	benign:infected-scenarios	src_unanswered_n	600	5	24	41	41	41	41
+iot23/34-1	benign:infected-scenarios	src_unanswered_n	3600	3	29	45	45	45	45
+iot23/34-1	benign:infected-scenarios	src_unanswered_ratio(>=10 flows)	10	1	1.0	1.0	1.0	1.0	1.0
+iot23/34-1	benign:infected-scenarios	src_unanswered_ratio(>=10 flows)	60	1	1.0	1.0	1.0	1.0	1.0
+iot23/34-1	benign:infected-scenarios	src_unanswered_ratio(>=10 flows)	600	3	0.839	1.0	1.0	1.0	1.0
+iot23/34-1	benign:infected-scenarios	src_unanswered_ratio(>=10 flows)	3600	3	0.828	1.0	1.0	1.0	1.0
+iot23/34-1	benign:infected-scenarios	svc_flows	1	1872	1	1	2	6	7
+iot23/34-1	benign:infected-scenarios	svc_flows	10	1835	1	1	2	5	38
+iot23/34-1	benign:infected-scenarios	svc_flows	60	1686	1	1	6	8	41
+iot23/34-1	benign:infected-scenarios	svc_flows	600	665	1	9	21	48	48
+iot23/34-1	benign:infected-scenarios	svc_flows	3600	227	3	21	55	89	89
+iot23/34-1	benign:infected-scenarios	svc_unanswered	1	66	1	3	7	7	7
+iot23/34-1	benign:infected-scenarios	svc_unanswered	10	51	1	2	38	38	38
+iot23/34-1	benign:infected-scenarios	svc_unanswered	60	21	3	4	41	41	41
+iot23/34-1	benign:infected-scenarios	svc_unanswered	600	5	24	41	41	41	41
+iot23/34-1	benign:infected-scenarios	svc_unanswered	3600	4	24	41	41	41	41
+iot23/44-1	C&C	dst_flows	1	13	1	1	1	1	1
+iot23/44-1	C&C	dst_flows	10	10	1	2	2	2	2
+iot23/44-1	C&C	dst_flows	60	4	3	6	6	6	6
+iot23/44-1	C&C	dst_flows	600	1	13	13	13	13	13
+iot23/44-1	C&C	dst_flows	3600	1	13	13	13	13	13
+iot23/44-1	C&C	src_hosts_tcp	1	13	1	1	1	1	1
+iot23/44-1	C&C	src_hosts_tcp	10	10	1	1	1	1	1
+iot23/44-1	C&C	src_hosts_tcp	60	4	1	1	1	1	1
+iot23/44-1	C&C	src_hosts_tcp	600	1	1	1	1	1	1
+iot23/44-1	C&C	src_hosts_tcp	3600	1	1	1	1	1	1
+iot23/44-1	C&C	src_new_flows_tcp	1	13	1	1	1	1	1
+iot23/44-1	C&C	src_new_flows_tcp	10	10	1	2	2	2	2
+iot23/44-1	C&C	src_new_flows_tcp	60	4	3	6	6	6	6
+iot23/44-1	C&C	src_new_flows_tcp	600	1	13	13	13	13	13
+iot23/44-1	C&C	src_new_flows_tcp	3600	1	13	13	13	13	13
+iot23/44-1	C&C	src_port_syn_pkts	1	13	1	3	3	3	3
+iot23/44-1	C&C	src_port_syn_pkts	10	10	1	4	4	4	4
+iot23/44-1	C&C	src_port_syn_pkts	60	4	5	10	10	10	10
+iot23/44-1	C&C	src_port_syn_pkts	600	1	21	21	21	21	21
+iot23/44-1	C&C	src_port_syn_pkts	3600	1	21	21	21	21	21
+iot23/44-1	C&C	src_ports	1	13	1	1	1	1	1
+iot23/44-1	C&C	src_ports	10	10	1	1	1	1	1
+iot23/44-1	C&C	src_ports	60	4	1	1	1	1	1
+iot23/44-1	C&C	src_ports	600	1	1	1	1	1	1
+iot23/44-1	C&C	src_ports	3600	1	1	1	1	1	1
+iot23/44-1	C&C	src_unanswered_n	1	13	1	1	1	1	1
+iot23/44-1	C&C	src_unanswered_n	10	10	1	2	2	2	2
+iot23/44-1	C&C	src_unanswered_n	60	4	3	6	6	6	6
+iot23/44-1	C&C	src_unanswered_n	600	1	13	13	13	13	13
+iot23/44-1	C&C	src_unanswered_n	3600	1	13	13	13	13	13
+iot23/44-1	C&C	src_unanswered_ratio(>=10 flows)	600	1	1.0	1.0	1.0	1.0	1.0
+iot23/44-1	C&C	src_unanswered_ratio(>=10 flows)	3600	1	1.0	1.0	1.0	1.0	1.0
+iot23/44-1	C&C	svc_flows	1	13	1	1	1	1	1
+iot23/44-1	C&C	svc_flows	10	10	1	2	2	2	2
+iot23/44-1	C&C	svc_flows	60	4	3	6	6	6	6
+iot23/44-1	C&C	svc_flows	600	1	13	13	13	13	13
+iot23/44-1	C&C	svc_flows	3600	1	13	13	13	13	13
+iot23/44-1	C&C	svc_unanswered	1	13	1	1	1	1	1
+iot23/44-1	C&C	svc_unanswered	10	10	1	2	2	2	2
+iot23/44-1	C&C	svc_unanswered	60	4	3	6	6	6	6
+iot23/44-1	C&C	svc_unanswered	600	1	13	13	13	13	13
+iot23/44-1	C&C	svc_unanswered	3600	1	13	13	13	13	13
+iot23/44-1	C&C-FileDownload	dst_flows	1	11	1	1	1	1	1
+iot23/44-1	C&C-FileDownload	dst_flows	10	6	2	3	3	3	3
+iot23/44-1	C&C-FileDownload	dst_flows	60	4	2	5	5	5	5
+iot23/44-1	C&C-FileDownload	dst_flows	600	1	11	11	11	11	11
+iot23/44-1	C&C-FileDownload	dst_flows	3600	1	11	11	11	11	11
+iot23/44-1	C&C-FileDownload	src_hosts_tcp	1	11	1	1	1	1	1
+iot23/44-1	C&C-FileDownload	src_hosts_tcp	10	6	1	1	1	1	1
+iot23/44-1	C&C-FileDownload	src_hosts_tcp	60	4	1	1	1	1	1
+iot23/44-1	C&C-FileDownload	src_hosts_tcp	600	1	1	1	1	1	1
+iot23/44-1	C&C-FileDownload	src_hosts_tcp	3600	1	1	1	1	1	1
+iot23/44-1	C&C-FileDownload	src_new_flows_tcp	1	11	1	1	1	1	1
+iot23/44-1	C&C-FileDownload	src_new_flows_tcp	10	6	2	3	3	3	3
+iot23/44-1	C&C-FileDownload	src_new_flows_tcp	60	4	2	5	5	5	5
+iot23/44-1	C&C-FileDownload	src_new_flows_tcp	600	1	11	11	11	11	11
+iot23/44-1	C&C-FileDownload	src_new_flows_tcp	3600	1	11	11	11	11	11
+iot23/44-1	C&C-FileDownload	src_port_syn_pkts	1	11	1	1	1	1	1
+iot23/44-1	C&C-FileDownload	src_port_syn_pkts	10	6	2	3	3	3	3
+iot23/44-1	C&C-FileDownload	src_port_syn_pkts	60	4	2	5	5	5	5
+iot23/44-1	C&C-FileDownload	src_port_syn_pkts	600	1	11	11	11	11	11
+iot23/44-1	C&C-FileDownload	src_port_syn_pkts	3600	1	11	11	11	11	11
+iot23/44-1	C&C-FileDownload	src_ports	1	11	1	1	1	1	1
+iot23/44-1	C&C-FileDownload	src_ports	10	6	1	1	1	1	1
+iot23/44-1	C&C-FileDownload	src_ports	60	4	1	1	1	1	1
+iot23/44-1	C&C-FileDownload	src_ports	600	1	1	1	1	1	1
+iot23/44-1	C&C-FileDownload	src_ports	3600	1	1	1	1	1	1
+iot23/44-1	C&C-FileDownload	src_unanswered_n	1	11	0	0	0	0	0
+iot23/44-1	C&C-FileDownload	src_unanswered_n	10	6	0	0	0	0	0
+iot23/44-1	C&C-FileDownload	src_unanswered_n	60	4	0	0	0	0	0
+iot23/44-1	C&C-FileDownload	src_unanswered_n	600	1	0	0	0	0	0
+iot23/44-1	C&C-FileDownload	src_unanswered_n	3600	1	0	0	0	0	0
+iot23/44-1	C&C-FileDownload	src_unanswered_ratio(>=10 flows)	600	1	0.0	0.0	0.0	0.0	0.0
+iot23/44-1	C&C-FileDownload	src_unanswered_ratio(>=10 flows)	3600	1	0.0	0.0	0.0	0.0	0.0
+iot23/44-1	C&C-FileDownload	svc_flows	1	11	1	1	1	1	1
+iot23/44-1	C&C-FileDownload	svc_flows	10	6	2	3	3	3	3
+iot23/44-1	C&C-FileDownload	svc_flows	60	4	2	5	5	5	5
+iot23/44-1	C&C-FileDownload	svc_flows	600	1	11	11	11	11	11
+iot23/44-1	C&C-FileDownload	svc_flows	3600	1	11	11	11	11	11
+iot23/44-1	DDoS	dst_flows	1	1	1	1	1	1	1
+iot23/44-1	DDoS	dst_flows	10	1	1	1	1	1	1
+iot23/44-1	DDoS	dst_flows	60	1	1	1	1	1	1
+iot23/44-1	DDoS	dst_pkts_all	1	301	4414	4535	6668	7800	7800
+iot23/44-1	DDoS	dst_pkts_all	10	31	43710	44663	49201	49201	49201
+iot23/44-1	DDoS	dst_pkts_all	60	6	256577	261583	261583	261583	261583
+iot23/44-1	DDoS	dst_pkts_udp	1	301	4414	4535	6668	7800	7800
+iot23/44-1	DDoS	dst_pkts_udp	10	31	43710	44663	49201	49201	49201
+iot23/44-1	DDoS	dst_pkts_udp	60	6	256577	261583	261583	261583	261583
+iot23/44-1	DDoS	src_hosts_udp	1	1	1	1	1	1	1
+iot23/44-1	DDoS	src_hosts_udp	10	1	1	1	1	1	1
+iot23/44-1	DDoS	src_hosts_udp	60	1	1	1	1	1	1
+iot23/44-1	DDoS	src_new_flows_udp	1	1	1	1	1	1	1
+iot23/44-1	DDoS	src_new_flows_udp	10	1	1	1	1	1	1
+iot23/44-1	DDoS	src_new_flows_udp	60	1	1	1	1	1	1
+iot23/44-1	DDoS	src_ports	1	1	1	1	1	1	1
+iot23/44-1	DDoS	src_ports	10	1	1	1	1	1	1
+iot23/44-1	DDoS	src_ports	60	1	1	1	1	1	1
+iot23/44-1	DDoS	svc_flows	1	1	1	1	1	1	1
+iot23/44-1	DDoS	svc_flows	10	1	1	1	1	1	1
+iot23/44-1	DDoS	svc_flows	60	1	1	1	1	1	1
+iot23/44-1	benign:infected-scenarios	dst_flows	1	210	1	1	1	1	1
+iot23/44-1	benign:infected-scenarios	dst_flows	10	210	1	1	1	1	1
+iot23/44-1	benign:infected-scenarios	dst_flows	60	210	1	1	1	1	1
+iot23/44-1	benign:infected-scenarios	dst_flows	600	71	3	5	6	6	6
+iot23/44-1	benign:infected-scenarios	dst_flows	3600	16	11	26	27	27	27
+iot23/44-1	benign:infected-scenarios	src_hosts_tcp	1	1	1	1	1	1	1
+iot23/44-1	benign:infected-scenarios	src_hosts_tcp	10	1	1	1	1	1	1
+iot23/44-1	benign:infected-scenarios	src_hosts_tcp	60	1	1	1	1	1	1
+iot23/44-1	benign:infected-scenarios	src_hosts_tcp	600	1	1	1	1	1	1
+iot23/44-1	benign:infected-scenarios	src_hosts_tcp	3600	1	1	1	1	1	1
+iot23/44-1	benign:infected-scenarios	src_hosts_udp	1	207	1	1	1	2	2
+iot23/44-1	benign:infected-scenarios	src_hosts_udp	10	186	1	2	2	2	2
+iot23/44-1	benign:infected-scenarios	src_hosts_udp	60	91	2	4	5	5	5
+iot23/44-1	benign:infected-scenarios	src_hosts_udp	600	13	6	6	6	6	6
+iot23/44-1	benign:infected-scenarios	src_hosts_udp	3600	3	6	6	6	6	6
+iot23/44-1	benign:infected-scenarios	src_new_flows_tcp	1	1	1	1	1	1	1
+iot23/44-1	benign:infected-scenarios	src_new_flows_tcp	10	1	1	1	1	1	1
+iot23/44-1	benign:infected-scenarios	src_new_flows_tcp	60	1	1	1	1	1	1
+iot23/44-1	benign:infected-scenarios	src_new_flows_tcp	600	1	1	1	1	1	1
+iot23/44-1	benign:infected-scenarios	src_new_flows_tcp	3600	1	1	1	1	1	1
+iot23/44-1	benign:infected-scenarios	src_new_flows_udp	1	207	1	1	1	2	2
+iot23/44-1	benign:infected-scenarios	src_new_flows_udp	10	186	1	2	2	2	2
+iot23/44-1	benign:infected-scenarios	src_new_flows_udp	60	91	2	4	5	5	5
+iot23/44-1	benign:infected-scenarios	src_new_flows_udp	600	13	13	26	29	29	29
+iot23/44-1	benign:infected-scenarios	src_new_flows_udp	3600	3	64	142	142	142	142
+iot23/44-1	benign:infected-scenarios	src_port_syn_pkts	1	1	1	1	1	1	1
+iot23/44-1	benign:infected-scenarios	src_port_syn_pkts	10	1	1	1	1	1	1
+iot23/44-1	benign:infected-scenarios	src_port_syn_pkts	60	1	1	1	1	1	1
+iot23/44-1	benign:infected-scenarios	src_port_syn_pkts	600	1	1	1	1	1	1
+iot23/44-1	benign:infected-scenarios	src_port_syn_pkts	3600	1	1	1	1	1	1
+iot23/44-1	benign:infected-scenarios	src_ports	1	210	1	1	1	1	1
+iot23/44-1	benign:infected-scenarios	src_ports	10	210	1	1	1	1	1
+iot23/44-1	benign:infected-scenarios	src_ports	60	210	1	1	1	1	1
+iot23/44-1	benign:infected-scenarios	src_ports	600	71	1	1	1	1	1
+iot23/44-1	benign:infected-scenarios	src_ports	3600	16	1	1	1	1	1
+iot23/44-1	benign:infected-scenarios	src_unanswered_n	1	1	0	0	0	0	0
+iot23/44-1	benign:infected-scenarios	src_unanswered_n	10	1	0	0	0	0	0
+iot23/44-1	benign:infected-scenarios	src_unanswered_n	60	1	0	0	0	0	0
+iot23/44-1	benign:infected-scenarios	src_unanswered_n	600	1	0	0	0	0	0
+iot23/44-1	benign:infected-scenarios	src_unanswered_n	3600	1	0	0	0	0	0
+iot23/44-1	benign:infected-scenarios	svc_flows	1	210	1	1	1	1	1
+iot23/44-1	benign:infected-scenarios	svc_flows	10	210	1	1	1	1	1
+iot23/44-1	benign:infected-scenarios	svc_flows	60	210	1	1	1	1	1
+iot23/44-1	benign:infected-scenarios	svc_flows	600	71	3	5	6	6	6
+iot23/44-1	benign:infected-scenarios	svc_flows	3600	16	11	26	27	27	27
+iot23/48-1	Attack	dst_flows	1	2699	1	1	1	1	1
+iot23/48-1	Attack	dst_flows	10	2698	1	1	1	1	2
+iot23/48-1	Attack	dst_flows	60	2697	1	1	1	1	2
+iot23/48-1	Attack	src_hosts_tcp	1	2541	1	1	2	3	3
+iot23/48-1	Attack	src_hosts_tcp	10	1851	1	2	4	5	5
+iot23/48-1	Attack	src_hosts_tcp	60	579	4	8	11	14	14
+iot23/48-1	Attack	src_new_flows_tcp	1	2541	1	1	2	3	3
+iot23/48-1	Attack	src_new_flows_tcp	10	1851	1	2	4	5	5
+iot23/48-1	Attack	src_new_flows_tcp	60	579	4	8	11	14	14
+iot23/48-1	Attack	src_port_syn_pkts	1	2541	1	1	2	3	3
+iot23/48-1	Attack	src_port_syn_pkts	10	1851	1	2	4	5	5
+iot23/48-1	Attack	src_port_syn_pkts	60	579	4	8	11	14	14
+iot23/48-1	Attack	src_ports	1	2699	1	1	1	1	1
+iot23/48-1	Attack	src_ports	10	2698	1	1	1	1	1
+iot23/48-1	Attack	src_ports	60	2697	1	1	1	1	1
+iot23/48-1	Attack	src_unanswered_n	1	2541	1	1	2	3	3
+iot23/48-1	Attack	src_unanswered_n	10	1851	1	2	4	4	5
+iot23/48-1	Attack	src_unanswered_n	60	579	4	7	11	12	12
+iot23/48-1	Attack	src_unanswered_ratio(>=10 flows)	60	18	0.917	1.0	1.0	1.0	1.0
+iot23/48-1	Attack	svc_flows	1	2699	1	1	1	1	1
+iot23/48-1	Attack	svc_flows	10	2698	1	1	1	1	2
+iot23/48-1	Attack	svc_flows	60	2697	1	1	1	1	2
+iot23/48-1	Attack	svc_unanswered	1	2510	1	1	1	1	1
+iot23/48-1	Attack	svc_unanswered	10	2509	1	1	1	1	2
+iot23/48-1	Attack	svc_unanswered	60	2508	1	1	1	1	2
+iot23/48-1	C&C-HeartBeat-Attack	dst_flows	1	833	1	1	1	1	1
+iot23/48-1	C&C-HeartBeat-Attack	dst_flows	10	611	1	2	2	3	3
+iot23/48-1	C&C-HeartBeat-Attack	dst_flows	60	211	4	7	9	10	10
+iot23/48-1	C&C-HeartBeat-Attack	dst_flows	600	23	37	45	53	53	53
+iot23/48-1	C&C-HeartBeat-Attack	dst_flows	3600	5	228	247	247	247	247
+iot23/48-1	C&C-HeartBeat-Attack	src_hosts_tcp	1	833	1	1	1	1	1
+iot23/48-1	C&C-HeartBeat-Attack	src_hosts_tcp	10	611	1	1	1	1	1
+iot23/48-1	C&C-HeartBeat-Attack	src_hosts_tcp	60	211	1	1	1	1	1
+iot23/48-1	C&C-HeartBeat-Attack	src_hosts_tcp	600	23	1	1	1	1	1
+iot23/48-1	C&C-HeartBeat-Attack	src_hosts_tcp	3600	5	1	1	1	1	1
+iot23/48-1	C&C-HeartBeat-Attack	src_new_flows_tcp	1	833	1	1	1	1	1
+iot23/48-1	C&C-HeartBeat-Attack	src_new_flows_tcp	10	611	1	2	2	3	3
+iot23/48-1	C&C-HeartBeat-Attack	src_new_flows_tcp	60	211	4	7	9	10	10
+iot23/48-1	C&C-HeartBeat-Attack	src_new_flows_tcp	600	23	37	45	53	53	53
+iot23/48-1	C&C-HeartBeat-Attack	src_new_flows_tcp	3600	5	228	247	247	247	247
+iot23/48-1	C&C-HeartBeat-Attack	src_port_syn_pkts	1	833	1	1	1	1	1
+iot23/48-1	C&C-HeartBeat-Attack	src_port_syn_pkts	10	611	1	2	2	3	3
+iot23/48-1	C&C-HeartBeat-Attack	src_port_syn_pkts	60	211	4	7	9	10	10
+iot23/48-1	C&C-HeartBeat-Attack	src_port_syn_pkts	600	23	37	45	53	53	53
+iot23/48-1	C&C-HeartBeat-Attack	src_port_syn_pkts	3600	5	228	247	247	247	247
+iot23/48-1	C&C-HeartBeat-Attack	src_ports	1	833	1	1	1	1	1
+iot23/48-1	C&C-HeartBeat-Attack	src_ports	10	611	1	1	1	1	1
+iot23/48-1	C&C-HeartBeat-Attack	src_ports	60	211	1	1	1	1	1
+iot23/48-1	C&C-HeartBeat-Attack	src_ports	600	23	1	1	1	1	1
+iot23/48-1	C&C-HeartBeat-Attack	src_ports	3600	5	1	1	1	1	1
+iot23/48-1	C&C-HeartBeat-Attack	src_unanswered_n	1	833	1	1	1	1	1
+iot23/48-1	C&C-HeartBeat-Attack	src_unanswered_n	10	611	1	2	2	3	3
+iot23/48-1	C&C-HeartBeat-Attack	src_unanswered_n	60	211	4	7	9	10	10
+iot23/48-1	C&C-HeartBeat-Attack	src_unanswered_n	600	23	37	45	53	53	53
+iot23/48-1	C&C-HeartBeat-Attack	src_unanswered_n	3600	5	228	247	247	247	247
+iot23/48-1	C&C-HeartBeat-Attack	src_unanswered_ratio(>=10 flows)	60	1	1.0	1.0	1.0	1.0	1.0
+iot23/48-1	C&C-HeartBeat-Attack	src_unanswered_ratio(>=10 flows)	600	21	1.0	1.0	1.0	1.0	1.0
+iot23/48-1	C&C-HeartBeat-Attack	src_unanswered_ratio(>=10 flows)	3600	4	1.0	1.0	1.0	1.0	1.0
+iot23/48-1	C&C-HeartBeat-Attack	svc_flows	1	833	1	1	1	1	1
+iot23/48-1	C&C-HeartBeat-Attack	svc_flows	10	611	1	2	2	3	3
+iot23/48-1	C&C-HeartBeat-Attack	svc_flows	60	211	4	7	9	10	10
+iot23/48-1	C&C-HeartBeat-Attack	svc_flows	600	23	37	45	53	53	53
+iot23/48-1	C&C-HeartBeat-Attack	svc_flows	3600	5	228	247	247	247	247
+iot23/48-1	C&C-HeartBeat-Attack	svc_unanswered	1	833	1	1	1	1	1
+iot23/48-1	C&C-HeartBeat-Attack	svc_unanswered	10	611	1	2	2	3	3
+iot23/48-1	C&C-HeartBeat-Attack	svc_unanswered	60	211	4	7	9	10	10
+iot23/48-1	C&C-HeartBeat-Attack	svc_unanswered	600	23	37	45	53	53	53
+iot23/48-1	C&C-HeartBeat-Attack	svc_unanswered	3600	5	228	247	247	247	247
+iot23/48-1	C&C-HeartBeat-FileDownload	dst_flows	1	10	1	1	2	2	2
+iot23/48-1	C&C-HeartBeat-FileDownload	dst_flows	10	2	3	8	8	8	8
+iot23/48-1	C&C-HeartBeat-FileDownload	dst_flows	60	1	11	11	11	11	11
+iot23/48-1	C&C-HeartBeat-FileDownload	dst_flows	600	1	11	11	11	11	11
+iot23/48-1	C&C-HeartBeat-FileDownload	dst_flows	3600	1	11	11	11	11	11
+iot23/48-1	C&C-HeartBeat-FileDownload	src_hosts_tcp	1	10	1	1	1	1	1
+iot23/48-1	C&C-HeartBeat-FileDownload	src_hosts_tcp	10	2	1	1	1	1	1
+iot23/48-1	C&C-HeartBeat-FileDownload	src_hosts_tcp	60	1	1	1	1	1	1
+iot23/48-1	C&C-HeartBeat-FileDownload	src_hosts_tcp	600	1	1	1	1	1	1
+iot23/48-1	C&C-HeartBeat-FileDownload	src_hosts_tcp	3600	1	1	1	1	1	1
+iot23/48-1	C&C-HeartBeat-FileDownload	src_new_flows_tcp	1	10	1	1	2	2	2
+iot23/48-1	C&C-HeartBeat-FileDownload	src_new_flows_tcp	10	2	3	8	8	8	8
+iot23/48-1	C&C-HeartBeat-FileDownload	src_new_flows_tcp	60	1	11	11	11	11	11
+iot23/48-1	C&C-HeartBeat-FileDownload	src_new_flows_tcp	600	1	11	11	11	11	11
+iot23/48-1	C&C-HeartBeat-FileDownload	src_new_flows_tcp	3600	1	11	11	11	11	11
+iot23/48-1	C&C-HeartBeat-FileDownload	src_port_syn_pkts	1	10	1	1	2	2	2
+iot23/48-1	C&C-HeartBeat-FileDownload	src_port_syn_pkts	10	2	3	8	8	8	8
+iot23/48-1	C&C-HeartBeat-FileDownload	src_port_syn_pkts	60	1	11	11	11	11	11
+iot23/48-1	C&C-HeartBeat-FileDownload	src_port_syn_pkts	600	1	11	11	11	11	11
+iot23/48-1	C&C-HeartBeat-FileDownload	src_port_syn_pkts	3600	1	11	11	11	11	11
+iot23/48-1	C&C-HeartBeat-FileDownload	src_ports	1	10	1	1	1	1	1
+iot23/48-1	C&C-HeartBeat-FileDownload	src_ports	10	2	1	1	1	1	1
+iot23/48-1	C&C-HeartBeat-FileDownload	src_ports	60	1	1	1	1	1	1
+iot23/48-1	C&C-HeartBeat-FileDownload	src_ports	600	1	1	1	1	1	1
+iot23/48-1	C&C-HeartBeat-FileDownload	src_ports	3600	1	1	1	1	1	1
+iot23/48-1	C&C-HeartBeat-FileDownload	src_unanswered_n	1	10	0	0	0	0	0
+iot23/48-1	C&C-HeartBeat-FileDownload	src_unanswered_n	10	2	0	0	0	0	0
+iot23/48-1	C&C-HeartBeat-FileDownload	src_unanswered_n	60	1	0	0	0	0	0
+iot23/48-1	C&C-HeartBeat-FileDownload	src_unanswered_n	600	1	0	0	0	0	0
+iot23/48-1	C&C-HeartBeat-FileDownload	src_unanswered_n	3600	1	0	0	0	0	0
+iot23/48-1	C&C-HeartBeat-FileDownload	src_unanswered_ratio(>=10 flows)	60	1	0.0	0.0	0.0	0.0	0.0
+iot23/48-1	C&C-HeartBeat-FileDownload	src_unanswered_ratio(>=10 flows)	600	1	0.0	0.0	0.0	0.0	0.0
+iot23/48-1	C&C-HeartBeat-FileDownload	src_unanswered_ratio(>=10 flows)	3600	1	0.0	0.0	0.0	0.0	0.0
+iot23/48-1	C&C-HeartBeat-FileDownload	svc_flows	1	10	1	1	2	2	2
+iot23/48-1	C&C-HeartBeat-FileDownload	svc_flows	10	2	3	8	8	8	8
+iot23/48-1	C&C-HeartBeat-FileDownload	svc_flows	60	1	11	11	11	11	11
+iot23/48-1	C&C-HeartBeat-FileDownload	svc_flows	600	1	11	11	11	11	11
+iot23/48-1	C&C-HeartBeat-FileDownload	svc_flows	3600	1	11	11	11	11	11
+iot23/48-1	C&C-PartOfAHorizontalPortScan	dst_flows	1	888	1	1	1	1	1
+iot23/48-1	C&C-PartOfAHorizontalPortScan	dst_flows	10	766	1	2	2	2	2
+iot23/48-1	C&C-PartOfAHorizontalPortScan	dst_flows	60	211	4	6	7	7	7
+iot23/48-1	C&C-PartOfAHorizontalPortScan	dst_flows	600	22	42	45	49	49	49
+iot23/48-1	C&C-PartOfAHorizontalPortScan	dst_flows	3600	5	244	252	252	252	252
+iot23/48-1	C&C-PartOfAHorizontalPortScan	src_hosts_tcp	1	888	1	1	1	1	1
+iot23/48-1	C&C-PartOfAHorizontalPortScan	src_hosts_tcp	10	766	1	1	1	1	1
+iot23/48-1	C&C-PartOfAHorizontalPortScan	src_hosts_tcp	60	211	1	1	1	1	1
+iot23/48-1	C&C-PartOfAHorizontalPortScan	src_hosts_tcp	600	22	1	1	1	1	1
+iot23/48-1	C&C-PartOfAHorizontalPortScan	src_hosts_tcp	3600	5	1	1	1	1	1
+iot23/48-1	C&C-PartOfAHorizontalPortScan	src_new_flows_tcp	1	888	1	1	1	1	1
+iot23/48-1	C&C-PartOfAHorizontalPortScan	src_new_flows_tcp	10	766	1	2	2	2	2
+iot23/48-1	C&C-PartOfAHorizontalPortScan	src_new_flows_tcp	60	211	4	6	7	7	7
+iot23/48-1	C&C-PartOfAHorizontalPortScan	src_new_flows_tcp	600	22	42	45	49	49	49
+iot23/48-1	C&C-PartOfAHorizontalPortScan	src_new_flows_tcp	3600	5	244	252	252	252	252
+iot23/48-1	C&C-PartOfAHorizontalPortScan	src_port_syn_pkts	1	888	2	6	6	6	6
+iot23/48-1	C&C-PartOfAHorizontalPortScan	src_port_syn_pkts	10	766	2	8	8	8	8
+iot23/48-1	C&C-PartOfAHorizontalPortScan	src_port_syn_pkts	60	211	14	20	22	22	22
+iot23/48-1	C&C-PartOfAHorizontalPortScan	src_port_syn_pkts	600	22	142	154	158	158	158
+iot23/48-1	C&C-PartOfAHorizontalPortScan	src_port_syn_pkts	3600	5	836	860	860	860	860
+iot23/48-1	C&C-PartOfAHorizontalPortScan	src_ports	1	888	1	1	1	1	1
+iot23/48-1	C&C-PartOfAHorizontalPortScan	src_ports	10	766	1	1	1	1	1
+iot23/48-1	C&C-PartOfAHorizontalPortScan	src_ports	60	211	1	1	1	1	1
+iot23/48-1	C&C-PartOfAHorizontalPortScan	src_ports	600	22	1	1	1	1	1
+iot23/48-1	C&C-PartOfAHorizontalPortScan	src_ports	3600	5	1	1	1	1	1
+iot23/48-1	C&C-PartOfAHorizontalPortScan	src_unanswered_n	1	888	1	1	1	1	1
+iot23/48-1	C&C-PartOfAHorizontalPortScan	src_unanswered_n	10	766	1	2	2	2	2
+iot23/48-1	C&C-PartOfAHorizontalPortScan	src_unanswered_n	60	211	4	6	7	7	7
+iot23/48-1	C&C-PartOfAHorizontalPortScan	src_unanswered_n	600	22	42	45	49	49	49
+iot23/48-1	C&C-PartOfAHorizontalPortScan	src_unanswered_n	3600	5	244	252	252	252	252
+iot23/48-1	C&C-PartOfAHorizontalPortScan	src_unanswered_ratio(>=10 flows)	600	22	1.0	1.0	1.0	1.0	1.0
+iot23/48-1	C&C-PartOfAHorizontalPortScan	src_unanswered_ratio(>=10 flows)	3600	5	1.0	1.0	1.0	1.0	1.0
+iot23/48-1	C&C-PartOfAHorizontalPortScan	svc_flows	1	888	1	1	1	1	1
+iot23/48-1	C&C-PartOfAHorizontalPortScan	svc_flows	10	766	1	2	2	2	2
+iot23/48-1	C&C-PartOfAHorizontalPortScan	svc_flows	60	211	4	6	7	7	7
+iot23/48-1	C&C-PartOfAHorizontalPortScan	svc_flows	600	22	42	45	49	49	49
+iot23/48-1	C&C-PartOfAHorizontalPortScan	svc_flows	3600	5	244	252	252	252	252
+iot23/48-1	C&C-PartOfAHorizontalPortScan	svc_unanswered	1	888	1	1	1	1	1
+iot23/48-1	C&C-PartOfAHorizontalPortScan	svc_unanswered	10	766	1	2	2	2	2
+iot23/48-1	C&C-PartOfAHorizontalPortScan	svc_unanswered	60	211	4	6	7	7	7
+iot23/48-1	C&C-PartOfAHorizontalPortScan	svc_unanswered	600	22	42	45	49	49	49
+iot23/48-1	C&C-PartOfAHorizontalPortScan	svc_unanswered	3600	5	244	252	252	252	252
+iot23/48-1	PartOfAHorizontalPortScan	dst_flows	1	3386119	1	1	1	1	1
+iot23/48-1	PartOfAHorizontalPortScan	dst_flows	10	2915872	1	2	2	2	2
+iot23/48-1	PartOfAHorizontalPortScan	dst_flows	60	1888848	2	2	2	3	3
+iot23/48-1	PartOfAHorizontalPortScan	src_hosts_tcp	1	33322	33	395	547	638	724
+iot23/48-1	PartOfAHorizontalPortScan	src_hosts_tcp	10	3518	751	1223	1370	1403	1439
+iot23/48-1	PartOfAHorizontalPortScan	src_hosts_tcp	60	587	3026	3633	3694	3714	3714
+iot23/48-1	PartOfAHorizontalPortScan	src_new_flows_tcp	1	33322	33	395	547	638	724
+iot23/48-1	PartOfAHorizontalPortScan	src_new_flows_tcp	10	3518	831	1347	1429	1463	1480
+iot23/48-1	PartOfAHorizontalPortScan	src_new_flows_tcp	60	587	5821	5906	5974	6019	6019
+iot23/48-1	PartOfAHorizontalPortScan	src_port_syn_pkts	1	33322	122	1028	3110	3638	4342
+iot23/48-1	PartOfAHorizontalPortScan	src_port_syn_pkts	10	3518	4400	5426	5734	5846	5912
+iot23/48-1	PartOfAHorizontalPortScan	src_port_syn_pkts	60	587	23220	23588	23834	24000	24000
+iot23/48-1	PartOfAHorizontalPortScan	src_ports	1	3386119	1	1	1	1	1
+iot23/48-1	PartOfAHorizontalPortScan	src_ports	10	2915872	1	1	1	1	1
+iot23/48-1	PartOfAHorizontalPortScan	src_ports	60	1888848	1	1	1	1	1
+iot23/48-1	PartOfAHorizontalPortScan	src_unanswered_n	1	33322	33	395	547	638	724
+iot23/48-1	PartOfAHorizontalPortScan	src_unanswered_n	10	3518	831	1347	1429	1463	1480
+iot23/48-1	PartOfAHorizontalPortScan	src_unanswered_n	60	587	5821	5906	5974	6019	6019
+iot23/48-1	PartOfAHorizontalPortScan	src_unanswered_ratio(>=10 flows)	1	27006	1.0	1.0	1.0	1.0	1.0
+iot23/48-1	PartOfAHorizontalPortScan	src_unanswered_ratio(>=10 flows)	10	3518	1.0	1.0	1.0	1.0	1.0
+iot23/48-1	PartOfAHorizontalPortScan	src_unanswered_ratio(>=10 flows)	60	587	1.0	1.0	1.0	1.0	1.0
+iot23/48-1	PartOfAHorizontalPortScan	svc_flows	1	3386119	1	1	1	1	1
+iot23/48-1	PartOfAHorizontalPortScan	svc_flows	10	2915872	1	2	2	2	2
+iot23/48-1	PartOfAHorizontalPortScan	svc_flows	60	1888848	2	2	2	3	3
+iot23/48-1	PartOfAHorizontalPortScan	svc_unanswered	1	3386119	1	1	1	1	1
+iot23/48-1	PartOfAHorizontalPortScan	svc_unanswered	10	2915872	1	2	2	2	2
+iot23/48-1	PartOfAHorizontalPortScan	svc_unanswered	60	1888848	2	2	2	3	3
+iot23/48-1	all SYN	src_syn_pkts	1	7759	184	1074	1290	1400	1480
+iot23/48-1	all SYN	src_syn_pkts	10	781	4094	5472	5808	5982	5982
+iot23/48-1	all SYN	src_syn_pkts	60	131	23178	23566	23802	23840	23840
+iot23/48-1	benign:infected-scenarios	dst_flows	1	3710	1	1	1	2	2
+iot23/48-1	benign:infected-scenarios	dst_flows	10	3543	1	1	2	3	4
+iot23/48-1	benign:infected-scenarios	dst_flows	60	2917	1	2	4	5	7
+iot23/48-1	benign:infected-scenarios	dst_flows	600	723	3	11	20	31	31
+iot23/48-1	benign:infected-scenarios	dst_flows	3600	268	1	55	89	130	130
+iot23/48-1	benign:infected-scenarios	src_hosts_tcp	1	19	1	1	1	1	1
+iot23/48-1	benign:infected-scenarios	src_hosts_tcp	10	19	1	1	1	1	1
+iot23/48-1	benign:infected-scenarios	src_hosts_tcp	60	10	1	1	1	1	1
+iot23/48-1	benign:infected-scenarios	src_hosts_tcp	600	4	1	1	1	1	1
+iot23/48-1	benign:infected-scenarios	src_hosts_tcp	3600	4	1	1	1	1	1
+iot23/48-1	benign:infected-scenarios	src_hosts_udp	1	1360	1	1	2	2	2
+iot23/48-1	benign:infected-scenarios	src_hosts_udp	10	1210	1	2	3	3	3
+iot23/48-1	benign:infected-scenarios	src_hosts_udp	60	589	2	4	5	6	6
+iot23/48-1	benign:infected-scenarios	src_hosts_udp	600	62	5	6	6	6	6
+iot23/48-1	benign:infected-scenarios	src_hosts_udp	3600	13	6	6	6	6	6
+iot23/48-1	benign:infected-scenarios	src_new_flows_icmp	1	10	1	1	1	1	1
+iot23/48-1	benign:infected-scenarios	src_new_flows_icmp	10	10	1	1	1	1	1
+iot23/48-1	benign:infected-scenarios	src_new_flows_icmp	60	10	1	1	1	1	1
+iot23/48-1	benign:infected-scenarios	src_new_flows_icmp	600	10	1	1	1	1	1
+iot23/48-1	benign:infected-scenarios	src_new_flows_icmp	3600	7	1	3	3	3	3
+iot23/48-1	benign:infected-scenarios	src_new_flows_tcp	1	19	1	1	1	1	1
+iot23/48-1	benign:infected-scenarios	src_new_flows_tcp	10	19	1	1	1	1	1
+iot23/48-1	benign:infected-scenarios	src_new_flows_tcp	60	10	1	3	4	4	4
+iot23/48-1	benign:infected-scenarios	src_new_flows_tcp	600	4	5	5	5	5	5
+iot23/48-1	benign:infected-scenarios	src_new_flows_tcp	3600	4	5	5	5	5	5
+iot23/48-1	benign:infected-scenarios	src_new_flows_udp	1	1359	1	1	2	2	2
+iot23/48-1	benign:infected-scenarios	src_new_flows_udp	10	1209	1	2	3	3	3
+iot23/48-1	benign:infected-scenarios	src_new_flows_udp	60	587	2	4	5	6	6
+iot23/48-1	benign:infected-scenarios	src_new_flows_udp	600	60	21	30	48	48	48
+iot23/48-1	benign:infected-scenarios	src_new_flows_udp	3600	11	125	145	218	218	218
+iot23/48-1	benign:infected-scenarios	src_port_syn_pkts	1	19	1	1	1	1	1
+iot23/48-1	benign:infected-scenarios	src_port_syn_pkts	10	19	1	1	1	1	1
+iot23/48-1	benign:infected-scenarios	src_port_syn_pkts	60	10	1	3	4	4	4
+iot23/48-1	benign:infected-scenarios	src_port_syn_pkts	600	4	5	5	5	5	5
+iot23/48-1	benign:infected-scenarios	src_port_syn_pkts	3600	4	5	5	5	5	5
+iot23/48-1	benign:infected-scenarios	src_ports	1	1399	1	1	1	1	1
+iot23/48-1	benign:infected-scenarios	src_ports	10	1399	1	1	1	1	1
+iot23/48-1	benign:infected-scenarios	src_ports	60	1390	1	1	1	1	1
+iot23/48-1	benign:infected-scenarios	src_ports	600	294	1	1	1	1	1
+iot23/48-1	benign:infected-scenarios	src_ports	3600	69	1	1	1	1	1
+iot23/48-1	benign:infected-scenarios	src_unanswered_n	1	19	0	0	0	0	0
+iot23/48-1	benign:infected-scenarios	src_unanswered_n	10	19	0	0	0	0	0
+iot23/48-1	benign:infected-scenarios	src_unanswered_n	60	10	0	0	0	0	0
+iot23/48-1	benign:infected-scenarios	src_unanswered_n	600	4	0	0	0	0	0
+iot23/48-1	benign:infected-scenarios	src_unanswered_n	3600	4	0	0	0	0	0
+iot23/48-1	benign:infected-scenarios	svc_flows	1	1409	1	1	1	1	1
+iot23/48-1	benign:infected-scenarios	svc_flows	10	1409	1	1	1	1	1
+iot23/48-1	benign:infected-scenarios	svc_flows	60	1400	1	1	1	3	4
+iot23/48-1	benign:infected-scenarios	svc_flows	600	304	2	9	10	10	10
+iot23/48-1	benign:infected-scenarios	svc_flows	3600	76	5	55	56	56	56
+iot23/49-1	C&C	dst_flows	1	1074	1	1	1	1	1
+iot23/49-1	C&C	dst_flows	10	1001	1	1	2	2	2
+iot23/49-1	C&C	dst_flows	60	245	4	5	6	6	6
+iot23/49-1	C&C	dst_flows	600	25	44	47	48	48	48
+iot23/49-1	C&C	dst_flows	3600	5	260	266	266	266	266
+iot23/49-1	C&C	src_hosts_tcp	1	1074	1	1	1	1	1
+iot23/49-1	C&C	src_hosts_tcp	10	1001	1	1	1	1	1
+iot23/49-1	C&C	src_hosts_tcp	60	245	1	1	1	1	1
+iot23/49-1	C&C	src_hosts_tcp	600	25	1	1	1	1	1
+iot23/49-1	C&C	src_hosts_tcp	3600	5	1	1	1	1	1
+iot23/49-1	C&C	src_new_flows_tcp	1	1074	1	1	1	1	1
+iot23/49-1	C&C	src_new_flows_tcp	10	1001	1	1	2	2	2
+iot23/49-1	C&C	src_new_flows_tcp	60	245	4	5	6	6	6
+iot23/49-1	C&C	src_new_flows_tcp	600	25	44	47	48	48	48
+iot23/49-1	C&C	src_new_flows_tcp	3600	5	260	266	266	266	266
+iot23/49-1	C&C	src_port_syn_pkts	1	1074	1	6	6	6	6
+iot23/49-1	C&C	src_port_syn_pkts	10	1001	1	6	8	8	8
+iot23/49-1	C&C	src_port_syn_pkts	60	245	9	16	20	22	22
+iot23/49-1	C&C	src_port_syn_pkts	600	25	92	113	127	127	127
+iot23/49-1	C&C	src_port_syn_pkts	3600	5	561	570	570	570	570
+iot23/49-1	C&C	src_ports	1	1074	1	1	1	1	1
+iot23/49-1	C&C	src_ports	10	1001	1	1	1	1	1
+iot23/49-1	C&C	src_ports	60	245	1	1	1	1	1
+iot23/49-1	C&C	src_ports	600	25	1	1	1	1	1
+iot23/49-1	C&C	src_ports	3600	5	1	1	1	1	1
+iot23/49-1	C&C	src_unanswered_n	1	1074	0	1	1	1	1
+iot23/49-1	C&C	src_unanswered_n	10	1001	0	1	2	2	2
+iot23/49-1	C&C	src_unanswered_n	60	245	1	4	5	6	6
+iot23/49-1	C&C	src_unanswered_n	600	25	16	22	31	31	31
+iot23/49-1	C&C	src_unanswered_n	3600	5	87	113	113	113	113
+iot23/49-1	C&C	src_unanswered_ratio(>=10 flows)	600	25	0.356	0.479	0.66	0.66	0.66
+iot23/49-1	C&C	src_unanswered_ratio(>=10 flows)	3600	5	0.361	0.463	0.463	0.463	0.463
+iot23/49-1	C&C	svc_flows	1	1074	1	1	1	1	1
+iot23/49-1	C&C	svc_flows	10	1001	1	1	2	2	2
+iot23/49-1	C&C	svc_flows	60	245	4	5	6	6	6
+iot23/49-1	C&C	svc_flows	600	25	44	47	48	48	48
+iot23/49-1	C&C	svc_flows	3600	5	260	266	266	266	266
+iot23/49-1	C&C	svc_unanswered	1	393	1	1	1	1	1
+iot23/49-1	C&C	svc_unanswered	10	363	1	1	2	2	2
+iot23/49-1	C&C	svc_unanswered	60	179	2	4	5	6	6
+iot23/49-1	C&C	svc_unanswered	600	25	16	22	31	31	31
+iot23/49-1	C&C	svc_unanswered	3600	5	87	113	113	113	113
+iot23/49-1	FileDownload	dst_flows	1	13	1	1	1	1	1
+iot23/49-1	FileDownload	dst_flows	10	5	3	3	3	3	3
+iot23/49-1	FileDownload	dst_flows	60	2	6	7	7	7	7
+iot23/49-1	FileDownload	src_hosts_tcp	1	13	1	1	1	1	1
+iot23/49-1	FileDownload	src_hosts_tcp	10	5	1	1	1	1	1
+iot23/49-1	FileDownload	src_hosts_tcp	60	2	1	1	1	1	1
+iot23/49-1	FileDownload	src_new_flows_tcp	1	13	1	1	1	1	1
+iot23/49-1	FileDownload	src_new_flows_tcp	10	5	3	3	3	3	3
+iot23/49-1	FileDownload	src_new_flows_tcp	60	2	6	7	7	7	7
+iot23/49-1	FileDownload	src_port_syn_pkts	1	13	1	1	1	1	1
+iot23/49-1	FileDownload	src_port_syn_pkts	10	5	3	3	3	3	3
+iot23/49-1	FileDownload	src_port_syn_pkts	60	2	6	7	7	7	7
+iot23/49-1	FileDownload	src_ports	1	13	1	1	1	1	1
+iot23/49-1	FileDownload	src_ports	10	5	1	1	1	1	1
+iot23/49-1	FileDownload	src_ports	60	2	1	1	1	1	1
+iot23/49-1	FileDownload	src_unanswered_n	1	13	0	0	0	0	0
+iot23/49-1	FileDownload	src_unanswered_n	10	5	0	0	0	0	0
+iot23/49-1	FileDownload	src_unanswered_n	60	2	0	0	0	0	0
+iot23/49-1	FileDownload	svc_flows	1	13	1	1	1	1	1
+iot23/49-1	FileDownload	svc_flows	10	5	3	3	3	3	3
+iot23/49-1	FileDownload	svc_flows	60	2	6	7	7	7	7
+iot23/49-1	PartOfAHorizontalPortScan	dst_flows	1	2996834	1	1	1	1	2
+iot23/49-1	PartOfAHorizontalPortScan	dst_flows	10	2996773	1	1	1	1	2
+iot23/49-1	PartOfAHorizontalPortScan	dst_flows	60	2996299	1	1	1	1	3
+iot23/49-1	PartOfAHorizontalPortScan	src_hosts_tcp	1	14621	211	223	232	238	245
+iot23/49-1	PartOfAHorizontalPortScan	src_hosts_tcp	10	1463	2038	2136	2181	2208	2219
+iot23/49-1	PartOfAHorizontalPortScan	src_hosts_tcp	60	245	12299	12403	12472	12539	12539
+iot23/49-1	PartOfAHorizontalPortScan	src_new_flows_tcp	1	14621	211	223	232	238	245
+iot23/49-1	PartOfAHorizontalPortScan	src_new_flows_tcp	10	1463	2038	2136	2181	2208	2219
+iot23/49-1	PartOfAHorizontalPortScan	src_new_flows_tcp	60	245	12301	12404	12473	12540	12540
+iot23/49-1	PartOfAHorizontalPortScan	src_port_syn_pkts	1	14621	640	644	648	652	660
+iot23/49-1	PartOfAHorizontalPortScan	src_port_syn_pkts	10	1463	6080	6396	6404	6412	6414
+iot23/49-1	PartOfAHorizontalPortScan	src_port_syn_pkts	60	245	36790	37102	37118	37122	37122
+iot23/49-1	PartOfAHorizontalPortScan	src_ports	1	2996834	1	1	1	1	1
+iot23/49-1	PartOfAHorizontalPortScan	src_ports	10	2996773	1	1	1	1	1
+iot23/49-1	PartOfAHorizontalPortScan	src_ports	60	2996299	1	1	1	1	1
+iot23/49-1	PartOfAHorizontalPortScan	src_unanswered_n	1	14621	211	223	232	238	245
+iot23/49-1	PartOfAHorizontalPortScan	src_unanswered_n	10	1463	2038	2136	2181	2208	2219
+iot23/49-1	PartOfAHorizontalPortScan	src_unanswered_n	60	245	12301	12404	12473	12540	12540
+iot23/49-1	PartOfAHorizontalPortScan	src_unanswered_ratio(>=10 flows)	1	14621	1.0	1.0	1.0	1.0	1.0
+iot23/49-1	PartOfAHorizontalPortScan	src_unanswered_ratio(>=10 flows)	10	1463	1.0	1.0	1.0	1.0	1.0
+iot23/49-1	PartOfAHorizontalPortScan	src_unanswered_ratio(>=10 flows)	60	245	1.0	1.0	1.0	1.0	1.0
+iot23/49-1	PartOfAHorizontalPortScan	svc_flows	1	2996834	1	1	1	1	2
+iot23/49-1	PartOfAHorizontalPortScan	svc_flows	10	2996773	1	1	1	1	2
+iot23/49-1	PartOfAHorizontalPortScan	svc_flows	60	2996299	1	1	1	1	3
+iot23/49-1	PartOfAHorizontalPortScan	svc_unanswered	1	2996834	1	1	1	1	2
+iot23/49-1	PartOfAHorizontalPortScan	svc_unanswered	10	2996773	1	1	1	1	2
+iot23/49-1	PartOfAHorizontalPortScan	svc_unanswered	60	2996299	1	1	1	1	3
+iot23/49-1	all SYN	src_syn_no_option	1	8127	640	640	640	640	640
+iot23/49-1	all SYN	src_syn_no_option	10	814	6080	6400	6400	6400	6400
+iot23/49-1	all SYN	src_syn_no_option	60	137	36798	37116	37120	37120	37120
+iot23/49-1	all SYN	src_syn_pkts	1	8136	640	642	642	644	646
+iot23/49-1	all SYN	src_syn_pkts	10	815	6082	6402	6408	6416	6416
+iot23/49-1	all SYN	src_syn_pkts	60	137	36814	37132	37146	37162	37162
+iot23/49-1	benign:infected-scenarios	dst_flows	1	2068	1	1	1	2	2
+iot23/49-1	benign:infected-scenarios	dst_flows	10	1978	1	1	2	3	3
+iot23/49-1	benign:infected-scenarios	dst_flows	60	1680	1	2	4	5	6
+iot23/49-1	benign:infected-scenarios	dst_flows	600	1234	1	1	17	23	23
+iot23/49-1	benign:infected-scenarios	dst_flows	3600	1096	1	1	48	95	100
+iot23/49-1	benign:infected-scenarios	src_hosts_tcp	1	1014	1	1	2	2	2
+iot23/49-1	benign:infected-scenarios	src_hosts_tcp	10	757	1	2	3	4	4
+iot23/49-1	benign:infected-scenarios	src_hosts_tcp	60	243	4	7	9	11	11
+iot23/49-1	benign:infected-scenarios	src_hosts_tcp	600	28	43	53	54	54	54
+iot23/49-1	benign:infected-scenarios	src_hosts_tcp	3600	8	43	294	294	294	294
+iot23/49-1	benign:infected-scenarios	src_hosts_udp	1	90	1	1	1	1	1
+iot23/49-1	benign:infected-scenarios	src_hosts_udp	10	88	1	1	2	2	2
+iot23/49-1	benign:infected-scenarios	src_hosts_udp	60	82	1	1	2	2	2
+iot23/49-1	benign:infected-scenarios	src_hosts_udp	600	28	3	4	5	5	5
+iot23/49-1	benign:infected-scenarios	src_hosts_udp	3600	8	3	6	6	6	6
+iot23/49-1	benign:infected-scenarios	src_new_flows_tcp	1	1014	1	1	2	2	2
+iot23/49-1	benign:infected-scenarios	src_new_flows_tcp	10	757	1	2	3	4	4
+iot23/49-1	benign:infected-scenarios	src_new_flows_tcp	60	242	4	7	9	11	11
+iot23/49-1	benign:infected-scenarios	src_new_flows_tcp	600	27	44	53	54	54	54
+iot23/49-1	benign:infected-scenarios	src_new_flows_tcp	3600	7	204	294	294	294	294
+iot23/49-1	benign:infected-scenarios	src_new_flows_udp	1	90	1	1	1	1	1
+iot23/49-1	benign:infected-scenarios	src_new_flows_udp	10	88	1	1	2	2	2
+iot23/49-1	benign:infected-scenarios	src_new_flows_udp	60	81	1	2	2	2	2
+iot23/49-1	benign:infected-scenarios	src_new_flows_udp	600	25	4	5	6	6	6
+iot23/49-1	benign:infected-scenarios	src_new_flows_udp	3600	5	22	25	25	25	25
+iot23/49-1	benign:infected-scenarios	src_port_syn_pkts	1	1014	1	1	2	6	6
+iot23/49-1	benign:infected-scenarios	src_port_syn_pkts	10	757	1	2	4	8	8
+iot23/49-1	benign:infected-scenarios	src_port_syn_pkts	60	243	4	7	10	14	14
+iot23/49-1	benign:infected-scenarios	src_port_syn_pkts	600	28	43	53	54	54	54
+iot23/49-1	benign:infected-scenarios	src_port_syn_pkts	3600	8	43	294	294	294	294
+iot23/49-1	benign:infected-scenarios	src_ports	1	1138	1	1	1	1	1
+iot23/49-1	benign:infected-scenarios	src_ports	10	1132	1	1	1	1	1
+iot23/49-1	benign:infected-scenarios	src_ports	60	1131	1	1	1	1	1
+iot23/49-1	benign:infected-scenarios	src_ports	600	1127	1	1	1	1	1
+iot23/49-1	benign:infected-scenarios	src_ports	3600	1068	1	1	1	1	1
+iot23/49-1	benign:infected-scenarios	src_unanswered_n	1	1014	1	1	2	2	2
+iot23/49-1	benign:infected-scenarios	src_unanswered_n	10	757	1	2	3	4	4
+iot23/49-1	benign:infected-scenarios	src_unanswered_n	60	242	4	7	9	11	11
+iot23/49-1	benign:infected-scenarios	src_unanswered_n	600	27	43	53	53	53	53
+iot23/49-1	benign:infected-scenarios	src_unanswered_n	3600	7	201	287	287	287	287
+iot23/49-1	benign:infected-scenarios	src_unanswered_ratio(>=10 flows)	60	2	0.9	1.0	1.0	1.0	1.0
+iot23/49-1	benign:infected-scenarios	src_unanswered_ratio(>=10 flows)	600	25	0.978	1.0	1.0	1.0	1.0
+iot23/49-1	benign:infected-scenarios	src_unanswered_ratio(>=10 flows)	3600	5	0.965	0.985	0.985	0.985	0.985
+iot23/49-1	benign:infected-scenarios	svc_flows	1	1138	1	1	1	1	1
+iot23/49-1	benign:infected-scenarios	svc_flows	10	1132	1	1	1	2	3
+iot23/49-1	benign:infected-scenarios	svc_flows	60	1131	1	1	1	3	3
+iot23/49-1	benign:infected-scenarios	svc_flows	600	1127	1	1	1	3	4
+iot23/49-1	benign:infected-scenarios	svc_flows	3600	1068	1	1	4	5	5
+iot23/49-1	benign:infected-scenarios	svc_unanswered	1	1012	1	1	1	1	1
+iot23/49-1	benign:infected-scenarios	svc_unanswered	10	1011	1	1	1	1	2
+iot23/49-1	benign:infected-scenarios	svc_unanswered	60	1010	1	1	1	1	3
+iot23/49-1	benign:infected-scenarios	svc_unanswered	600	1010	1	1	1	1	3
+iot23/49-1	benign:infected-scenarios	svc_unanswered	3600	1008	1	1	1	3	3
+iot23/7-1	C&C-HeartBeat	dst_flows	1	3080	1	1	1	1	1
+iot23/7-1	C&C-HeartBeat	dst_flows	10	1769	2	2	4	4	5
+iot23/7-1	C&C-HeartBeat	dst_flows	60	302	10	12	13	15	15
+iot23/7-1	C&C-HeartBeat	dst_flows	600	34	102	107	109	109	109
+iot23/7-1	C&C-HeartBeat	dst_flows	3600	8	355	629	629	629	629
+iot23/7-1	C&C-HeartBeat	src_hosts_tcp	1	3080	1	1	1	1	1
+iot23/7-1	C&C-HeartBeat	src_hosts_tcp	10	1769	1	1	1	1	1
+iot23/7-1	C&C-HeartBeat	src_hosts_tcp	60	302	1	1	1	1	1
+iot23/7-1	C&C-HeartBeat	src_hosts_tcp	600	34	1	1	1	1	1
+iot23/7-1	C&C-HeartBeat	src_hosts_tcp	3600	8	1	1	1	1	1
+iot23/7-1	C&C-HeartBeat	src_new_flows_tcp	1	3080	1	1	1	1	1
+iot23/7-1	C&C-HeartBeat	src_new_flows_tcp	10	1769	2	2	4	4	5
+iot23/7-1	C&C-HeartBeat	src_new_flows_tcp	60	302	10	12	13	15	15
+iot23/7-1	C&C-HeartBeat	src_new_flows_tcp	600	34	102	107	109	109	109
+iot23/7-1	C&C-HeartBeat	src_new_flows_tcp	3600	8	355	629	629	629	629
+iot23/7-1	C&C-HeartBeat	src_port_syn_pkts	1	3080	1	3	3	3	3
+iot23/7-1	C&C-HeartBeat	src_port_syn_pkts	10	1769	3	4	5	6	7
+iot23/7-1	C&C-HeartBeat	src_port_syn_pkts	60	302	15	19	23	23	23
+iot23/7-1	C&C-HeartBeat	src_port_syn_pkts	600	34	149	166	177	177	177
+iot23/7-1	C&C-HeartBeat	src_port_syn_pkts	3600	8	569	937	937	937	937
+iot23/7-1	C&C-HeartBeat	src_ports	1	3080	1	1	1	1	1
+iot23/7-1	C&C-HeartBeat	src_ports	10	1769	1	1	1	1	1
+iot23/7-1	C&C-HeartBeat	src_ports	60	302	1	1	1	1	1
+iot23/7-1	C&C-HeartBeat	src_ports	600	34	1	1	1	1	1
+iot23/7-1	C&C-HeartBeat	src_ports	3600	8	1	1	1	1	1
+iot23/7-1	C&C-HeartBeat	src_unanswered_n	1	3080	1	1	1	1	1
+iot23/7-1	C&C-HeartBeat	src_unanswered_n	10	1769	2	2	4	4	5
+iot23/7-1	C&C-HeartBeat	src_unanswered_n	60	302	10	12	13	15	15
+iot23/7-1	C&C-HeartBeat	src_unanswered_n	600	34	102	107	109	109	109
+iot23/7-1	C&C-HeartBeat	src_unanswered_n	3600	8	355	629	629	629	629
+iot23/7-1	C&C-HeartBeat	src_unanswered_ratio(>=10 flows)	60	225	1.0	1.0	1.0	1.0	1.0
+iot23/7-1	C&C-HeartBeat	src_unanswered_ratio(>=10 flows)	600	33	1.0	1.0	1.0	1.0	1.0
+iot23/7-1	C&C-HeartBeat	src_unanswered_ratio(>=10 flows)	3600	8	1.0	1.0	1.0	1.0	1.0
+iot23/7-1	C&C-HeartBeat	svc_flows	1	3080	1	1	1	1	1
+iot23/7-1	C&C-HeartBeat	svc_flows	10	1769	2	2	4	4	5
+iot23/7-1	C&C-HeartBeat	svc_flows	60	302	10	12	13	15	15
+iot23/7-1	C&C-HeartBeat	svc_flows	600	34	102	107	109	109	109
+iot23/7-1	C&C-HeartBeat	svc_flows	3600	8	355	629	629	629	629
+iot23/7-1	C&C-HeartBeat	svc_unanswered	1	3080	1	1	1	1	1
+iot23/7-1	C&C-HeartBeat	svc_unanswered	10	1769	2	2	4	4	5
+iot23/7-1	C&C-HeartBeat	svc_unanswered	60	302	10	12	13	15	15
+iot23/7-1	C&C-HeartBeat	svc_unanswered	600	34	102	107	109	109	109
+iot23/7-1	C&C-HeartBeat	svc_unanswered	3600	8	355	629	629	629	629
+iot23/7-1	DDoS	dst_flows	1	42	929	1377	1449	1449	1449
+iot23/7-1	DDoS	dst_flows	10	5	8925	11258	11258	11258	11258
+iot23/7-1	DDoS	dst_flows	60	1	39584	39584	39584	39584	39584
+iot23/7-1	DDoS	dst_pkts_all	1	42	1509	1548	1582	1582	1582
+iot23/7-1	DDoS	dst_pkts_all	10	5	15156	15193	15193	15193	15193
+iot23/7-1	DDoS	dst_pkts_all	60	1	60770	60770	60770	60770	60770
+iot23/7-1	DDoS	dst_pkts_udp	1	42	1509	1548	1582	1582	1582
+iot23/7-1	DDoS	dst_pkts_udp	10	5	15156	15193	15193	15193	15193
+iot23/7-1	DDoS	dst_pkts_udp	60	1	60770	60770	60770	60770	60770
+iot23/7-1	DDoS	src_hosts_udp	1	42	1	1	1	1	1
+iot23/7-1	DDoS	src_hosts_udp	10	5	1	1	1	1	1
+iot23/7-1	DDoS	src_hosts_udp	60	1	1	1	1	1	1
+iot23/7-1	DDoS	src_new_flows_udp	1	42	929	1377	1449	1449	1449
+iot23/7-1	DDoS	src_new_flows_udp	10	5	8925	11258	11258	11258	11258
+iot23/7-1	DDoS	src_new_flows_udp	60	1	39584	39584	39584	39584	39584
+iot23/7-1	DDoS	src_ports	1	42	1	1	1	1	1
+iot23/7-1	DDoS	src_ports	10	5	1	1	1	1	1
+iot23/7-1	DDoS	src_ports	60	1	1	1	1	1	1
+iot23/7-1	DDoS	svc_flows	1	42	929	1377	1449	1449	1449
+iot23/7-1	DDoS	svc_flows	10	5	8925	11258	11258	11258	11258
+iot23/7-1	DDoS	svc_flows	60	1	39584	39584	39584	39584	39584
+iot23/7-1	Okiru	dst_flows	1	3953186	1	1	1	1	2
+iot23/7-1	Okiru	dst_flows	10	3953100	1	1	1	1	3
+iot23/7-1	Okiru	dst_flows	60	3953089	1	1	1	1	3
+iot23/7-1	Okiru	src_hosts_tcp	1	25637	160	160	160	161	161
+iot23/7-1	Okiru	src_hosts_tcp	10	2570	1600	1600	1600	1601	1601
+iot23/7-1	Okiru	src_hosts_tcp	60	429	9280	9280	9280	9363	9363
+iot23/7-1	Okiru	src_new_flows_tcp	1	25637	160	160	160	161	161
+iot23/7-1	Okiru	src_new_flows_tcp	10	2570	1600	1600	1601	1601	1602
+iot23/7-1	Okiru	src_new_flows_tcp	60	429	9280	9281	9282	9364	9364
+iot23/7-1	Okiru	src_port_syn_pkts	1	25637	160	160	160	163	163
+iot23/7-1	Okiru	src_port_syn_pkts	10	2570	1600	1600	1603	1603	1604
+iot23/7-1	Okiru	src_port_syn_pkts	60	429	9280	9283	9286	9366	9366
+iot23/7-1	Okiru	src_ports	1	3953186	1	1	1	1	1
+iot23/7-1	Okiru	src_ports	10	3953100	1	1	1	1	1
+iot23/7-1	Okiru	src_ports	60	3953089	1	1	1	1	1
+iot23/7-1	Okiru	src_unanswered_n	1	25637	160	160	160	161	161
+iot23/7-1	Okiru	src_unanswered_n	10	2570	1600	1600	1600	1601	1601
+iot23/7-1	Okiru	src_unanswered_n	60	429	9280	9280	9280	9363	9363
+iot23/7-1	Okiru	src_unanswered_ratio(>=10 flows)	1	25514	1.0	1.0	1.0	1.0	1.0
+iot23/7-1	Okiru	src_unanswered_ratio(>=10 flows)	10	2570	1.0	1.0	1.0	1.0	1.0
+iot23/7-1	Okiru	src_unanswered_ratio(>=10 flows)	60	429	1.0	1.0	1.0	1.0	1.0
+iot23/7-1	Okiru	svc_flows	1	3953186	1	1	1	1	2
+iot23/7-1	Okiru	svc_flows	10	3953100	1	1	1	1	3
+iot23/7-1	Okiru	svc_flows	60	3953089	1	1	1	1	3
+iot23/7-1	Okiru	svc_unanswered	1	3953087	1	1	1	1	1
+iot23/7-1	Okiru	svc_unanswered	10	3953086	1	1	1	1	2
+iot23/7-1	Okiru	svc_unanswered	60	3953080	1	1	1	1	2
+iot23/7-1	all SYN	src_syn_no_option	1	19431	160	160	160	160	160
+iot23/7-1	all SYN	src_syn_no_option	10	1948	1600	1600	1600	1600	1600
+iot23/7-1	all SYN	src_syn_no_option	60	325	9280	9280	9280	9363	9363
+iot23/7-1	all SYN	src_syn_pkts	1	19440	160	161	161	162	162
+iot23/7-1	all SYN	src_syn_pkts	10	1951	1600	1604	1605	1608	1608
+iot23/7-1	all SYN	src_syn_pkts	60	326	9283	9299	9304	9382	9382
+iot23/7-1	benign:infected-scenarios	dst_flows	1	4097	1	1	1	2	2
+iot23/7-1	benign:infected-scenarios	dst_flows	10	3786	1	1	3	3	5
+iot23/7-1	benign:infected-scenarios	dst_flows	60	2809	1	3	6	8	8
+iot23/7-1	benign:infected-scenarios	dst_flows	600	498	7	19	33	41	41
+iot23/7-1	benign:infected-scenarios	dst_flows	3600	117	22	98	152	174	174
+iot23/7-1	benign:infected-scenarios	src_hosts_tcp	1	3	1	1	1	1	1
+iot23/7-1	benign:infected-scenarios	src_hosts_tcp	10	3	1	1	1	1	1
+iot23/7-1	benign:infected-scenarios	src_hosts_tcp	60	3	1	1	1	1	1
+iot23/7-1	benign:infected-scenarios	src_hosts_tcp	600	1	1	1	1	1	1
+iot23/7-1	benign:infected-scenarios	src_hosts_tcp	3600	1	1	1	1	1	1
+iot23/7-1	benign:infected-scenarios	src_hosts_udp	1	1491	1	1	2	3	4
+iot23/7-1	benign:infected-scenarios	src_hosts_udp	10	1058	1	2	4	6	10
+iot23/7-1	benign:infected-scenarios	src_hosts_udp	60	428	4	7	8	10	10
+iot23/7-1	benign:infected-scenarios	src_hosts_udp	600	47	6	7	10	10	10
+iot23/7-1	benign:infected-scenarios	src_hosts_udp	3600	11	6	7	10	10	10
+iot23/7-1	benign:infected-scenarios	src_new_flows_icmp	1	2	1	1	1	1	1
+iot23/7-1	benign:infected-scenarios	src_new_flows_icmp	10	2	1	1	1	1	1
+iot23/7-1	benign:infected-scenarios	src_new_flows_icmp	60	2	1	1	1	1	1
+iot23/7-1	benign:infected-scenarios	src_new_flows_icmp	600	2	1	1	1	1	1
+iot23/7-1	benign:infected-scenarios	src_new_flows_icmp	3600	2	1	1	1	1	1
+iot23/7-1	benign:infected-scenarios	src_new_flows_tcp	1	3	1	1	1	1	1
+iot23/7-1	benign:infected-scenarios	src_new_flows_tcp	10	3	1	1	1	1	1
+iot23/7-1	benign:infected-scenarios	src_new_flows_tcp	60	3	1	1	1	1	1
+iot23/7-1	benign:infected-scenarios	src_new_flows_tcp	600	1	3	3	3	3	3
+iot23/7-1	benign:infected-scenarios	src_new_flows_tcp	3600	1	3	3	3	3	3
+iot23/7-1	benign:infected-scenarios	src_new_flows_udp	1	1487	1	1	2	3	6
+iot23/7-1	benign:infected-scenarios	src_new_flows_udp	10	1055	1	2	4	6	15
+iot23/7-1	benign:infected-scenarios	src_new_flows_udp	60	424	4	7	8	17	17
+iot23/7-1	benign:infected-scenarios	src_new_flows_udp	600	44	33	63	65	65	65
+iot23/7-1	benign:infected-scenarios	src_new_flows_udp	3600	8	182	330	330	330	330
+iot23/7-1	benign:infected-scenarios	src_port_syn_pkts	1	3	1	1	1	1	1
+iot23/7-1	benign:infected-scenarios	src_port_syn_pkts	10	3	1	1	1	1	1
+iot23/7-1	benign:infected-scenarios	src_port_syn_pkts	60	3	1	1	1	1	1
+iot23/7-1	benign:infected-scenarios	src_port_syn_pkts	600	1	3	3	3	3	3
+iot23/7-1	benign:infected-scenarios	src_port_syn_pkts	3600	1	3	3	3	3	3
+iot23/7-1	benign:infected-scenarios	src_ports	1	1582	1	1	1	1	1
+iot23/7-1	benign:infected-scenarios	src_ports	10	1579	1	1	1	1	1
+iot23/7-1	benign:infected-scenarios	src_ports	60	1578	1	1	1	1	2
+iot23/7-1	benign:infected-scenarios	src_ports	600	278	1	1	1	2	2
+iot23/7-1	benign:infected-scenarios	src_ports	3600	59	1	1	2	2	2
+iot23/7-1	benign:infected-scenarios	src_unanswered_n	1	3	0	0	0	0	0
+iot23/7-1	benign:infected-scenarios	src_unanswered_n	10	3	0	0	0	0	0
+iot23/7-1	benign:infected-scenarios	src_unanswered_n	60	3	0	0	0	0	0
+iot23/7-1	benign:infected-scenarios	src_unanswered_n	600	1	0	0	0	0	0
+iot23/7-1	benign:infected-scenarios	src_unanswered_n	3600	1	0	0	0	0	0
+iot23/7-1	benign:infected-scenarios	svc_flows	1	1584	1	1	1	1	2
+iot23/7-1	benign:infected-scenarios	svc_flows	10	1581	1	1	1	1	5
+iot23/7-1	benign:infected-scenarios	svc_flows	60	1581	1	1	1	1	5
+iot23/7-1	benign:infected-scenarios	svc_flows	600	281	5	9	10	10	10
+iot23/7-1	benign:infected-scenarios	svc_flows	3600	62	23	53	55	55	55
+iot23/8-1	C&C	dst_flows	1	8222	1	1	1	1	1
+iot23/8-1	C&C	dst_flows	10	7322	1	2	2	2	2
+iot23/8-1	C&C	dst_flows	60	2743	3	4	4	4	4
+iot23/8-1	C&C	dst_flows	600	276	30	32	32	32	32
+iot23/8-1	C&C	dst_flows	3600	48	180	180	180	180	180
+iot23/8-1	C&C	src_hosts_tcp	1	8222	1	1	1	1	1
+iot23/8-1	C&C	src_hosts_tcp	10	6583	1	2	2	2	2
+iot23/8-1	C&C	src_hosts_tcp	60	1372	2	2	2	2	2
+iot23/8-1	C&C	src_hosts_tcp	600	138	2	2	2	2	2
+iot23/8-1	C&C	src_hosts_tcp	3600	24	2	2	2	2	2
+iot23/8-1	C&C	src_new_flows_tcp	1	8222	1	1	1	1	1
+iot23/8-1	C&C	src_new_flows_tcp	10	6583	1	2	2	3	3
+iot23/8-1	C&C	src_new_flows_tcp	60	1372	6	7	7	7	7
+iot23/8-1	C&C	src_new_flows_tcp	600	138	60	61	61	61	61
+iot23/8-1	C&C	src_new_flows_tcp	3600	24	360	360	360	360	360
+iot23/8-1	C&C	src_port_syn_pkts	1	8222	1	3	3	3	3
+iot23/8-1	C&C	src_port_syn_pkts	10	6583	1	4	4	5	5
+iot23/8-1	C&C	src_port_syn_pkts	60	1372	9	11	11	11	11
+iot23/8-1	C&C	src_port_syn_pkts	600	138	90	91	93	93	93
+iot23/8-1	C&C	src_port_syn_pkts	3600	24	540	540	540	540	540
+iot23/8-1	C&C	src_ports	1	8222	1	1	1	1	1
+iot23/8-1	C&C	src_ports	10	7322	1	1	1	1	1
+iot23/8-1	C&C	src_ports	60	2743	1	1	1	1	1
+iot23/8-1	C&C	src_ports	600	276	1	1	1	1	1
+iot23/8-1	C&C	src_ports	3600	48	1	1	1	1	1
+iot23/8-1	C&C	src_unanswered_n	1	8222	1	1	1	1	1
+iot23/8-1	C&C	src_unanswered_n	10	6583	1	2	2	3	3
+iot23/8-1	C&C	src_unanswered_n	60	1372	6	7	7	7	7
+iot23/8-1	C&C	src_unanswered_n	600	138	60	61	61	61	61
+iot23/8-1	C&C	src_unanswered_n	3600	24	360	360	360	360	360
+iot23/8-1	C&C	src_unanswered_ratio(>=10 flows)	600	138	1.0	1.0	1.0	1.0	1.0
+iot23/8-1	C&C	src_unanswered_ratio(>=10 flows)	3600	24	1.0	1.0	1.0	1.0	1.0
+iot23/8-1	C&C	svc_flows	1	8222	1	1	1	1	1
+iot23/8-1	C&C	svc_flows	10	7322	1	2	2	2	2
+iot23/8-1	C&C	svc_flows	60	2743	3	4	4	4	4
+iot23/8-1	C&C	svc_flows	600	276	30	32	32	32	32
+iot23/8-1	C&C	svc_flows	3600	48	180	180	180	180	180
+iot23/8-1	C&C	svc_unanswered	1	8222	1	1	1	1	1
+iot23/8-1	C&C	svc_unanswered	10	7322	1	2	2	2	2
+iot23/8-1	C&C	svc_unanswered	60	2743	3	4	4	4	4
+iot23/8-1	C&C	svc_unanswered	600	276	30	32	32	32	32
+iot23/8-1	C&C	svc_unanswered	3600	48	180	180	180	180	180
+iot23/8-1	all SYN	src_syn_pkts	1	12334	1	1	1	1	1
+iot23/8-1	all SYN	src_syn_pkts	10	6583	1	4	4	5	5
+iot23/8-1	all SYN	src_syn_pkts	60	1372	9	11	11	11	11
+iot23/8-1	benign:infected-scenarios	dst_flows	1	2181	1	1	1	1	1
+iot23/8-1	benign:infected-scenarios	dst_flows	10	2181	1	1	1	1	1
+iot23/8-1	benign:infected-scenarios	dst_flows	60	2181	1	1	1	1	1
+iot23/8-1	benign:infected-scenarios	dst_flows	600	687	1	9	10	10	10
+iot23/8-1	benign:infected-scenarios	dst_flows	3600	152	6	55	55	55	55
+iot23/8-1	benign:infected-scenarios	src_hosts_tcp	1	2	1	1	1	1	1
+iot23/8-1	benign:infected-scenarios	src_hosts_tcp	10	2	1	1	1	1	1
+iot23/8-1	benign:infected-scenarios	src_hosts_tcp	60	2	1	1	1	1	1
+iot23/8-1	benign:infected-scenarios	src_hosts_tcp	600	2	1	1	1	1	1
+iot23/8-1	benign:infected-scenarios	src_hosts_tcp	3600	2	1	1	1	1	1
+iot23/8-1	benign:infected-scenarios	src_hosts_udp	1	2159	1	1	1	2	2
+iot23/8-1	benign:infected-scenarios	src_hosts_udp	10	1980	1	1	2	3	3
+iot23/8-1	benign:infected-scenarios	src_hosts_udp	60	1372	1	3	4	4	5
+iot23/8-1	benign:infected-scenarios	src_hosts_udp	600	145	5	6	6	6	6
+iot23/8-1	benign:infected-scenarios	src_hosts_udp	3600	25	6	6	6	6	6
+iot23/8-1	benign:infected-scenarios	src_new_flows_tcp	1	2	1	1	1	1	1
+iot23/8-1	benign:infected-scenarios	src_new_flows_tcp	10	2	1	1	1	1	1
+iot23/8-1	benign:infected-scenarios	src_new_flows_tcp	60	2	1	1	1	1	1
+iot23/8-1	benign:infected-scenarios	src_new_flows_tcp	600	2	1	1	1	1	1
+iot23/8-1	benign:infected-scenarios	src_new_flows_tcp	3600	2	1	1	1	1	1
+iot23/8-1	benign:infected-scenarios	src_new_flows_udp	1	2159	1	1	1	2	2
+iot23/8-1	benign:infected-scenarios	src_new_flows_udp	10	1980	1	1	2	3	3
+iot23/8-1	benign:infected-scenarios	src_new_flows_udp	60	1372	1	3	4	4	5
+iot23/8-1	benign:infected-scenarios	src_new_flows_udp	600	145	14	24	29	29	29
+iot23/8-1	benign:infected-scenarios	src_new_flows_udp	3600	25	81	117	135	135	135
+iot23/8-1	benign:infected-scenarios	src_port_syn_pkts	1	2	1	1	1	1	1
+iot23/8-1	benign:infected-scenarios	src_port_syn_pkts	10	2	1	1	1	1	1
+iot23/8-1	benign:infected-scenarios	src_port_syn_pkts	60	2	1	1	1	1	1
+iot23/8-1	benign:infected-scenarios	src_port_syn_pkts	600	2	1	1	1	1	1
+iot23/8-1	benign:infected-scenarios	src_port_syn_pkts	3600	2	1	1	1	1	1
+iot23/8-1	benign:infected-scenarios	src_ports	1	2181	1	1	1	1	1
+iot23/8-1	benign:infected-scenarios	src_ports	10	2181	1	1	1	1	1
+iot23/8-1	benign:infected-scenarios	src_ports	60	2181	1	1	1	1	1
+iot23/8-1	benign:infected-scenarios	src_ports	600	687	1	1	1	1	1
+iot23/8-1	benign:infected-scenarios	src_ports	3600	152	1	1	1	1	1
+iot23/8-1	benign:infected-scenarios	src_unanswered_n	1	2	0	0	0	0	0
+iot23/8-1	benign:infected-scenarios	src_unanswered_n	10	2	0	0	0	0	0
+iot23/8-1	benign:infected-scenarios	src_unanswered_n	60	2	0	0	0	0	0
+iot23/8-1	benign:infected-scenarios	src_unanswered_n	600	2	0	0	0	0	0
+iot23/8-1	benign:infected-scenarios	src_unanswered_n	3600	2	0	0	0	0	0
+iot23/8-1	benign:infected-scenarios	svc_flows	1	2181	1	1	1	1	1
+iot23/8-1	benign:infected-scenarios	svc_flows	10	2181	1	1	1	1	1
+iot23/8-1	benign:infected-scenarios	svc_flows	60	2181	1	1	1	1	1
+iot23/8-1	benign:infected-scenarios	svc_flows	600	687	1	9	10	10	10
+iot23/8-1	benign:infected-scenarios	svc_flows	3600	152	6	55	55	55	55
+iot23/H4-1	benign:devices	dst_flows	1	375	1	1	4	6	6
+iot23/H4-1	benign:devices	dst_flows	10	360	1	1	5	11	11
+iot23/H4-1	benign:devices	dst_flows	60	337	1	1	6	14	14
+iot23/H4-1	benign:devices	dst_flows	600	334	1	1	6	14	14
+iot23/H4-1	benign:devices	dst_flows	3600	197	1	8	16	17	17
+iot23/H4-1	benign:devices	dst_pkts_ack	1	4849	1	1	3	7	14
+iot23/H4-1	benign:devices	dst_pkts_ack	10	4813	1	1	3	11	17
+iot23/H4-1	benign:devices	dst_pkts_ack	60	2768	2	2	5	13	23
+iot23/H4-1	benign:devices	dst_pkts_all	1	7931	1	6	6	13	26
+iot23/H4-1	benign:devices	dst_pkts_all	10	7485	1	6	6	14	38
+iot23/H4-1	benign:devices	dst_pkts_all	60	4464	3	6	12	24	49
+iot23/H4-1	benign:devices	dst_pkts_finack	1	264	1	1	3	4	4
+iot23/H4-1	benign:devices	dst_pkts_finack	10	249	1	1	3	6	6
+iot23/H4-1	benign:devices	dst_pkts_finack	60	225	1	3	4	8	8
+iot23/H4-1	benign:devices	dst_pkts_pshack	1	1411	1	1	2	5	6
+iot23/H4-1	benign:devices	dst_pkts_pshack	10	1367	1	1	3	5	9
+iot23/H4-1	benign:devices	dst_pkts_pshack	60	1365	1	1	3	5	10
+iot23/H4-1	benign:devices	dst_pkts_rst	1	1	1	1	1	1	1
+iot23/H4-1	benign:devices	dst_pkts_rst	10	1	1	1	1	1	1
+iot23/H4-1	benign:devices	dst_pkts_rst	60	1	1	1	1	1	1
+iot23/H4-1	benign:devices	dst_pkts_syn	1	140	1	1	2	4	4
+iot23/H4-1	benign:devices	dst_pkts_syn	10	137	1	1	3	5	5
+iot23/H4-1	benign:devices	dst_pkts_syn	60	136	1	1	3	5	5
+iot23/H4-1	benign:devices	dst_pkts_synack	1	119	1	2	3	4	4
+iot23/H4-1	benign:devices	dst_pkts_synack	10	111	2	2	4	6	6
+iot23/H4-1	benign:devices	dst_pkts_synack	60	89	2	4	8	8	8
+iot23/H4-1	benign:devices	dst_pkts_udp	1	2342	5	6	6	6	6
+iot23/H4-1	benign:devices	dst_pkts_udp	10	1982	6	6	6	11	11
+iot23/H4-1	benign:devices	dst_pkts_udp	60	1696	6	12	12	14	14
+iot23/H4-1	benign:devices	src_hosts_tcp	1	122	1	2	2	2	2
+iot23/H4-1	benign:devices	src_hosts_tcp	10	111	1	2	3	5	5
+iot23/H4-1	benign:devices	src_hosts_tcp	60	110	1	2	3	5	5
+iot23/H4-1	benign:devices	src_hosts_tcp	600	110	1	2	3	5	5
+iot23/H4-1	benign:devices	src_hosts_tcp	3600	43	2	3	5	5	5
+iot23/H4-1	benign:devices	src_hosts_udp	1	237	1	1	1	1	1
+iot23/H4-1	benign:devices	src_hosts_udp	10	223	1	1	1	1	1
+iot23/H4-1	benign:devices	src_hosts_udp	60	199	1	1	2	2	2
+iot23/H4-1	benign:devices	src_hosts_udp	600	156	1	2	3	4	4
+iot23/H4-1	benign:devices	src_hosts_udp	3600	49	1	4	4	4	4
+iot23/H4-1	benign:devices	src_new_flows_tcp	1	122	1	2	3	3	3
+iot23/H4-1	benign:devices	src_new_flows_tcp	10	111	1	2	4	6	6
+iot23/H4-1	benign:devices	src_new_flows_tcp	60	89	1	3	8	8	8
+iot23/H4-1	benign:devices	src_new_flows_tcp	600	87	1	3	8	8	8
+iot23/H4-1	benign:devices	src_new_flows_tcp	3600	22	6	8	11	11	11
+iot23/H4-1	benign:devices	src_new_flows_udp	1	237	1	2	4	6	6
+iot23/H4-1	benign:devices	src_new_flows_udp	10	221	1	2	5	11	11
+iot23/H4-1	benign:devices	src_new_flows_udp	60	191	1	5	8	14	14
+iot23/H4-1	benign:devices	src_new_flows_udp	600	109	2	6	9	15	15
+iot23/H4-1	benign:devices	src_new_flows_udp	3600	22	12	18	22	22	22
+iot23/H4-1	benign:devices	src_port_syn_pkts	1	122	1	2	3	3	3
+iot23/H4-1	benign:devices	src_port_syn_pkts	10	111	1	2	4	6	6
+iot23/H4-1	benign:devices	src_port_syn_pkts	60	110	1	2	4	7	7
+iot23/H4-1	benign:devices	src_port_syn_pkts	600	110	1	2	4	7	7
+iot23/H4-1	benign:devices	src_port_syn_pkts	3600	43	4	4	7	7	7
+iot23/H4-1	benign:devices	src_ports	1	375	1	1	1	1	1
+iot23/H4-1	benign:devices	src_ports	10	360	1	1	1	1	1
+iot23/H4-1	benign:devices	src_ports	60	337	1	1	1	1	1
+iot23/H4-1	benign:devices	src_ports	600	332	1	1	1	2	2
+iot23/H4-1	benign:devices	src_ports	3600	195	1	1	2	2	2
+iot23/H4-1	benign:devices	src_syn_pkts	1	124	1	2	3	4	4
+iot23/H4-1	benign:devices	src_syn_pkts	10	111	1	2	5	6	6
+iot23/H4-1	benign:devices	src_syn_pkts	60	89	1	3	8	8	8
+iot23/H4-1	benign:devices	src_unanswered_n	1	122	0	0	0	0	0
+iot23/H4-1	benign:devices	src_unanswered_n	10	111	0	0	0	0	0
+iot23/H4-1	benign:devices	src_unanswered_n	60	89	0	0	0	0	0
+iot23/H4-1	benign:devices	src_unanswered_n	600	87	0	0	0	0	0
+iot23/H4-1	benign:devices	src_unanswered_n	3600	22	0	0	0	0	0
+iot23/H4-1	benign:devices	src_unanswered_ratio(>=10 flows)	3600	2	0.0	0.0	0.0	0.0	0.0
+iot23/H4-1	benign:devices	svc_flows	1	375	1	1	4	6	6
+iot23/H4-1	benign:devices	svc_flows	10	360	1	1	5	11	11
+iot23/H4-1	benign:devices	svc_flows	60	337	1	1	6	14	14
+iot23/H4-1	benign:devices	svc_flows	600	334	1	1	6	14	14
+iot23/H4-1	benign:devices	svc_flows	3600	197	1	8	16	17	17
+iot23/H4-1	benign:devices(pcap flows)	dst_flows	1	382	1	1	4	6	6
+iot23/H4-1	benign:devices(pcap flows)	dst_flows	10	367	1	1	5	11	11
+iot23/H4-1	benign:devices(pcap flows)	dst_flows	60	344	1	1	6	14	14
+iot23/H4-1	benign:devices(pcap flows)	dst_flows	600	338	1	1	6	14	14
+iot23/H4-1	benign:devices(pcap flows)	dst_flows	3600	197	1	8	16	17	17
+iot23/H4-1	benign:devices(pcap flows)	src_hosts_tcp	1	122	1	2	2	2	2
+iot23/H4-1	benign:devices(pcap flows)	src_hosts_tcp	10	111	1	2	3	5	5
+iot23/H4-1	benign:devices(pcap flows)	src_hosts_tcp	60	110	1	2	3	5	5
+iot23/H4-1	benign:devices(pcap flows)	src_hosts_tcp	600	110	1	2	3	5	5
+iot23/H4-1	benign:devices(pcap flows)	src_hosts_tcp	3600	43	2	3	5	5	5
+iot23/H4-1	benign:devices(pcap flows)	src_hosts_udp	1	244	1	1	1	1	1
+iot23/H4-1	benign:devices(pcap flows)	src_hosts_udp	10	230	1	1	1	1	1
+iot23/H4-1	benign:devices(pcap flows)	src_hosts_udp	60	206	1	1	1	2	2
+iot23/H4-1	benign:devices(pcap flows)	src_hosts_udp	600	160	1	2	3	4	4
+iot23/H4-1	benign:devices(pcap flows)	src_hosts_udp	3600	49	1	4	4	4	4
+iot23/H4-1	benign:devices(pcap flows)	src_new_flows_tcp	1	122	1	2	3	3	3
+iot23/H4-1	benign:devices(pcap flows)	src_new_flows_tcp	10	111	1	2	4	6	6
+iot23/H4-1	benign:devices(pcap flows)	src_new_flows_tcp	60	89	1	3	8	8	8
+iot23/H4-1	benign:devices(pcap flows)	src_new_flows_tcp	600	87	1	3	8	8	8
+iot23/H4-1	benign:devices(pcap flows)	src_new_flows_tcp	3600	22	6	8	11	11	11
+iot23/H4-1	benign:devices(pcap flows)	src_new_flows_udp	1	244	1	2	4	6	6
+iot23/H4-1	benign:devices(pcap flows)	src_new_flows_udp	10	228	1	2	5	11	11
+iot23/H4-1	benign:devices(pcap flows)	src_new_flows_udp	60	197	1	5	8	14	14
+iot23/H4-1	benign:devices(pcap flows)	src_new_flows_udp	600	111	2	5	9	15	15
+iot23/H4-1	benign:devices(pcap flows)	src_new_flows_udp	3600	22	12	20	22	22	22
+iot23/H4-1	benign:devices(pcap flows)	src_port_syn_pkts	1	122	1	2	3	3	3
+iot23/H4-1	benign:devices(pcap flows)	src_port_syn_pkts	10	111	1	2	4	6	6
+iot23/H4-1	benign:devices(pcap flows)	src_port_syn_pkts	60	110	1	2	4	7	7
+iot23/H4-1	benign:devices(pcap flows)	src_port_syn_pkts	600	110	1	2	4	7	7
+iot23/H4-1	benign:devices(pcap flows)	src_port_syn_pkts	3600	43	4	4	7	7	7
+iot23/H4-1	benign:devices(pcap flows)	src_ports	1	382	1	1	1	1	1
+iot23/H4-1	benign:devices(pcap flows)	src_ports	10	367	1	1	1	1	1
+iot23/H4-1	benign:devices(pcap flows)	src_ports	60	344	1	1	1	1	1
+iot23/H4-1	benign:devices(pcap flows)	src_ports	600	336	1	1	1	2	2
+iot23/H4-1	benign:devices(pcap flows)	src_ports	3600	195	1	1	2	2	2
+iot23/H4-1	benign:devices(pcap flows)	svc_flows	1	382	1	1	4	6	6
+iot23/H4-1	benign:devices(pcap flows)	svc_flows	10	367	1	1	5	11	11
+iot23/H4-1	benign:devices(pcap flows)	svc_flows	60	344	1	1	6	14	14
+iot23/H4-1	benign:devices(pcap flows)	svc_flows	600	338	1	1	6	14	14
+iot23/H4-1	benign:devices(pcap flows)	svc_flows	3600	197	1	8	16	17	17
+iot23/Somfy-01	benign:devices	dst_flows	1	126	1	1	2	3	3
+iot23/Somfy-01	benign:devices	dst_flows	10	114	1	2	2	3	3
+iot23/Somfy-01	benign:devices	dst_flows	60	99	1	2	4	4	4
+iot23/Somfy-01	benign:devices	dst_flows	600	55	2	6	10	10	10
+iot23/Somfy-01	benign:devices	dst_flows	3600	18	5	25	27	27	27
+iot23/Somfy-01	benign:devices	dst_pkts_ack	1	954	2	4	6	8	8
+iot23/Somfy-01	benign:devices	dst_pkts_ack	10	842	2	6	12	14	14
+iot23/Somfy-01	benign:devices	dst_pkts_ack	60	152	16	24	26	34	34
+iot23/Somfy-01	benign:devices	dst_pkts_all	1	1713	4	6	12	14	21
+iot23/Somfy-01	benign:devices	dst_pkts_all	10	1094	6	12	18	20	24
+iot23/Somfy-01	benign:devices	dst_pkts_all	60	212	36	42	48	65	65
+iot23/Somfy-01	benign:devices	dst_pkts_finack	1	9	2	2	2	2	2
+iot23/Somfy-01	benign:devices	dst_pkts_finack	10	9	2	2	2	2	2
+iot23/Somfy-01	benign:devices	dst_pkts_finack	60	7	2	6	6	6	6
+iot23/Somfy-01	benign:devices	dst_pkts_icmp	1	2	2	2	2	2	2
+iot23/Somfy-01	benign:devices	dst_pkts_icmp	10	2	2	2	2	2	2
+iot23/Somfy-01	benign:devices	dst_pkts_icmp	60	2	2	2	2	2	2
+iot23/Somfy-01	benign:devices	dst_pkts_pshack	1	940	4	4	8	10	10
+iot23/Somfy-01	benign:devices	dst_pkts_pshack	10	841	4	6	12	14	14
+iot23/Somfy-01	benign:devices	dst_pkts_pshack	60	152	20	30	32	42	42
+iot23/Somfy-01	benign:devices	dst_pkts_syn	1	1	2	2	2	2	2
+iot23/Somfy-01	benign:devices	dst_pkts_syn	10	1	2	2	2	2	2
+iot23/Somfy-01	benign:devices	dst_pkts_syn	60	1	2	2	2	2	2
+iot23/Somfy-01	benign:devices	dst_pkts_synack	1	1	2	2	2	2	2
+iot23/Somfy-01	benign:devices	dst_pkts_synack	10	1	2	2	2	2	2
+iot23/Somfy-01	benign:devices	dst_pkts_synack	60	1	2	2	2	2	2
+iot23/Somfy-01	benign:devices	dst_pkts_udp	1	256	1	1	6	21	21
+iot23/Somfy-01	benign:devices	dst_pkts_udp	10	177	1	2	12	24	24
+iot23/Somfy-01	benign:devices	dst_pkts_udp	60	51	7	8	28	28	28
+iot23/Somfy-01	benign:devices	src_hosts_tcp	1	9	1	1	1	1	1
+iot23/Somfy-01	benign:devices	src_hosts_tcp	10	9	1	1	1	1	1
+iot23/Somfy-01	benign:devices	src_hosts_tcp	60	7	1	1	1	1	1
+iot23/Somfy-01	benign:devices	src_hosts_tcp	600	2	1	1	1	1	1
+iot23/Somfy-01	benign:devices	src_hosts_tcp	3600	1	1	1	1	1	1
+iot23/Somfy-01	benign:devices	src_hosts_udp	1	5	1	1	1	1	1
+iot23/Somfy-01	benign:devices	src_hosts_udp	10	5	1	1	1	1	1
+iot23/Somfy-01	benign:devices	src_hosts_udp	60	5	1	1	1	1	1
+iot23/Somfy-01	benign:devices	src_hosts_udp	600	5	1	1	1	1	1
+iot23/Somfy-01	benign:devices	src_hosts_udp	3600	5	1	1	1	1	1
+iot23/Somfy-01	benign:devices	src_new_flows_icmp	1	1	1	1	1	1	1
+iot23/Somfy-01	benign:devices	src_new_flows_icmp	10	1	1	1	1	1	1
+iot23/Somfy-01	benign:devices	src_new_flows_icmp	60	1	1	1	1	1	1
+iot23/Somfy-01	benign:devices	src_new_flows_icmp	600	1	1	1	1	1	1
+iot23/Somfy-01	benign:devices	src_new_flows_icmp	3600	1	1	1	1	1	1
+iot23/Somfy-01	benign:devices	src_new_flows_tcp	1	9	1	1	1	1	1
+iot23/Somfy-01	benign:devices	src_new_flows_tcp	10	9	1	1	1	1	1
+iot23/Somfy-01	benign:devices	src_new_flows_tcp	60	7	1	3	3	3	3
+iot23/Somfy-01	benign:devices	src_new_flows_tcp	600	2	3	6	6	6	6
+iot23/Somfy-01	benign:devices	src_new_flows_tcp	3600	1	9	9	9	9	9
+iot23/Somfy-01	benign:devices	src_new_flows_udp	1	3	2	2	2	2	2
+iot23/Somfy-01	benign:devices	src_new_flows_udp	10	2	2	3	3	3	3
+iot23/Somfy-01	benign:devices	src_new_flows_udp	60	2	2	3	3	3	3
+iot23/Somfy-01	benign:devices	src_new_flows_udp	600	2	2	3	3	3	3
+iot23/Somfy-01	benign:devices	src_new_flows_udp	3600	2	2	3	3	3	3
+iot23/Somfy-01	benign:devices	src_port_syn_pkts	1	9	1	1	1	1	1
+iot23/Somfy-01	benign:devices	src_port_syn_pkts	10	9	1	1	1	1	1
+iot23/Somfy-01	benign:devices	src_port_syn_pkts	60	7	1	3	3	3	3
+iot23/Somfy-01	benign:devices	src_port_syn_pkts	600	2	3	6	6	6	6
+iot23/Somfy-01	benign:devices	src_port_syn_pkts	3600	1	9	9	9	9	9
+iot23/Somfy-01	benign:devices	src_ports	1	14	1	1	1	1	1
+iot23/Somfy-01	benign:devices	src_ports	10	13	1	1	2	2	2
+iot23/Somfy-01	benign:devices	src_ports	60	11	1	1	2	2	2
+iot23/Somfy-01	benign:devices	src_ports	600	6	1	2	2	2	2
+iot23/Somfy-01	benign:devices	src_ports	3600	5	1	2	2	2	2
+iot23/Somfy-01	benign:devices	src_syn_pkts	1	1	2	2	2	2	2
+iot23/Somfy-01	benign:devices	src_syn_pkts	10	1	2	2	2	2	2
+iot23/Somfy-01	benign:devices	src_syn_pkts	60	1	2	2	2	2	2
+iot23/Somfy-01	benign:devices	src_unanswered_n	1	9	0	0	0	0	0
+iot23/Somfy-01	benign:devices	src_unanswered_n	10	9	0	0	0	0	0
+iot23/Somfy-01	benign:devices	src_unanswered_n	60	7	0	0	0	0	0
+iot23/Somfy-01	benign:devices	src_unanswered_n	600	2	0	0	0	0	0
+iot23/Somfy-01	benign:devices	src_unanswered_n	3600	1	0	0	0	0	0
+iot23/Somfy-01	benign:devices	svc_flows	1	15	1	1	1	1	1
+iot23/Somfy-01	benign:devices	svc_flows	10	15	1	1	1	1	1
+iot23/Somfy-01	benign:devices	svc_flows	60	13	1	1	3	3	3
+iot23/Somfy-01	benign:devices	svc_flows	600	8	1	6	6	6	6
+iot23/Somfy-01	benign:devices	svc_flows	3600	7	1	9	9	9	9
+iot23/Somfy-01	benign:devices(pcap flows)	dst_flows	1	20	1	1	1	1	1
+iot23/Somfy-01	benign:devices(pcap flows)	dst_flows	10	20	1	1	1	1	1
+iot23/Somfy-01	benign:devices(pcap flows)	dst_flows	60	20	1	1	1	1	1
+iot23/Somfy-01	benign:devices(pcap flows)	dst_flows	600	16	1	2	2	2	2
+iot23/Somfy-01	benign:devices(pcap flows)	dst_flows	3600	9	1	8	8	8	8
+iot23/Somfy-01	benign:devices(pcap flows)	src_hosts_tcp	1	1	1	1	1	1	1
+iot23/Somfy-01	benign:devices(pcap flows)	src_hosts_tcp	10	1	1	1	1	1	1
+iot23/Somfy-01	benign:devices(pcap flows)	src_hosts_tcp	60	1	1	1	1	1	1
+iot23/Somfy-01	benign:devices(pcap flows)	src_hosts_tcp	600	1	1	1	1	1	1
+iot23/Somfy-01	benign:devices(pcap flows)	src_hosts_tcp	3600	1	1	1	1	1	1
+iot23/Somfy-01	benign:devices(pcap flows)	src_hosts_udp	1	6	1	1	1	1	1
+iot23/Somfy-01	benign:devices(pcap flows)	src_hosts_udp	10	6	1	1	1	1	1
+iot23/Somfy-01	benign:devices(pcap flows)	src_hosts_udp	60	6	1	1	1	1	1
+iot23/Somfy-01	benign:devices(pcap flows)	src_hosts_udp	600	6	1	1	1	1	1
+iot23/Somfy-01	benign:devices(pcap flows)	src_hosts_udp	3600	5	1	2	2	2	2
+iot23/Somfy-01	benign:devices(pcap flows)	src_new_flows_tcp	1	1	1	1	1	1	1
+iot23/Somfy-01	benign:devices(pcap flows)	src_new_flows_tcp	10	1	1	1	1	1	1
+iot23/Somfy-01	benign:devices(pcap flows)	src_new_flows_tcp	60	1	1	1	1	1	1
+iot23/Somfy-01	benign:devices(pcap flows)	src_new_flows_tcp	600	1	1	1	1	1	1
+iot23/Somfy-01	benign:devices(pcap flows)	src_new_flows_tcp	3600	1	1	1	1	1	1
+iot23/Somfy-01	benign:devices(pcap flows)	src_new_flows_udp	1	4	1	2	2	2	2
+iot23/Somfy-01	benign:devices(pcap flows)	src_new_flows_udp	10	4	1	2	2	2	2
+iot23/Somfy-01	benign:devices(pcap flows)	src_new_flows_udp	60	4	1	2	2	2	2
+iot23/Somfy-01	benign:devices(pcap flows)	src_new_flows_udp	600	4	1	2	2	2	2
+iot23/Somfy-01	benign:devices(pcap flows)	src_new_flows_udp	3600	3	2	2	2	2	2
+iot23/Somfy-01	benign:devices(pcap flows)	src_port_syn_pkts	1	1	1	1	1	1	1
+iot23/Somfy-01	benign:devices(pcap flows)	src_port_syn_pkts	10	1	1	1	1	1	1
+iot23/Somfy-01	benign:devices(pcap flows)	src_port_syn_pkts	60	1	1	1	1	1	1
+iot23/Somfy-01	benign:devices(pcap flows)	src_port_syn_pkts	600	1	1	1	1	1	1
+iot23/Somfy-01	benign:devices(pcap flows)	src_port_syn_pkts	3600	1	1	1	1	1	1
+iot23/Somfy-01	benign:devices(pcap flows)	src_ports	1	7	1	1	1	1	1
+iot23/Somfy-01	benign:devices(pcap flows)	src_ports	10	7	1	1	1	1	1
+iot23/Somfy-01	benign:devices(pcap flows)	src_ports	60	7	1	1	1	1	1
+iot23/Somfy-01	benign:devices(pcap flows)	src_ports	600	7	1	1	1	1	1
+iot23/Somfy-01	benign:devices(pcap flows)	src_ports	3600	7	1	1	1	1	1
+iot23/Somfy-01	benign:devices(pcap flows)	svc_flows	1	7	1	1	1	1	1
+iot23/Somfy-01	benign:devices(pcap flows)	svc_flows	10	7	1	1	1	1	1
+iot23/Somfy-01	benign:devices(pcap flows)	svc_flows	60	7	1	1	1	1	1
+iot23/Somfy-01	benign:devices(pcap flows)	svc_flows	600	7	1	1	1	1	1
+iot23/Somfy-01	benign:devices(pcap flows)	svc_flows	3600	7	1	1	1	1	1
+iot23/Somfy-03	benign:devices	dst_pkts_ack	1	9311	2	4	8	8	10
+iot23/Somfy-03	benign:devices	dst_pkts_ack	10	8273	2	6	12	12	16
+iot23/Somfy-03	benign:devices	dst_pkts_ack	60	1478	16	26	30	34	38
+iot23/Somfy-03	benign:devices	dst_pkts_all	1	14050	4	6	12	12	16
+iot23/Somfy-03	benign:devices	dst_pkts_all	10	8867	6	12	18	20	26
+iot23/Somfy-03	benign:devices	dst_pkts_all	60	1516	40	44	50	64	66
+iot23/Somfy-03	benign:devices	dst_pkts_pshack	1	9128	4	4	8	10	10
+iot23/Somfy-03	benign:devices	dst_pkts_pshack	10	8245	4	6	12	14	18
+iot23/Somfy-03	benign:devices	dst_pkts_pshack	60	1478	20	28	32	42	46
+iot23/Somfy-03	benign:devices	dst_pkts_udp	1	39	2	4	6	6	6
+iot23/Somfy-03	benign:devices	dst_pkts_udp	10	38	2	4	6	6	6
+iot23/Somfy-03	benign:devices	dst_pkts_udp	60	38	2	4	6	6	6
+iot23/Somfy-03	benign:devices(pcap flows)	dst_flows	1	25	1	1	1	1	1
+iot23/Somfy-03	benign:devices(pcap flows)	dst_flows	10	25	1	1	1	1	1
+iot23/Somfy-03	benign:devices(pcap flows)	dst_flows	60	25	1	1	1	1	1
+iot23/Somfy-03	benign:devices(pcap flows)	dst_flows	600	25	1	1	1	1	1
+iot23/Somfy-03	benign:devices(pcap flows)	dst_flows	3600	25	1	1	1	1	1
+iot23/Somfy-03	benign:devices(pcap flows)	src_hosts_udp	1	25	1	1	1	1	1
+iot23/Somfy-03	benign:devices(pcap flows)	src_hosts_udp	10	25	1	1	1	1	1
+iot23/Somfy-03	benign:devices(pcap flows)	src_hosts_udp	60	25	1	1	1	1	1
+iot23/Somfy-03	benign:devices(pcap flows)	src_hosts_udp	600	25	1	1	1	1	1
+iot23/Somfy-03	benign:devices(pcap flows)	src_hosts_udp	3600	25	1	1	1	1	1
+iot23/Somfy-03	benign:devices(pcap flows)	src_new_flows_udp	1	13	2	2	2	2	2
+iot23/Somfy-03	benign:devices(pcap flows)	src_new_flows_udp	10	13	2	2	2	2	2
+iot23/Somfy-03	benign:devices(pcap flows)	src_new_flows_udp	60	13	2	2	2	2	2
+iot23/Somfy-03	benign:devices(pcap flows)	src_new_flows_udp	600	13	2	2	2	2	2
+iot23/Somfy-03	benign:devices(pcap flows)	src_new_flows_udp	3600	13	2	2	2	2	2
+iot23/Somfy-03	benign:devices(pcap flows)	src_ports	1	25	1	1	1	1	1
+iot23/Somfy-03	benign:devices(pcap flows)	src_ports	10	25	1	1	1	1	1
+iot23/Somfy-03	benign:devices(pcap flows)	src_ports	60	25	1	1	1	1	1
+iot23/Somfy-03	benign:devices(pcap flows)	src_ports	600	25	1	1	1	1	1
+iot23/Somfy-03	benign:devices(pcap flows)	src_ports	3600	25	1	1	1	1	1
+iot23/Somfy-03	benign:devices(pcap flows)	svc_flows	1	25	1	1	1	1	1
+iot23/Somfy-03	benign:devices(pcap flows)	svc_flows	10	25	1	1	1	1	1
+iot23/Somfy-03	benign:devices(pcap flows)	svc_flows	60	25	1	1	1	1	1
+iot23/Somfy-03	benign:devices(pcap flows)	svc_flows	600	25	1	1	1	1	1
+iot23/Somfy-03	benign:devices(pcap flows)	svc_flows	3600	25	1	1	1	1	1
+iot23/Somfy-05	benign:devices	dst_pkts_ack	1	18061	2	4	8	8	10
+iot23/Somfy-05	benign:devices	dst_pkts_ack	10	16292	2	6	10	12	16
+iot23/Somfy-05	benign:devices	dst_pkts_ack	60	2882	16	26	28	32	38
+iot23/Somfy-05	benign:devices	dst_pkts_all	1	27567	4	6	12	14	16
+iot23/Somfy-05	benign:devices	dst_pkts_all	10	17302	6	12	18	20	30
+iot23/Somfy-05	benign:devices	dst_pkts_all	60	2959	40	44	48	50	66
+iot23/Somfy-05	benign:devices	dst_pkts_finack	1	1	2	2	2	2	2
+iot23/Somfy-05	benign:devices	dst_pkts_finack	10	1	2	2	2	2	2
+iot23/Somfy-05	benign:devices	dst_pkts_finack	60	1	2	2	2	2	2
+iot23/Somfy-05	benign:devices	dst_pkts_pshack	1	17736	4	4	8	10	12
+iot23/Somfy-05	benign:devices	dst_pkts_pshack	10	16252	4	6	12	14	18
+iot23/Somfy-05	benign:devices	dst_pkts_pshack	60	2882	18	28	32	34	40
+iot23/Somfy-05	benign:devices	dst_pkts_rst	1	1	2	2	2	2	2
+iot23/Somfy-05	benign:devices	dst_pkts_rst	10	1	2	2	2	2	2
+iot23/Somfy-05	benign:devices	dst_pkts_rst	60	1	2	2	2	2	2
+iot23/Somfy-05	benign:devices	dst_pkts_rstack	1	1	2	2	2	2	2
+iot23/Somfy-05	benign:devices	dst_pkts_rstack	10	1	2	2	2	2	2
+iot23/Somfy-05	benign:devices	dst_pkts_rstack	60	1	2	2	2	2	2
+iot23/Somfy-05	benign:devices	dst_pkts_syn	1	1	2	2	2	2	2
+iot23/Somfy-05	benign:devices	dst_pkts_syn	10	1	2	2	2	2	2
+iot23/Somfy-05	benign:devices	dst_pkts_syn	60	1	2	2	2	2	2
+iot23/Somfy-05	benign:devices	dst_pkts_synack	1	1	2	2	2	2	2
+iot23/Somfy-05	benign:devices	dst_pkts_synack	10	1	2	2	2	2	2
+iot23/Somfy-05	benign:devices	dst_pkts_synack	60	1	2	2	2	2	2
+iot23/Somfy-05	benign:devices	dst_pkts_udp	1	81	2	4	6	6	6
+iot23/Somfy-05	benign:devices	dst_pkts_udp	10	79	2	4	6	6	6
+iot23/Somfy-05	benign:devices	dst_pkts_udp	60	77	2	4	6	6	6
+iot23/Somfy-05	benign:devices	src_syn_pkts	1	1	2	2	2	2	2
+iot23/Somfy-05	benign:devices	src_syn_pkts	10	1	2	2	2	2	2
+iot23/Somfy-05	benign:devices	src_syn_pkts	60	1	2	2	2	2	2
+iot23/Somfy-05	benign:devices(pcap flows)	dst_flows	1	52	1	1	1	1	1
+iot23/Somfy-05	benign:devices(pcap flows)	dst_flows	10	52	1	1	1	1	1
+iot23/Somfy-05	benign:devices(pcap flows)	dst_flows	60	52	1	1	1	1	1
+iot23/Somfy-05	benign:devices(pcap flows)	dst_flows	600	51	1	1	2	2	2
+iot23/Somfy-05	benign:devices(pcap flows)	dst_flows	3600	51	1	1	2	2	2
+iot23/Somfy-05	benign:devices(pcap flows)	src_hosts_tcp	1	1	1	1	1	1	1
+iot23/Somfy-05	benign:devices(pcap flows)	src_hosts_tcp	10	1	1	1	1	1	1
+iot23/Somfy-05	benign:devices(pcap flows)	src_hosts_tcp	60	1	1	1	1	1	1
+iot23/Somfy-05	benign:devices(pcap flows)	src_hosts_tcp	600	1	1	1	1	1	1
+iot23/Somfy-05	benign:devices(pcap flows)	src_hosts_tcp	3600	1	1	1	1	1	1
+iot23/Somfy-05	benign:devices(pcap flows)	src_hosts_udp	1	51	1	1	1	1	1
+iot23/Somfy-05	benign:devices(pcap flows)	src_hosts_udp	10	51	1	1	1	1	1
+iot23/Somfy-05	benign:devices(pcap flows)	src_hosts_udp	60	51	1	1	1	1	1
+iot23/Somfy-05	benign:devices(pcap flows)	src_hosts_udp	600	49	1	1	2	2	2
+iot23/Somfy-05	benign:devices(pcap flows)	src_hosts_udp	3600	49	1	1	2	2	2
+iot23/Somfy-05	benign:devices(pcap flows)	src_new_flows_tcp	1	1	1	1	1	1	1
+iot23/Somfy-05	benign:devices(pcap flows)	src_new_flows_tcp	10	1	1	1	1	1	1
+iot23/Somfy-05	benign:devices(pcap flows)	src_new_flows_tcp	60	1	1	1	1	1	1
+iot23/Somfy-05	benign:devices(pcap flows)	src_new_flows_tcp	600	1	1	1	1	1	1
+iot23/Somfy-05	benign:devices(pcap flows)	src_new_flows_tcp	3600	1	1	1	1	1	1
+iot23/Somfy-05	benign:devices(pcap flows)	src_new_flows_udp	1	28	2	2	2	2	2
+iot23/Somfy-05	benign:devices(pcap flows)	src_new_flows_udp	10	26	2	2	2	2	2
+iot23/Somfy-05	benign:devices(pcap flows)	src_new_flows_udp	60	26	2	2	2	2	2
+iot23/Somfy-05	benign:devices(pcap flows)	src_new_flows_udp	600	25	2	2	4	4	4
+iot23/Somfy-05	benign:devices(pcap flows)	src_new_flows_udp	3600	24	2	2	4	4	4
+iot23/Somfy-05	benign:devices(pcap flows)	src_port_syn_pkts	1	1	1	1	1	1	1
+iot23/Somfy-05	benign:devices(pcap flows)	src_port_syn_pkts	10	1	1	1	1	1	1
+iot23/Somfy-05	benign:devices(pcap flows)	src_port_syn_pkts	60	1	1	1	1	1	1
+iot23/Somfy-05	benign:devices(pcap flows)	src_port_syn_pkts	600	1	1	1	1	1	1
+iot23/Somfy-05	benign:devices(pcap flows)	src_port_syn_pkts	3600	1	1	1	1	1	1
+iot23/Somfy-05	benign:devices(pcap flows)	src_ports	1	52	1	1	1	1	1
+iot23/Somfy-05	benign:devices(pcap flows)	src_ports	10	52	1	1	1	1	1
+iot23/Somfy-05	benign:devices(pcap flows)	src_ports	60	52	1	1	1	1	1
+iot23/Somfy-05	benign:devices(pcap flows)	src_ports	600	51	1	1	1	1	1
+iot23/Somfy-05	benign:devices(pcap flows)	src_ports	3600	50	1	1	2	2	2
+iot23/Somfy-05	benign:devices(pcap flows)	svc_flows	1	52	1	1	1	1	1
+iot23/Somfy-05	benign:devices(pcap flows)	svc_flows	10	52	1	1	1	1	1
+iot23/Somfy-05	benign:devices(pcap flows)	svc_flows	60	52	1	1	1	1	1
+iot23/Somfy-05	benign:devices(pcap flows)	svc_flows	600	51	1	1	2	2	2
+iot23/Somfy-05	benign:devices(pcap flows)	svc_flows	3600	51	1	1	2	2	2

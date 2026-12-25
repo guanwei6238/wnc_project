@@ -4,7 +4,7 @@
 
 做法是 **offline**：Suricata 直接讀 pcap，把 eve.json 的 alert 對回 dataset 的 label。偵測結果取決於 engine 版本、設定、rule 與 pcap（設定和 Pi 相同），所以在工作站（x86 Docker）跑；和 Pi 上同版本的 Suricata 結果相同是推論，沒有在 Pi 上跑過偵測。同一台工作站跑兩次（03-11 從 pipe 讀和讀檔案），657 筆 alert 的時間、SID、五元組、`pcap_cnt` 相同，但 Syn 時段（flow emergency mode）有 15 筆 alert 附帶的 flow 欄位（`flow.start`、packet 數）不同。
 
-這份 README 是這個資料夾唯一的說明文件。
+這份 README 說明 ET Open 的偵測結果；針對漏掉的攻擊自己寫的規則（2026-12-24）在 `rules/README.md`。
 
 ## 檔案放哪
 

@@ -1,0 +1,84 @@
+# wnc.rules: rules for the attacks the ET Open ruleset misses in the four datasets. How they were made: README.md.
+# metadata wnc_cover says which flows an alert speaks for (evaluate.py):
+#   flow    the flow it is on          pair     every flow between its two addresses
+#   scan    flows from its source to its destination port (any host)
+#   source  flows from its source      victim   flows to its destination address and port, from any host
+#   host    flows to its destination address with its protocol, from any host
+
+# --- Password guessing
+alert tcp-pkt $HOME_NET 21 -> $EXTERNAL_NET any (msg:"WNC FTP login failures, brute force"; flow:established,to_client; content:"530 "; depth:4; threshold:type both, track by_dst, count 10, seconds 60; classtype:attempted-user; metadata:wnc_cover pair, wnc_attack brute_force; sid:1100001; rev:1;)
+alert ssh $EXTERNAL_NET any -> $HOME_NET any (msg:"WNC many SSH sessions from one source, brute force"; flow:established,to_server; ssh.software; content:"."; threshold:type both, track by_both, count 15, seconds 60; classtype:attempted-user; metadata:wnc_cover pair, wnc_attack brute_force; sid:1100002; rev:1;)
+alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"WNC many POSTs to a login page, brute force"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"login"; nocase; threshold:type both, track by_both, count 10, seconds 60; classtype:attempted-user; metadata:wnc_cover pair, wnc_attack brute_force; sid:1100003; rev:1;)
+
+# --- HTTP denial of service
+alert http any any -> any any (msg:"WNC HTTP GET flood"; flow:established,to_server; http.method; content:"GET"; threshold:type both, track by_both, count 1000, seconds 60; classtype:attempted-dos; metadata:wnc_cover pair, wnc_attack http_flood; sid:1100010; rev:1;)
+alert tcp-pkt any any -> any any (msg:"WNC many HTTP requests left unfinished, slow HTTP"; flow:established,to_server; dsize:<1000; content:"GET "; depth:4; content:" HTTP/1."; content:!"|0d 0a 0d 0a|"; threshold:type both, track by_both, count 20, seconds 60; classtype:attempted-dos; metadata:wnc_cover pair, wnc_attack slow_http; sid:1100011; rev:1;)
+alert tcp-pkt any any -> any any (msg:"WNC slowhttptest tool"; flow:established,to_server; content:"shekyan/slowhttptest"; threshold:type limit, track by_both, count 1, seconds 60; classtype:attempted-dos; metadata:wnc_cover pair, wnc_attack slow_http; sid:1100012; rev:1;)
+alert tcp-pkt any any -> any any (msg:"WNC slowhttptest FAKEVERB method"; flow:established,to_server; content:"FAKEVERB "; depth:9; threshold:type limit, track by_both, count 1, seconds 60; classtype:attempted-dos; metadata:wnc_cover pair, wnc_attack slow_http; sid:1100013; rev:1;)
+
+# --- Port scan. Suricata cannot count different ports: these count probes.
+alert tcp any any -> any any (msg:"WNC SYN scan with nmap's window"; flags:S; window:1024; threshold:type both, track by_both, count 10, seconds 60; classtype:attempted-recon; metadata:wnc_cover pair, wnc_attack scan; sid:1100020; rev:1;)
+alert tcp $HOME_NET any -> $EXTERNAL_NET any (msg:"WNC many refused connections from one outside host, port scan"; flags:RA; seq:0; threshold:type both, track by_both, count 10, seconds 60; classtype:attempted-recon; metadata:wnc_cover pair, wnc_attack scan; sid:1100021; rev:1;)
+
+# --- Command and control
+alert http $HOME_NET any -> any any (msg:"WNC Ares botnet asks for commands"; flow:established,to_server; http.uri; content:"/api/pop?botid="; threshold:type limit, track by_both, count 1, seconds 60; classtype:trojan-activity; metadata:wnc_cover pair, wnc_attack c2; sid:1100030; rev:1;)
+alert tcp-pkt $EXTERNAL_NET any -> $HOME_NET any (msg:"WNC Metasploit stage length from an outside host"; flow:established,to_client; dsize:4; content:"|0b 01 00 00|"; classtype:trojan-activity; metadata:wnc_cover pair, wnc_attack c2; sid:1100031; rev:1;)
+
+# --- Infected hosts inside that scan or guess passwords
+alert tcp $HOME_NET any -> any any (msg:"WNC SYN scan without TCP options, Mirai-like"; flags:S; tcp.hdr; bsize:20; threshold:type both, track by_src, count 20, seconds 10; classtype:network-scan; metadata:wnc_cover source, wnc_attack scan; sid:1100022; rev:1;)
+alert tcp $HOME_NET any -> $EXTERNAL_NET [23,2323] (msg:"WNC inside host connects to many telnet servers"; flags:S; threshold:type both, track by_src, count 10, seconds 60; classtype:network-scan; metadata:wnc_cover scan, wnc_attack scan; sid:1100023; rev:1;)
+alert tcp $HOME_NET any -> $EXTERNAL_NET ![80,443] (msg:"WNC inside host opens connections very fast, not to web ports"; flags:S; threshold:type both, track by_src, count 60, seconds 60; classtype:network-scan; metadata:wnc_cover source, wnc_attack scan; sid:1100024; rev:1;)
+alert ssh $HOME_NET any -> $EXTERNAL_NET any (msg:"WNC inside host starts many libssh sessions, brute force"; flow:established,to_server; ssh.software; content:"libssh"; threshold:type both, track by_src, count 5, seconds 60; classtype:attempted-user; metadata:wnc_cover scan, wnc_attack brute_force; sid:1100004; rev:1;)
+
+# --- Floods, counted per target
+alert tcp any any -> any any (msg:"WNC SYN flood"; flags:S; threshold:type both, track by_dst, count 1000, seconds 10; classtype:attempted-dos; metadata:wnc_cover victim, wnc_attack flood; sid:1100040; rev:1;)
+alert tcp any any -> any any (msg:"WNC flood of SYNs with PSH, not valid TCP"; flags:SP+; threshold:type both, track by_dst, count 100, seconds 10; classtype:attempted-dos; metadata:wnc_cover victim, wnc_attack flood; sid:1100041; rev:1;)
+alert udp any any -> any any (msg:"WNC UDP flood"; threshold:type both, track by_dst, count 5000, seconds 10; classtype:attempted-dos; metadata:wnc_cover host, wnc_attack flood; sid:1100042; rev:1;)
+
+# --- Command and control of IoT malware
+alert tcp-pkt $HOME_NET any -> $EXTERNAL_NET any (msg:"WNC Mirai registers at its server"; flow:established,to_server; dsize:4; content:"|00 00 00 01|"; classtype:trojan-activity; metadata:wnc_cover pair, wnc_attack c2; sid:1100034; rev:1;)
+alert tcp-pkt $HOME_NET any -> $EXTERNAL_NET any (msg:"WNC Mirai heartbeat of 2 zero bytes"; flow:established; dsize:2; content:"|00 00|"; threshold:type both, track by_both, count 3, seconds 300; classtype:trojan-activity; metadata:wnc_cover pair, wnc_attack c2; sid:1100035; rev:1;)
+alert tcp-pkt $EXTERNAL_NET ![80,443] -> $HOME_NET any (msg:"WNC Gafgyt command"; flow:established,to_client; content:"!* "; depth:3; classtype:trojan-activity; metadata:wnc_cover pair, wnc_attack c2; sid:1100036; rev:2;)
+alert tcp-pkt $HOME_NET any -> $EXTERNAL_NET any (msg:"WNC bot reports guessed passwords"; flow:established,to_server; content:"REPORT "; depth:7; pcre:"/^REPORT \d{1,3}(\.\d{1,3}){3}:/"; classtype:trojan-activity; metadata:wnc_cover pair, wnc_attack c2; sid:1100037; rev:1;)
+alert tcp-pkt $EXTERNAL_NET any -> $HOME_NET any (msg:"WNC bot command over IRC"; flow:established,to_client; content:"PRIVMSG "; content:" :!* "; distance:0; classtype:trojan-activity; metadata:wnc_cover pair, wnc_attack c2; sid:1100038; rev:1;)
+# Seen in one malware family only: Torii, Hide and Seek.
+alert tcp-pkt $HOME_NET any -> $EXTERNAL_NET 443 (msg:"WNC Torii beacon, 37 bytes to 443 that is not TLS"; flow:established,to_server; dsize:37; app-layer-protocol:!tls; content:!"|17 03|"; depth:2; threshold:type both, track by_both, count 4, seconds 600; classtype:trojan-activity; metadata:wnc_cover pair, wnc_attack c2; sid:1100039; rev:1;)
+alert udp $HOME_NET any -> $EXTERNAL_NET ![53,123,443] (msg:"WNC Hide and Seek peer probes"; dsize:12; threshold:type both, track by_src, count 30, seconds 60; classtype:trojan-activity; metadata:wnc_cover source, wnc_attack c2; sid:1100029; rev:1;)
+
+# --- Reflection floods: the payload is a real service's answer. Not tied to the source port, which the datasets' tools change.
+alert udp any any -> any any (msg:"WNC NTP monlist reflection flood"; byte_test:1,=,135,0,bitmask 0x87; content:"|2a|"; offset:3; depth:1; dsize:>100; threshold:type both, track by_dst, count 100, seconds 10; classtype:attempted-dos; metadata:wnc_cover host, wnc_attack flood; sid:1100050; rev:1;)
+alert udp any any -> any any (msg:"WNC DNS ANY reflection flood"; dsize:>512; byte_test:1,&,128,2; content:"|00 ff 00 01|"; offset:12; threshold:type both, track by_dst, count 100, seconds 10; classtype:attempted-dos; metadata:wnc_cover host, wnc_attack flood; sid:1100051; rev:1;)
+alert udp any any -> any any (msg:"WNC CLDAP reflection flood"; dsize:>1000; content:"|30|"; depth:1; content:"|02 01 01 64|"; depth:12; threshold:type both, track by_dst, count 100, seconds 10; classtype:attempted-dos; metadata:wnc_cover host, wnc_attack flood; sid:1100052; rev:1;)
+alert udp any any -> any any (msg:"WNC MSSQL browser reflection flood"; content:"|05|"; depth:1; content:"ServerName|3b|"; offset:3; depth:11; threshold:type both, track by_dst, count 100, seconds 10; classtype:attempted-dos; metadata:wnc_cover host, wnc_attack flood; sid:1100053; rev:1;)
+alert udp any any -> any any (msg:"WNC NetBIOS name service reflection flood"; byte_test:1,&,128,2; content:"|20|CKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA|00 00 21 00 01|"; offset:12; threshold:type both, track by_dst, count 100, seconds 10; classtype:attempted-dos; metadata:wnc_cover host, wnc_attack flood; sid:1100054; rev:1;)
+alert udp any any -> any any (msg:"WNC SNMP reflection flood"; dsize:>900; content:"|30|"; depth:1; content:"|04 06|public|a2|"; depth:24; threshold:type both, track by_dst, count 100, seconds 10; classtype:attempted-dos; metadata:wnc_cover host, wnc_attack flood; sid:1100055; rev:1;)
+alert udp any any -> any any (msg:"WNC SSDP reflection flood"; content:"HTTP/1.1 200 OK|0d 0a|"; depth:17; threshold:type both, track by_dst, count 1000, seconds 10; classtype:attempted-dos; metadata:wnc_cover host, wnc_attack flood; sid:1100056; rev:1;)
+alert udp any any -> any any (msg:"WNC TFTP reflection flood"; dsize:516; content:"|00 03 00 01|"; depth:4; threshold:type both, track by_dst, count 100, seconds 10; classtype:attempted-dos; metadata:wnc_cover host, wnc_attack flood; sid:1100057; rev:1;)
+alert udp any any -> any any (msg:"WNC UDP flood of large packets of zeros"; dsize:>1000; content:"|00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00|"; depth:16; threshold:type both, track by_dst, count 50, seconds 10; classtype:attempted-dos; metadata:wnc_cover host, wnc_attack flood; sid:1100058; rev:1;)
+
+# --- Floods of packets that valid traffic does not have, or not this often
+alert tcp any any -> any any (msg:"WNC SYN flood without TCP options, hping-like"; flags:S; tcp.hdr; bsize:20; threshold:type both, track by_dst, count 100, seconds 10; classtype:attempted-dos; metadata:wnc_cover host, wnc_attack flood; sid:1100043; rev:1;)
+alert ip any any -> any any (msg:"WNC flood of packets from the target's own address"; sameip; threshold:type both, track by_dst, count 10, seconds 10; classtype:attempted-dos; metadata:wnc_cover host, wnc_attack flood; sid:1100044; rev:1;)
+alert tcp any any -> any any (msg:"WNC flood of TCP packets without flags"; flags:0; threshold:type both, track by_dst, count 100, seconds 10; classtype:attempted-dos; metadata:wnc_cover host, wnc_attack flood; sid:1100045; rev:1;)
+alert tcp any any -> any any (msg:"WNC flood of empty PSH+ACK packets"; flags:PA; dsize:0; threshold:type both, track by_dst, count 100, seconds 10; classtype:attempted-dos; metadata:wnc_cover host, wnc_attack flood; sid:1100046; rev:1;)
+alert tcp any any -> any any (msg:"WNC flood of RST+FIN packets"; flags:FR; threshold:type both, track by_dst, count 100, seconds 10; classtype:attempted-dos; metadata:wnc_cover host, wnc_attack flood; sid:1100047; rev:1;)
+alert icmp any any -> any any (msg:"WNC ICMP echo flood"; itype:8; threshold:type both, track by_dst, count 500, seconds 10; classtype:attempted-dos; metadata:wnc_cover host, wnc_attack flood; sid:1100049; rev:1;)
+alert udp any any -> any any (msg:"WNC flood of tiny UDP packets"; dsize:<9; threshold:type both, track by_dst, count 3000, seconds 10; classtype:attempted-dos; metadata:wnc_cover host, wnc_attack flood; sid:1100059; rev:1;)
+alert udp any any -> any any (msg:"WNC flood of 512-byte UDP packets, Mirai udpplain"; dsize:512; threshold:type both, track by_dst, count 1000, seconds 10; classtype:attempted-dos; metadata:wnc_cover host, wnc_attack flood; sid:1100060; rev:1;)
+alert ip any any -> any any (msg:"WNC GRE flood, Mirai greip/greeth"; ip_proto:47; threshold:type both, track by_dst, count 500, seconds 10; classtype:attempted-dos; metadata:wnc_cover host, wnc_attack flood; sid:1100061; rev:1;)
+alert tcp-pkt any any -> any [80,8000,8080] (msg:"WNC HTTP GET flood on one server"; flow:to_server; content:"GET "; depth:4; threshold:type both, track by_dst, count 300, seconds 10; classtype:attempted-dos; metadata:wnc_cover victim, wnc_attack http_flood; sid:1100014; rev:1;)
+alert tcp-pkt any any -> any any (msg:"WNC slowloris tool keeps headers open"; dsize:<16; content:"X-a: "; depth:5; threshold:type both, track by_src, count 20, seconds 60; classtype:attempted-dos; metadata:wnc_cover pair, wnc_attack slow_http; sid:1100015; rev:1;)
+
+# --- nmap and SSH
+alert tcp any any -> any any (msg:"WNC nmap SYN scan of many ports or hosts"; flags:S; window:1024; tcp.hdr; bsize:24; threshold:type both, track by_src, count 50, seconds 60; classtype:attempted-recon; metadata:wnc_cover source, wnc_attack scan; sid:1100025; rev:1;)
+alert tcp any any -> any any (msg:"WNC nmap OS detection probe"; flags:FPU; threshold:type limit, track by_src, count 1, seconds 60; classtype:attempted-recon; metadata:wnc_cover source, wnc_attack scan; sid:1100026; rev:1;)
+
+# --- Web attacks and DNS spoofing
+alert http any any -> any any (msg:"WNC shell command in an HTTP form"; flow:established,to_server; http.method; content:"POST"; http.request_body; pcre:"/=[^&\s]{0,100}(%3b|%26|%7c|\x3b|\x7c)(\+|%20)*(ls|cat|whoami|ifconfig|id|uname|pwd|wget|curl|nc|ping|netstat)(\+|%20|%0|&|$)/i"; classtype:web-application-attack; metadata:wnc_cover flow, wnc_attack web; sid:1100070; rev:1;)
+alert http any any -> any any (msg:"WNC PHP file uploaded"; flow:established,to_server; http.request_body; content:"filename=|22|"; pcre:"/filename=\x22[^\x22]+\.(php|phtml|phar)\x22/i"; classtype:web-application-attack; metadata:wnc_cover flow, wnc_attack web; sid:1100071; rev:1;)
+alert http any any -> any any (msg:"WNC request to a PHP file in an upload directory"; flow:established,to_server; http.uri; content:"/upload"; nocase; pcre:"/\/uploads?\/[^?]*\.(php|phtml|phar)/i"; classtype:web-application-attack; metadata:wnc_cover flow, wnc_attack web; sid:1100072; rev:1;)
+alert http any any -> $HOME_NET any (msg:"WNC script tag in a URI"; flow:established,to_server; http.uri; content:"<script"; nocase; classtype:web-application-attack; metadata:wnc_cover flow, wnc_attack web; sid:1100073; rev:2;)
+alert http any any -> any any (msg:"WNC browser hooked by BeEF"; flow:established,to_server; content:"BEEFHOOK="; classtype:web-application-attack; metadata:wnc_cover pair, wnc_attack web; sid:1100074; rev:1;)
+alert udp $EXTERNAL_NET 53 -> $HOME_NET any (msg:"WNC outside DNS answer with a private address, spoofed or rebinding"; content:"|c0 0c 00 01 00 01|"; content:"|00 04 c0 a8|"; distance:4; within:4; classtype:bad-unknown; metadata:wnc_cover flow, wnc_attack spoofing; sid:1100075; rev:1;)
+# GoldenEye: a random query on /, a Keep-Alive header, no Accept header.
+alert http any any -> any any (msg:"WNC GoldenEye or Hulk requests"; flow:established,to_server; http.uri; content:"/?"; startswith; http.header_names; content:"Keep-Alive"; content:!"|0d 0a|Accept|0d 0a|"; threshold:type both, track by_both, count 10, seconds 60; classtype:attempted-dos; metadata:wnc_cover pair, wnc_attack http_flood; sid:1100016; rev:1;)
