@@ -7,10 +7,10 @@ use gw_common::{
 };
 
 use crate::config::ports::Port;
-use crate::features::spec::{codegen, compile::Compiled};
+use crate::features::spec::{Zeek, codegen, compile::{CONNECTIONS, CONNECTIONS_ENDED, Compiled, ConnectionProgram}};
 use crate::forwarding::Mode;
 use crate::kernel::{
-    bpf::{BpfError, ObjectOptions, TcxProgram, raw::{RawProgram, put_program}, resize_legacy_maps, user::BpfMap},
+    bpf::{BpfError, ObjectOptions, TcxProgram, raw::{self, RawProgram, put_program}, resize_legacy_maps, user::BpfMap},
     conntrack::{ConntrackError, FiveTuple, Protocol},
 };
 use super::trust::TrustStore;
@@ -21,6 +21,9 @@ struct Aligned<T: ?Sized>(T);
 static ELF: &Aligned<[u8]> = &Aligned(*include_bytes!(concat!(env!("OUT_DIR"), "/gw-ebpf")));
 /// The same core with the hand-over to the program generated from feature specs (switched on by a global).
 static FEATURES_ELF: &Aligned<[u8]> = &Aligned(*include_bytes!(concat!(env!("OUT_DIR"), "/gw-ebpf-features")));
+
+/// The program that follows connections, loaded only when a feature spec asks for it.
+static CONN_ELF: &Aligned<[u8]> = &Aligned(*include_bytes!(concat!(env!("OUT_DIR"), "/gw-ebpf-conn")));
 
 pub const CORE_PROGRAM_NAME: &str = "wnc_gw_ingress";
 /// The core program's rest, which the program generated from feature specs tail-calls.
@@ -93,6 +96,10 @@ pub struct CoreProgram {
     program: TcxProgram,
     /// The program generated from feature specs; the program array holds it too.
     generated: Option<RawProgram>,
+    /// The record specs' maps, until a reader takes them.
+    records: BTreeMap<String, BpfMap>,
+    /// The program that follows connections, between the generated one and the core.
+    connections: Option<TcxProgram>,
     ports: Vec<u32>,
     route_generation: u32,
 }
@@ -116,17 +123,18 @@ impl CoreProgram {
 
     /// Loads without attaching (tests and `wnc-gw features test`).
     pub fn load_with(ports: &[u32], mode: Mode, specs: Option<&Compiled>) -> Result<Self, BpfError> {
-        let (mut program, generated) = match specs {
-            None => (TcxProgram::load(&ELF.0, CORE_PROGRAM_NAME)?, None),
+        let (mut program, generated, records, connections) = match specs {
+            None => (TcxProgram::load(&ELF.0, CORE_PROGRAM_NAME)?, None, BTreeMap::new(), None),
             Some(c) => {
-                let globals = BTreeMap::from([("SPEC_TAIL".to_string(), 1)]);
+                let globals = BTreeMap::from([("SPEC_TAIL".to_string(), if c.arp { 2 } else { 1 })]);
                 let max_entries: BTreeMap<String, u32> = c.maps.iter().map(|(name, size)| (name.clone(), size.entries)).collect();
                 let sizes = c.maps.iter().filter_map(|(name, size)| size.key_value.map(|kv| (name.clone(), kv))).collect();
                 let elf = resize_legacy_maps(&FEATURES_ELF.0, &sizes)?;
                 let options = ObjectOptions { globals: Some(&globals), max_entries: Some(&max_entries) };
                 let mut program = TcxProgram::load_with(&elf, CORE_PROGRAM_NAME, options)?;
-                let generated = load_generated(&mut program, c)?;
-                (program, Some(generated))
+                let (generated, records) = load_generated(&mut program, c)?;
+                let connections = c.connection.as_ref().map(|conn| load_connections(&program, conn, c.frame_time)).transpose()?;
+                (program, Some(generated), records, connections)
             }
         };
         let mode = match mode {
@@ -142,6 +150,8 @@ impl CoreProgram {
         Ok(Self {
             program,
             generated,
+            records,
+            connections,
             ports: ports.to_vec(),
             route_generation: 1,
         })
@@ -163,7 +173,16 @@ impl CoreProgram {
         if [COUNTERS, TRUST, PEER, CONFIG].contains(&name) {
             return Err(TakeMapError::CoreMap(name.to_string()));
         }
-        self.program.take_map(name).ok_or_else(|| TakeMapError::NoMap(name.to_string()))
+        self.records
+            .remove(name)
+            .or_else(|| self.program.take_map(name))
+            .or_else(|| self.connections.as_mut()?.take_map(name))
+            .ok_or_else(|| TakeMapError::NoMap(name.to_string()))
+    }
+
+    /// Another handle on an array of counters, which stays in place.
+    pub fn share_array(&self, name: &str) -> Option<BpfMap> {
+        self.program.share_array(name).or_else(|| self.connections.as_ref()?.share_array(name))
     }
 
     pub fn ports(&self) -> &[u32] {
@@ -323,17 +342,42 @@ fn address(ip: IpAddr) -> [u32; 4] {
 #[cfg(test)]
 mod tests;
 
+/// Puts the connection program where the generated one goes on, and the core after it.
+fn load_connections(core: &TcxProgram, c: &ConnectionProgram, frame_time: bool) -> Result<TcxProgram, BpfError> {
+    let name = match c.zeek {
+        Zeek::V25 => "wnc_gw_conn_25",
+        Zeek::V26 => "wnc_gw_conn_26",
+        Zeek::V30 => "wnc_gw_conn_30",
+    };
+    let failed = |error: String| BpfError::Load { name, error };
+    let globals = BTreeMap::from([("CN_FRAME_TIME".to_string(), u32::from(frame_time))]);
+    let max_entries = BTreeMap::from([(CONNECTIONS.to_string(), c.entries), (CONNECTIONS_ENDED.to_string(), c.ring_size)]);
+    let program = TcxProgram::load_with(&CONN_ELF.0, name, ObjectOptions { globals: Some(&globals), max_entries: Some(&max_entries) })?;
+    let next = program.map_fd("CN_NEXT").ok_or(BpfError::NoMap("CN_NEXT"))?;
+    put_program(next, 0, core.program_fd(AFTER_SPECS)?, AFTER_SPECS).map_err(|e| failed(e.to_string()))?;
+    let progs = core.map_fd(codegen::PROGS_MAP).ok_or(BpfError::NoMap(codegen::PROGS_MAP))?;
+    put_program(progs, gw_common::spec::tail::AFTER, program.program_fd(name)?, name).map_err(|e| failed(e.to_string()))?;
+    Ok(program)
+}
+
 /// Generates the specs' instructions against the core program's maps, loads them and puts them and
 /// the core program's rest in the program array (the rest first, so a tail call never misses it).
-fn load_generated(program: &mut TcxProgram, specs: &Compiled) -> Result<RawProgram, BpfError> {
+fn load_generated(program: &mut TcxProgram, specs: &Compiled) -> Result<(RawProgram, BTreeMap<String, BpfMap>), BpfError> {
     use std::os::fd::AsRawFd;
     let failed = |error: String| BpfError::Generated(error);
     program.load_program(AFTER_SPECS)?;
-    let insns = codegen::generate(specs, |name| program.map_fd(name).map(|fd| fd.as_raw_fd())).map_err(|e| failed(e.to_string()))?;
+    let mut records = BTreeMap::new();
+    for r in &specs.records {
+        let map = raw::create_locked_hash(&r.name, r.key_size, r.value_size(), r.entries)
+            .map_err(|e| failed(e.to_string()))?;
+        records.insert(r.name.clone(), map);
+    }
+    let fd_of = |name: &str| records.get(name).and_then(raw::map_fd).or_else(|| program.map_fd(name)).map(|fd| fd.as_raw_fd());
+    let insns = codegen::generate(specs, fd_of).map_err(|e| failed(e.to_string()))?;
     let generated = RawProgram::load_classifier(GENERATED_NAME, &insns, LICENSE).map_err(|e| failed(e.to_string()))?;
     let progs = program.map_fd(codegen::PROGS_MAP).ok_or(BpfError::NoMap(codegen::PROGS_MAP))?;
     let after = program.program_fd(AFTER_SPECS)?;
     put_program(progs, gw_common::spec::tail::AFTER, after, AFTER_SPECS).map_err(|e| failed(e.to_string()))?;
     generated.put_in(progs, gw_common::spec::tail::SPEC).map_err(|e| failed(e.to_string()))?;
-    Ok(generated)
+    Ok((generated, records))
 }

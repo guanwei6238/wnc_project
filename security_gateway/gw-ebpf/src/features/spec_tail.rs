@@ -2,7 +2,7 @@
 //! DECISIONS.md §26, A): the parsed packet goes into `__sk_buff.cb`, then a tail call.
 
 use core::mem::{offset_of, size_of};
-use core::ptr::read_volatile;
+use core::ptr::{read_volatile, write_volatile};
 
 use aya_ebpf::EbpfContext;
 use aya_ebpf::bindings::__sk_buff;
@@ -83,6 +83,12 @@ pub fn on() -> bool {
     unsafe { read_volatile(&SPEC_TAIL) != 0 }
 }
 
+/// 2 when some spec sees ARP frames.
+#[inline(always)]
+fn takes_arp() -> bool {
+    unsafe { read_volatile(&SPEC_TAIL) == 2 }
+}
+
 #[inline(always)]
 fn read<T: Copy>(ctx: &TcContext, offset: usize) -> Option<T> {
     let start = ctx.data();
@@ -138,13 +144,31 @@ fn parse_direct(ctx: &TcContext) -> Option<Option<(Pkt, u32, bool)>> {
     Some(Some((p, l4_len, l4_known)))
 }
 
+#[inline(always)]
+fn hand_over_arp(ctx: &TcContext) {
+    let skb = ctx.as_ptr() as *mut __sk_buff;
+    unsafe {
+        // Volatile: the compiler makes a memset of the zeros, which the verifier rejects without CAP_PERFMON.
+        for i in 0..4 {
+            write_volatile(&raw mut (*skb).cb[i], 0);
+        }
+        (*skb).cb[4] = 1 << tail::ARP_BIT;
+        let _ = SPEC_PROGS.tail_call(ctx, tail::SPEC);
+    }
+}
+
 /// Returns only when the packet is not IPv4 or the tail call fails; the caller then goes on as if
 /// there were no specs.
 #[inline(always)]
 pub fn hand_over(ctx: &TcContext) {
     let (p, l4_len, l4_known) = match parse_direct(ctx) {
         Some(Some(parsed)) => parsed,
-        Some(None) => return,
+        Some(None) => {
+            if takes_arp() && read::<[u8; 2]>(ctx, 12) == Some([0x08, 0x06]) {
+                hand_over_arp(ctx);
+            }
+            return;
+        }
         None => {
             let Some(p) = parse(ctx) else { return };
             let l4 = l4_hdr_len(ctx, &p);

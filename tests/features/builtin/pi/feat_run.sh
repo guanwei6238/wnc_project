@@ -13,9 +13,14 @@
 #   N9, NFL, NPT   as B9, BFL, BPT with the unshared build of wnc-gw (noshare.patch: perpacket and timewindow each keep
 #               their own last-seen map, firstn its own count), to tell "in the core" apart from "sharing maps"
 #   S9I  as S9 on tc-ingress (after the core program); only sees every packet when nothing is trusted (NOTRUST=1)
+#   S3       perpacket + firstn + timewindow from separate programs, as S9
 #   B3 / P3  perpacket + firstn + timewindow built in / the same three as feature specs (DECISIONS.md §26), which the
 #            core program's spec interpreter runs (timewindow's spec read every 10 s, as the built-in one)
 #   S<f> / B<f>  one feature alone, separate / built in: pp fn ld tw wn fl (ended+open) ce (ended+conns)
+#   P<f>  one feature alone as a feature spec: ld wn fl ce (spec_examples/; fl writes ended records only: compare with Sfe, flowend
+#        without its open output)
+#   SG=<dir>: the security_gateway to take wnc-gw and the specs from; B* and P3 need commit 0425683 (built-in features were
+#   removed after it)
 #   KIND=gw (default fp): replay /out/trust/<slice>.gw (every packet that crosses the gateway, with SYN/FIN/RST) instead
 #   of .fp; NOTRUST=1: do not trust the flows (everything is inspected); BPFSTATS=1: also record eBPF run time
 # Prerequisites: as tests/features/examples/pi/feat_run.sh (Pi: pi_lab_mode.sh up 1000, suricata.service stopped,
@@ -30,7 +35,7 @@ LAN=${LAN:-enx9c69d3241bd9}; WAN=${WAN:-eno2}; PI=${PI:-wnc@10.254.254.2}
 OUT=${OUT:-/home/sixsquare/datasets/throughput/builtin}; KVL=${KVL:-feat_builtin.kvl}; STATS=${STATS:-feat_builtin_stats.kvl}
 EXP=${EXP:-fb}
 HERE=$(cd "$(dirname "$0")" && pwd); IN=$(dirname "$HERE"); EX=$(cd "$IN/../examples" && pwd); CA=$(cd "$HERE/../../../cpu_alloc" && pwd)
-SG=$(cd "$HERE/../../../../security_gateway" && pwd)
+SG=${SG:-$(cd "$HERE/../../../../security_gateway" && pwd)}
 G="docker exec wnc-gen"
 SSH="ssh -o ConnectTimeout=20 -o ServerAliveInterval=5 -o ServerAliveCountMax=6 $PI"
 P="sudo bash ~/cpu_alloc/alloc_pi.sh"
@@ -145,10 +150,18 @@ configs)  # configs <dir>: writes the programs, definitions and per-workload tom
   block window window.o window10_tc windows.json > $T/Swn.toml
   { block flowend_ended flowend.o flowend_tc fl_ended.json; block flowend_open flowend.o flowend_tc fl_open.json 1; } > $T/Sfl.toml
   { block connend_ended connend.o connend_tc ce_ended.json; block connend_conns connend.o connend_tc conns.json 1; } > $T/Sce.toml
+  block flowend_ended flowend.o flowend_tc fl_ended.json > $T/Sfe.toml
   builtin perpacket > $T/Bpp.toml; builtin firstn > $T/Bfn.toml; builtin ladder > $T/Bld.toml; builtin timewindow > $T/Btw.toml
   builtin window > $T/Bwn.toml; builtin flowend_ended flowend_open > $T/Bfl.toml; builtin connend_ended connend_conns > $T/Bce.toml
+  { pp; fn; tw; } > $T/S3.toml
   builtin perpacket firstn timewindow > $T/B3.toml
-  for f in perpacket firstn timewindow; do cp $SG/builtin_features/$f/spec.json $T/spec_$f.json || exit 1; done
+  for f in ladder window flowend connend; do
+    [ -f $SG/spec_examples/$f.json ] || continue
+    cp $SG/spec_examples/$f.json $T/spec_$f.json || exit 1
+    case $f in ladder) w=Pld ;; window) w=Pwn ;; flowend) w=Pfl ;; connend) w=Pce ;; esac
+    printf '\n[[features]]\nname = "%s"\nspec = "%s/spec_%s.json"\n' $f $FD $f > $T/$w.toml
+  done
+  for f in perpacket firstn timewindow; do cp $SG/builtin_features/$f/spec.json $T/spec_$f.json 2> /dev/null || cp $SG/spec_examples/$f.json $T/spec_$f.json || exit 1; done
   { printf '\n[[features]]\nname = "perpacket"\nspec = "%s/spec_perpacket.json"\n' $FD
     printf '\n[[features]]\nname = "firstn"\nspec = "%s/spec_firstn.json"\n' $FD
     printf '\n[[features]]\nname = "timewindow"\nspec = "%s/spec_timewindow.json"\ninterval = 10\n' $FD; } > $T/P3.toml
@@ -219,5 +232,5 @@ all)
   done
   echo "ALL DONE $(date -u +%FT%TZ)"
   ;;
-*) sed -n '2,24p' "$0"; exit 2 ;;
+*) sed -n '2,29p' "$0"; exit 2 ;;
 esac

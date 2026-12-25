@@ -28,7 +28,7 @@ fn review(review: &str, check: impl FnOnce()) {
 
 /// IPv4 packets that take each way the core parses a header: straight from the packet (no
 /// options), through the helpers (options, short headers), or not at all.
-fn edge_frames() -> Vec<Frame> {
+pub(super) fn edge_frames() -> Vec<Frame> {
     let tcp = |s: &str| Frame::tcp(&format!("10.0.1.{s}:40000"), "10.0.2.2:80", ACK);
     let mut v = vec![Frame::tcp("10.0.1.1:40000", "10.0.2.2:80", SYN), Frame::udp("10.0.1.1:5353", "10.0.2.2:53"), Frame::ip("10.0.1.1:0", "10.0.2.2:0", 1)];
     let mut one_option = tcp("2");

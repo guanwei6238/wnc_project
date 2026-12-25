@@ -15,11 +15,14 @@ use super::elf::{MapInfo, MapKind};
 use super::hook::{Hook, XdpMode};
 use super::load;
 use super::plan::Plan;
+use super::record::OpenRecords;
+use super::spec::compile::OpenRecords as OpenMap;
 use crate::issue::Issue;
 use crate::kernel::bpf::user::{Attach, BpfMap, Ring, Table, UserProgram};
 
 pub const MAX_OUTPUT_BYTES: u64 = 64 * 1024 * 1024;
 const RING_BATCH: usize = 10_000;
+const STATS_LIMIT: usize = 64;
 const REPORT_EVERY: Duration = Duration::from_secs(60);
 
 pub struct Spec<'a> {
@@ -39,12 +42,52 @@ pub struct SpecOutput {
     pub ring: bool,
     pub per_cpu: bool,
     pub entries: u32,
+    /// A record or connection spec's open records.
+    pub open: Option<(BpfMap, OpenMap)>,
+    /// The array and index that count packets left out because that map was full.
+    pub missed: Option<(BpfMap, u32)>,
     pub interval: Duration,
+}
+
+/// A record spec's map, read for the records that have expired.
+struct Expiring {
+    table: Table,
+    locked: bool,
+    tick: Interval,
+    limit: usize,
+    missed: Option<Missed>,
+}
+
+/// Packets that were not counted in any record because the map was full.
+struct Missed {
+    stats: Table,
+    index: u32,
+    seen: u64,
+    reported: Option<Instant>,
+}
+
+impl Missed {
+    /// How many more there are, at most once every REPORT_EVERY.
+    fn more(&mut self, now: Instant) -> Option<u64> {
+        if self.reported.is_some_and(|t| now.duration_since(t) < REPORT_EVERY) {
+            return None;
+        }
+        self.stats.read(STATS_LIMIT).ok()?;
+        let i = (0..self.stats.len()).find(|&i| self.stats.key(i) == self.index.to_ne_bytes())?;
+        let total = u64::from_ne_bytes(self.stats.value(i, 0).try_into().ok()?);
+        let more = total.wrapping_sub(self.seen);
+        self.seen = total;
+        (more > 0).then(|| {
+            self.reported = Some(now);
+            more
+        })
+    }
 }
 
 enum Source {
     Table { table: Table, tick: Interval, limit: usize },
     Ring(AsyncFd<Ring>),
+    Record { ring: AsyncFd<Ring>, open: Expiring },
 }
 
 struct Running {
@@ -219,7 +262,11 @@ fn start_spec_outputs(outputs: Vec<SpecOutput>, out_dir: &Path) -> Vec<Running> 
             value_size: out.definition.value.size as u32,
             max_entries: out.entries,
         };
-        match open(&out.name, &out.definition, info, out.interval, out.map, out_dir) {
+        let opened = open(&out.name, &out.definition, info, out.interval, out.map, out_dir).and_then(|one| match out.open {
+            Some((map, open)) => one.expiring(map, &open, out.missed, out.entries, out.interval),
+            None => Ok(one),
+        });
+        match opened {
             Ok(one) => {
                 info!(feature = out.name.as_str(), output = %one.sink.path.display(), "feature spec started in the core ebpf program");
                 running.push(Running::new(one, None));
@@ -237,6 +284,51 @@ struct Opened {
     sink: Sink,
 }
 
+impl Opened {
+    fn expiring(mut self, map: BpfMap, open: &OpenMap, missed: Option<(BpfMap, u32)>, entries: u32, interval: Duration) -> Result<Self, String> {
+        let Source::Ring(ring) = self.source else { return Err("a record spec sends its records through a ring".to_string()) };
+        let size = self.plan.value_size();
+        let table = open_table(map, open, size)?;
+        let missed = match missed {
+            Some((stats, index)) => {
+                let stats = Table::from_map(stats, "of statistics", 4, 8, false).map_err(|e| e.to_string())?;
+                Some(Missed { stats, index, seen: 0, reported: None })
+            }
+            None => None,
+        };
+        let open = Expiring { table, locked: open.locked, tick: ticks(interval), limit: entries as usize, missed };
+        self.source = Source::Record { ring, open };
+        Ok(self)
+    }
+}
+
+/// The reader of a record or connection spec's open records, each `size` bytes.
+pub fn open_table(map: BpfMap, open: &OpenMap, size: usize) -> Result<Table, String> {
+    let table = if open.locked {
+        Table::from_locked_map(map, &open.map, open.key_size, open.value_size(size))
+    } else {
+        Table::from_map(map, &open.map, open.key_size, size, false)
+    };
+    table.map_err(|e| e.to_string())
+}
+
+fn ticks(interval: Duration) -> Interval {
+    let mut tick = time::interval(interval);
+    tick.set_missed_tick_behavior(MissedTickBehavior::Delay);
+    tick
+}
+
+/// Takes the records that have expired out of the map, and keeps those with something to send.
+fn take_expired_records(table: &mut Table, locked: bool, limit: usize, plan: &Plan, now_ns: u64) -> io::Result<()> {
+    table.read(limit)?;
+    table.take_expired(|table, i| {
+        let records = OpenRecords { table, locked };
+        records.begun(i) && plan.expired(&records, i, now_ns)
+    })?;
+    table.retain(|table, i| OpenRecords { table, locked }.sent_when_expired(i));
+    Ok(())
+}
+
 fn open(name: &str, definition: &Definition, info: MapInfo, interval: Duration, map: BpfMap, out_dir: &Path) -> Result<Opened, String> {
     let source = if info.kind.is_events() {
         let ring = Ring::from_map(map, &definition.map).map_err(|e| e.to_string())?;
@@ -244,9 +336,7 @@ fn open(name: &str, definition: &Definition, info: MapInfo, interval: Duration, 
     } else {
         let key_size = definition.key.as_ref().map_or(0, |k| k.size);
         let table = Table::from_map(map, &definition.map, key_size, definition.value.size, info.kind.per_cpu()).map_err(|e| e.to_string())?;
-        let mut tick = time::interval(interval);
-        tick.set_missed_tick_behavior(MissedTickBehavior::Delay);
-        Source::Table { table, tick, limit: info.max_entries as usize }
+        Source::Table { table, tick: ticks(interval), limit: info.max_entries as usize }
     };
     let sink = Sink::open(out_dir, name).map_err(|e| format!("cannot open the output file in {}: {e}", out_dir.display()))?;
     let plan = Plan::new(definition, name, info.kind.per_cpu(), info.kind.is_array());
@@ -283,33 +373,49 @@ impl Running {
                     let now = monotonic_ns();
                     table.take_expired(|t, i| plan.expired(t, i, now))
                 });
+                self.read_failing = read_result(&self.name, self.read_failing, &read);
                 match read {
                     Ok(()) => {
-                        if self.read_failing {
-                            self.read_failing = false;
-                            info!(feature = self.name.as_str(), "feature map can be read again");
-                        }
                         if batched && !table.reads_in_batches() {
                             info!(feature = self.name.as_str(), "the kernel cannot read this map in batches; reading one entry at a time");
                         }
                         self.plan.round(&*table, Instant::now())
                     }
-                    Err(e) => {
-                        if !self.read_failing {
-                            self.read_failing = true;
-                            warn!(code = %Issue::FeatureReadFailed, feature = self.name.as_str(), error = %e, "cannot read the feature map");
-                        }
-                        return;
-                    }
+                    Err(_) => return,
                 }
             }
-            Source::Ring(fd) => {
-                let Ok(mut guard) = fd.readable_mut().await else { return };
-                let records = guard.get_inner_mut().drain(RING_BATCH);
-                if records.len() < RING_BATCH {
-                    guard.clear_ready();
-                }
+            Source::Ring(ring) => {
+                let Some(records) = next_records(ring).await else { return };
                 self.plan.round(&records[..], Instant::now())
+            }
+            Source::Record { ring, open } => {
+                let records = tokio::select! {
+                    records = next_records(ring) => Some(records),
+                    _ = open.tick.tick() => None,
+                };
+                match records {
+                    Some(Some(records)) => self.plan.round(&records[..], Instant::now()),
+                    Some(None) => return,
+                    None => {
+                        if let Some(packets) = open.missed.as_mut().and_then(|m| m.more(Instant::now())) {
+                            warn!(
+                                code = %Issue::FeatureTableFull,
+                                feature = self.name.as_str(),
+                                packets,
+                                "the feature's map is full; packets of new records are not counted"
+                            );
+                        }
+                        if !self.plan.expires() {
+                            return;
+                        }
+                        let read = take_expired_records(&mut open.table, open.locked, open.limit, &self.plan, monotonic_ns());
+                        self.read_failing = read_result(&self.name, self.read_failing, &read);
+                        if read.is_err() || open.table.is_empty() {
+                            return;
+                        }
+                        self.plan.round(&OpenRecords { table: &open.table, locked: open.locked }, Instant::now())
+                    }
+                }
             }
         };
         self.bad += bad;
@@ -338,6 +444,25 @@ impl Running {
             self.last_report = now;
         }
     }
+}
+
+async fn next_records(ring: &mut AsyncFd<Ring>) -> Option<Vec<Vec<u8>>> {
+    let mut guard = ring.readable_mut().await.ok()?;
+    let records = guard.get_inner_mut().drain(RING_BATCH);
+    if records.len() < RING_BATCH {
+        guard.clear_ready();
+    }
+    Some(records)
+}
+
+/// Logs when a map stops being readable and when it can be read again. Returns whether it fails now.
+fn read_result(name: &str, failing: bool, read: &io::Result<()>) -> bool {
+    match read {
+        Ok(()) if failing => info!(feature = name, "feature map can be read again"),
+        Err(e) if !failing => warn!(code = %Issue::FeatureReadFailed, feature = name, error = %e, "cannot read the feature map"),
+        _ => {}
+    }
+    read.is_err()
 }
 
 /// The clock bpf_ktime_get_ns() reads.

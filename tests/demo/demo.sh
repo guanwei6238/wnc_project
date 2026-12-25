@@ -16,13 +16,16 @@
 #   wiring         phys only: find which wired laptop NIC goes to Pi eth1 (management + WAN, the only one answering IPv6) and which to eth0 (LAN), print the settings to use
 #   replay [pcap] [pps]  phys only: replay a dataset pcap from the laptop's two NICs (default S_m3.small: IoT-23 3-1 Muhstik SSH scan and IRC, 500 packets,
 #                  50 per second); alerts need RULES=full
+#   features [n]   the last n records (default 3) each feature wrote
 #   down           tear down the topology (Pi/phys) / clear the config (Docker)
 # RULES=full (up): besides the two demo rules, load the full ET Open rules (FULL_RULES, a snapshot on the Pi); Suricata takes longer to start
+# FEATURES="ladder connend" (up): run these example feature specs too (ladder, window, flowend, connend, perpacket, firstn,
+#   timewindow); records go to /var/log/wnc-gw/features/<name>.jsonl, one JSON object per line
 # Pi prerequisites: wnc-gw binary next to this script; sudo; for TARGET=pi, tests/ids_inline/env.sh in ../ids_inline/ or set via ENV_SH
 # phys prerequisites: ~/demo/wnc-gw on the Pi; the laptop NIC wired to Pi eth1 has 10.254.254.1 and passwordless ssh to the Pi (PI=wnc@10.254.254.2);
 #   the other NIC goes to Pi eth0. Without LAN_NIC, WAN_NIC they are detected as in wiring (WAN_NIC = the one wired to Pi eth1)
 HERE=$(cd "$(dirname "$0")" && pwd)
-TARGET=${TARGET:-pi}; LEVEL=${LEVEL:-debug}; RULES=${RULES:-demo}
+TARGET=${TARGET:-pi}; LEVEL=${LEVEL:-debug}; RULES=${RULES:-demo}; FEATURES=${FEATURES:-}
 FULL_RULES=${FULL_RULES:-/home/wnc/ids_throughput/data/rules/suricata_full.rules}
 if [ "$TARGET" = docker ]; then
   W="docker exec wnc-gw"; WI="docker exec -i wnc-gw"; WT="docker exec -it wnc-gw"
@@ -86,7 +89,12 @@ min_packets = 10
 min_age = 5
 ttl = 60
 check_interval = 2
+$(for f in $FEATURES; do printf '\n[[features]]\nname = "%s"\nspec = "%s"\ninterval = 1\n' $f $D/$f.json; done)
 EOF
+  for f in $FEATURES; do
+    $W rm -f "${D:?}/${f:?}.json"
+    $W $GW features init $D/$f.json --from $f > /dev/null || exit 1
+  done
 }
 
 SRVPY="
@@ -145,7 +153,7 @@ nics() {
 }
 
 if [ "$TARGET" = phys ]; then
-  pi() { ssh $TTY $PI "sudo TARGET=pigw LEVEL=$LEVEL RULES=$RULES bash demo/demo.sh $*"; }
+  pi() { ssh $TTY $PI "sudo TARGET=pigw LEVEL=$LEVEL RULES=$RULES FEATURES='$FEATURES' bash demo/demo.sh $*"; }
   case "$1" in
   wiring)
     echo "NIC              CABLE  SEES PI eth1 (IPv6)          IPv4"
@@ -178,7 +186,7 @@ if [ "$TARGET" = phys ]; then
     echo "client $CLI ($LAN_NIC) -> Pi eth0 [br0] eth1.20 -> server $SRV ($WAN_NIC.20): $ok"
     exit
     ;;
-  doctor|run|run-bg|stop|status|kill-suricata) TTY=-t; pi "$1"; exit ;;
+  doctor|run|run-bg|stop|status|kill-suricata|features) TTY=-t; pi "$@"; exit ;;
   replay)
     LAN_NIC=${LAN_NIC:-$(docker network inspect demo-lan -f '{{index .Options "parent"}}' 2> /dev/null)}
     WAN_NIC=${WAN_NIC:-$(docker network inspect demo-wan -f '{{index .Options "parent"}}' 2> /dev/null)}; WAN_NIC=${WAN_NIC%.20}
@@ -274,6 +282,7 @@ status)
   echo "== suricata"; $W sh -c 'ps -o pid,pcpu,rss,etime,comm -C Suricata-Main' 2> /dev/null | sed 's/^/   /'
   echo "== last alerts"; $W sh -c "tail -n 3 $SLOG/fast.log 2> /dev/null" | cut -c1-160 | sed 's/^/   /'
   ;;
+features) $W sh -c "tail -n ${2:-3} /var/log/wnc-gw/features/*.jsonl" ;;
 kill-suricata)
   pid=$($W pgrep -x Suricata-Main | head -1)
   [ -n "$pid" ] && $W kill -9 $pid && echo "killed suricata (pid $pid)"
@@ -294,5 +303,5 @@ down)
     $W rm -rf $D
   fi
   ;;
-*) sed -n '2,23p' "$0"; exit 2 ;;
+*) sed -n '2,26p' "$0"; exit 2 ;;
 esac

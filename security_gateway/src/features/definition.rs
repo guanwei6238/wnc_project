@@ -134,6 +134,10 @@ pub struct Field {
     pub endian: Endian,
     pub merge: Option<Merge>,
     pub offset: usize,
+    /// The value that means there was none, read as null (a record spec's min that no packet set).
+    pub unset: Option<u64>,
+    /// An array of u8 written as a string, up to its first 0.
+    pub text: bool,
 }
 
 impl Field {
@@ -210,6 +214,8 @@ pub struct Definition {
     pub derived: Vec<Derived>,
     /// Index in `value.fields` of the u64 that holds when an entry expires.
     pub expire: Option<usize>,
+    /// The fields to write, in order (a connection spec shows some of its record). None: all.
+    pub shown: Option<Vec<String>>,
 }
 
 impl Definition {
@@ -229,7 +235,7 @@ impl Definition {
         let base: Vec<&Field> = key.iter().flat_map(|k| &k.fields).chain(&value.fields).collect();
         let derived = resolve(file.derived, &base, key.is_some())?;
         let expire = file.expire.map(|name| expire_field(&name, &value)).transpose()?;
-        Ok(Self { map: file.map, packed, key, value, derived, expire })
+        Ok(Self { map: file.map, packed, key, value, derived, expire, shown: None })
     }
 
     #[cfg(test)]
@@ -513,6 +519,8 @@ fn layout(fields: Vec<FileField>, packed: bool, is_key: bool, what: &'static str
             endian: f.endian.unwrap_or_default(),
             merge: f.merge,
             offset,
+            unset: None,
+            text: false,
         };
         offset += field.size();
         out.push(field);

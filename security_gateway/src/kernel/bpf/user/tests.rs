@@ -32,7 +32,7 @@ fn flows() -> (UserProgram, Table, RawFd) {
 }
 
 fn has(fd: RawFd, n: u32) -> bool {
-    lookup(fd, &key(n), &mut [0u8; 16]).unwrap()
+    lookup(fd, &key(n), &mut [0u8; 16], 0).unwrap()
 }
 
 #[test]
@@ -76,7 +76,7 @@ fn an_entry_updated_after_the_read_goes_back_unless_the_program_made_a_new_one()
     assert_eq!(checks.get(), 4);
     assert_eq!((0..table.len()).map(|i| table.key(i)[0]).collect::<Vec<_>>(), [2]);
     let mut v = [0u8; 16];
-    assert!(lookup(fd, &key(1), &mut v).unwrap(), "key 1 is put back");
-    assert!(lookup(fd, &key(2), &mut v).unwrap());
+    assert!(lookup(fd, &key(1), &mut v, 0).unwrap(), "key 1 is put back");
+    assert!(lookup(fd, &key(2), &mut v, 0).unwrap());
     assert_eq!(u64::from_le_bytes(v[..8].try_into().unwrap()), 7, "the program's new entry for key 2 stays");
 }

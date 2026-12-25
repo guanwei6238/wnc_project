@@ -10,10 +10,10 @@
 use std::collections::BTreeMap;
 use std::os::fd::RawFd;
 
-use gw_common::spec::{Field, Insn, KEY_FLOW, KEY_GLOBAL, NONE, Program, REGS, field, kind, op, src, tail};
+use gw_common::spec::{Field, Insn, RECORD_HEADER, RECORD_LIVE, RECORD_NEW, RECORD_REMOVED, RECORD_RESET, KEY_FLOW, KEY_GLOBAL, NONE, Program, REGS, field, how, kind, op, src, tail, then};
 use thiserror::Error;
 
-use super::compile::{Compiled, MapSize, ring_map, state_map, table_map};
+use super::compile::{Compiled, MapSize, RecordMap, SCRATCH_HEADER, record_map, ring_map, state_map, table_map};
 
 #[derive(Debug, Error, PartialEq, Eq)]
 pub enum CodegenError {
@@ -69,9 +69,13 @@ const JLE: u8 = 0xb0;
 
 const MAP_LOOKUP: i32 = 1;
 const MAP_UPDATE: i32 = 2;
+const MAP_DELETE: i32 = 3;
 const KTIME_GET_NS: i32 = 5;
 const TAIL_CALL: i32 = 12;
 const SKB_LOAD_BYTES: i32 = 26;
+const SPIN_LOCK: i32 = 93;
+const SPIN_UNLOCK: i32 = 94;
+const RINGBUF_OUTPUT: i32 = 130;
 const RINGBUF_RESERVE: i32 = 131;
 const RINGBUF_SUBMIT: i32 = 132;
 const RINGBUF_DISCARD: i32 = 133;
@@ -89,6 +93,26 @@ const KEY: i16 = -328;
 const OKEY: i16 = -392;
 const VAL: i16 = -456;
 const TMP: i16 = -464;
+/// Read before the specs run (no helper can be called while a record is locked); TCP_WINDOW is -1
+/// when there is none.
+const WINDOW: i16 = -472;
+const TTL: i16 = -480;
+
+/// In the scratch map's value: for the record ended before this packet and the one after it, its
+/// reason + 1 when it is to be sent; whether the record is to be removed; then the two records.
+/// In memory, not in registers or the stack, so the verifier does not follow each combination.
+const SEND: [i16; 2] = [8, 16];
+const REMOVE: i16 = 24;
+/// Then the registers, for a program with records: a record's many conditions, each known on each
+/// path of a stack slot, would make the verifier follow every combination of them.
+const SCRATCH_SLOTS: i16 = 32 + 8 * REGS as i16;
+const _: () = assert!(SCRATCH_SLOTS as usize == SCRATCH_HEADER);
+/// How often a record is looked up when other CPUs keep removing it.
+const LOOKUPS: usize = 4;
+/// In a record's map value.
+const STATUS: i16 = 4;
+const QUIET: i16 = STATUS + 2;
+const RECORD: i16 = RECORD_HEADER as i16;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum Known {
@@ -312,6 +336,13 @@ impl Asm {
         self.alu(OR, R0, R3);
         self.alui(RSH, R0, 63);
     }
+    /// a = a - b, or 0 when b is larger, without a branch; clobbers R0 and R3.
+    fn sub_sat(&mut self, a: u8, b: u8) {
+        self.less(a, b);
+        self.alui(SUB, R0, 1);
+        self.alu(SUB, a, b);
+        self.alu(AND, a, R0);
+    }
     fn cb(&mut self, dst: u8, word: usize) {
         self.ldx(W, dst, CTX, tail::CB + 4 * word as i16);
     }
@@ -324,6 +355,14 @@ struct Gen<'a> {
     asm: Asm,
     program: &'a Program,
     maps: &'a BTreeMap<String, MapSize>,
+    records: &'a [RecordMap],
+    /// Where the registers are: a machine register and an offset (see `slot`).
+    slots: (u8, i16),
+    /// Whether ARP frames can come.
+    arp: bool,
+    /// Where the spec being generated ends.
+    spec_end: Option<Label>,
+    record: Option<Open>,
     fds: BTreeMap<String, RawFd>,
     /// For each register that holds its own value (not an alias): whether it is there.
     known: [Known; REGS],
@@ -340,11 +379,25 @@ struct Gen<'a> {
     joined: bool,
 }
 
+/// The record spec being generated.
+#[derive(Clone, Copy)]
+struct Open {
+    slot: u8,
+    ring: u32,
+    size: i16,
+    /// The packet does not reach a record.
+    skip: Label,
+    /// Past the "before" rules; past the others.
+    begun: Label,
+    done: Label,
+}
+
 /// What the interpreter computes for a binary operation on two values (None: missing).
 fn fold(op: u8, a: u64, b: u64) -> Option<u64> {
     Some(match op {
         op::ADD => a.wrapping_add(b),
         op::SUB => a.wrapping_sub(b),
+        op::SUBS => a.saturating_sub(b),
         op::MUL => a.wrapping_mul(b),
         op::DIV => a.checked_div(b)?,
         op::AND => a & b,
@@ -421,12 +474,12 @@ impl Gen<'_> {
             Some(v) if v < 1 << 31 => self.asm.movi(dst, v as i32),
             Some(v) if v < 1 << 32 => self.asm.movu(dst, v as u32),
             Some(v) => self.asm.ld64(dst, 0, v),
-            None => self.asm.ldx(DW, dst, FP, slot(c)),
+            None => self.asm.ldx(DW, dst, self.slots.0, self.slots.1 + slot(c)),
         }
     }
 
     fn put(&mut self, r: u8, src: u8) {
-        self.asm.stx(DW, FP, slot(r), src);
+        self.asm.stx(DW, self.slots.0, self.slots.1 + slot(r), src);
         self.constant[r as usize] = None;
     }
 
@@ -442,8 +495,8 @@ impl Gen<'_> {
         self.constant[y as usize] = self.constant[d as usize];
         self.value[y as usize] = self.value[d as usize];
         if self.constant[d as usize].is_none() && self.known[d as usize] != Known::No {
-            self.asm.ldx(DW, R0, FP, slot(d));
-            self.asm.stx(DW, FP, slot(y), R0);
+            self.asm.ldx(DW, R0, self.slots.0, self.slots.1 + slot(d));
+            self.asm.stx(DW, self.slots.0, self.slots.1 + slot(y), R0);
         }
         if self.known[d as usize] == Known::Maybe {
             self.asm.alu32i(AND, VALID, !Self::bit(y));
@@ -462,7 +515,7 @@ impl Gen<'_> {
             self.materialize(d);
             if self.constant[d as usize].is_some() && self.known[d as usize] == Known::Yes {
                 self.load(R1, d);
-                self.asm.stx(DW, FP, slot(d), R1);
+                self.asm.stx(DW, self.slots.0, self.slots.1 + slot(d), R1);
             }
         }
         for y in 0..REGS as u8 {
@@ -483,7 +536,7 @@ impl Gen<'_> {
         let v = |r: u8| if usize::from(r) < REGS { self.value[self.canon(r) as usize] } else { u32::MAX };
         match i.op {
             op::SRC => Some((i.op, i.imm, 0, 0, 0)),
-            op::ADD..=op::SEL => Some((i.op, 0, v(i.a), v(i.b), v(i.c))),
+            op::ADD..=op::SUBS => Some((i.op, 0, v(i.a), v(i.b), v(i.c))),
             _ => None,
         }
     }
@@ -554,8 +607,12 @@ impl Gen<'_> {
     }
 
     fn insn(&mut self, i: &Insn, at: usize) -> Result<(), CodegenError> {
-        let writes = !matches!(i.op, op::CLEAR | op::RING | op::TINIT | op::TUPD);
-        let reads_d = matches!(i.op, op::ADD..=op::SEL) && [i.a, i.b, i.c].contains(&i.dst)
+        let writes = !matches!(
+            i.op,
+            op::CLEAR | op::RING | op::TINIT | op::TUPD | op::SEE | op::SPECEND | op::ROPEN | op::RBEFORE | op::REND | op::RINIT | op::RUPD
+                | op::RLIVE | op::RCLOSE
+        );
+        let reads_d = matches!(i.op, op::ADD..=op::SUBS) && [i.a, i.b, i.c].contains(&i.dst)
             || i.op == op::STATE && (i.a == i.dst || i.need & (1 << i.dst) != 0);
         let key = self.value_key(i);
         if writes {
@@ -609,7 +666,77 @@ impl Gen<'_> {
             op::RING => self.ring(i),
             op::TINIT => self.tinit(i),
             op::TUPD => self.tupd(i),
-            op::ADD..=op::ANY2 => self.binary(i),
+            op::ADD..=op::ANY2 | op::SUBS => self.binary(i),
+            op::SEE => {
+                let end = self.asm.label();
+                self.spec_end = Some(end);
+                if self.arp && i.imm == 0 {
+                    self.asm.cb(R1, 4);
+                    self.asm.alu32i(RSH, R1, tail::ARP_BIT as i32);
+                    self.asm.jmp32i(JNE, R1, 0, end);
+                }
+            }
+            op::SPECEND => {
+                let end = self.spec_end.take().ok_or(CodegenError::Unsupported(at))?;
+                self.asm.bind(end);
+            }
+            op::ROPEN => self.open(i),
+            op::RBEFORE..=op::RCLOSE => {
+                let open = self.record.ok_or(CodegenError::Unsupported(at))?;
+                match i.op {
+                    op::RBEFORE => {
+                        // What follows is skipped for a record without packets, so no copy may be left for it to make.
+                        (0..REGS as u8).for_each(|r| self.materialize(r));
+                        self.status_is_not(RECORD_LIVE, open.begun);
+                    }
+                    op::REND => self.rule(i, open),
+                    op::RINIT => self.first_values(i, open),
+                    op::FLD => {
+                        let fail = self.asm.label();
+                        if i.c != 0 {
+                            self.asm.ldx(H, R1, PTR, STATUS);
+                            self.asm.jmpi(JEQ, R1, RECORD_NEW as i32, fail);
+                        } else {
+                            self.status_is_not(RECORD_LIVE, fail);
+                        }
+                        self.asm.ldx(width_code(i.b), R1, PTR, RECORD + i.imm as i16);
+                        self.put(i.dst, R1);
+                        self.result(i.dst, fail);
+                    }
+                    op::FLDN => {
+                        self.asm.ldx(width_code(i.b), R1, PTR, RECORD + i.imm as i16);
+                        self.put(i.dst, R1);
+                        self.known[i.dst as usize] = Known::Yes;
+                    }
+                    op::RUPD => self.update_field(i),
+                    op::RLIVE => {
+                        if i.d != 0 {
+                            self.asm.st(DW, PTR, RECORD + i.imm as i16, 0);
+                            let never = self.asm.label();
+                            if self.need([i.b], never) {
+                                self.load(R1, i.b);
+                                self.asm.stx(DW, PTR, RECORD + i.imm as i16, R1);
+                            }
+                            self.asm.bind(never);
+                        }
+                        self.asm.st(W, PTR, STATUS, RECORD_LIVE as i32);
+                        if i.e != 0 {
+                            let (quiet, end) = (self.asm.label(), self.asm.label());
+                            if self.need([i.c], quiet) {
+                                self.load(R1, i.c);
+                                self.asm.jmpi(JNE, R1, 0, end);
+                            }
+                            self.asm.bind(quiet);
+                            self.asm.st(H, PTR, QUIET, 1);
+                            self.asm.bind(end);
+                        }
+                    }
+                    _ => {
+                        self.close(i, open);
+                        self.record = None;
+                    }
+                }
+            }
             _ => return Err(CodegenError::Unsupported(at)),
         }
         Ok(())
@@ -656,9 +783,50 @@ impl Gen<'_> {
                 a.cb(R1, 4);
                 a.mov(R0, R1);
                 a.alu32i(RSH, R0, 24);
+                a.alu32i(AND, R0, 1);
                 a.jmp32i(JEQ, R0, 0, fail);
                 a.alu32i(RSH, R1, 16);
                 a.alu32i(AND, R1, 0xff);
+                maybe = Some(fail);
+            }
+            src::ETH_ARP => {
+                a.cb(R1, 4);
+                a.alu32i(RSH, R1, tail::ARP_BIT as i32);
+            }
+            src::FRAME_LEN => a.ldx(W, R1, CTX, 0),
+            src::IP_TTL => a.ldx(DW, R1, FP, TTL),
+            src::TCP_WINDOW => {
+                let fail = a.label();
+                a.ldx(DW, R1, FP, WINDOW);
+                a.jmpi(JEQ, R1, -1, fail);
+                maybe = Some(fail);
+            }
+            src::L4_PAYLOAD_LEN => {
+                let fail = a.label();
+                a.cb(R4, 4);
+                a.mov(R0, R4);
+                a.alu32i(RSH, R0, 24);
+                a.alu32i(AND, R0, 1);
+                a.jmp32i(JEQ, R0, 0, fail);
+                // The packet's end: the IPv4 total length says, but not past the frame.
+                a.cb(R1, 3);
+                a.alu32i(AND, R1, 0xffff);
+                a.alui(ADD, R1, ETH_HLEN);
+                a.ldx(W, R2, CTX, 0);
+                a.sub_sat(R1, R2);
+                // R1 = what is past the frame; take it back off.
+                a.cb(R5, 3);
+                a.alu32i(AND, R5, 0xffff);
+                a.alui(ADD, R5, ETH_HLEN);
+                a.alu(SUB, R5, R1);
+                a.mov(R2, R4);
+                a.alu32i(AND, R2, 0xff);
+                a.alu32i(RSH, R4, 16);
+                a.alu32i(AND, R4, 0xff);
+                a.alu(ADD, R2, R4);
+                a.alui(ADD, R2, ETH_HLEN);
+                a.mov(R1, R5);
+                a.sub_sat(R1, R2);
                 maybe = Some(fail);
             }
             src::TIME_NS => a.ldx(DW, R1, FP, TIME),
@@ -710,7 +878,7 @@ impl Gen<'_> {
                 _ => {}
             }
         }
-        let branchless = matches!(i.op, op::EQ | op::NE | op::LT | op::LE | op::GT | op::GE | op::ALL2 | op::ANY2);
+        let branchless = matches!(i.op, op::EQ | op::NE | op::LT | op::LE | op::GT | op::GE | op::ALL2 | op::ANY2 | op::SUBS);
         let imm = if branchless { None } else { imm };
         self.load(R1, x);
         if imm.is_none() {
@@ -724,6 +892,7 @@ impl Gen<'_> {
         match i.op {
             op::ADD => alu(a, ADD),
             op::SUB => alu(a, SUB),
+            op::SUBS => a.sub_sat(R1, R2),
             op::MUL => alu(a, MUL),
             op::AND => alu(a, AND),
             op::OR => alu(a, OR),
@@ -1115,6 +1284,7 @@ impl Gen<'_> {
             if f.kind == field::COPY_L4 {
                 self.asm.mov(R0, R4);
                 self.asm.alu32i(RSH, R0, 24);
+                self.asm.alu32i(AND, R0, 1);
                 self.asm.jmp32i(JEQ, R0, 0, end);
                 self.asm.alu32i(RSH, R4, 16);
                 self.asm.alu32i(AND, R4, 0xff);
@@ -1123,6 +1293,9 @@ impl Gen<'_> {
                 self.asm.mov(R4, R2);
             }
             self.asm.jmpi(JGT, R4, i32::from(f.size), end);
+            if self.arp && f.kind == field::COPY_IP {
+                self.asm.jmpi(JEQ, R4, 0, end);
+            }
             self.asm.alui(ADD, R2, ETH_HLEN);
             self.asm.ldx(W, R0, CTX, 0);
             self.asm.jmp(JGT, R2, R0, end);
@@ -1292,10 +1465,287 @@ impl Gen<'_> {
     }
 }
 
+impl Gen<'_> {
+    /// Jumps to `to` when the record's status is another than `status`.
+    fn status_is_not(&mut self, status: u32, to: Label) {
+        self.asm.ldx(H, R1, PTR, STATUS);
+        self.asm.jmpi(JNE, R1, status as i32, to);
+    }
+
+    /// Adds 1 to SP_STATS[index].
+    fn count(&mut self, index: u32) {
+        self.stats(index);
+        self.asm.skip(JEQ, R0, None, 0, 2);
+        self.asm.movi(R1, 1);
+        self.asm.atomic_add(DW, R0, 0, R1, false);
+    }
+
+    /// Copies the locked record to the scratch map, to be sent once it is unlocked.
+    fn keep_copy(&mut self, open: Open, which: usize, reason: i32) {
+        let to = SCRATCH_HEADER as i16 + which as i16 * open.size;
+        for at in (0..open.size).step_by(8) {
+            self.asm.ldx(DW, R1, PTR, RECORD + at);
+            self.asm.stx(DW, SCRATCH, to + at, R1);
+        }
+        self.asm.st(DW, SCRATCH, SEND[which], reason + 1);
+    }
+
+    fn open(&mut self, i: &Insn) {
+        let open = Open {
+            slot: i.dst,
+            ring: u32::from(i.c),
+            size: i.imm2 as i16,
+            skip: self.asm.label(),
+            begun: self.asm.label(),
+            done: self.asm.label(),
+        };
+        self.record = Some(open);
+        // When the condition can never hold the rest is dropped as unreachable.
+        if !self.passes(i, open.skip) {
+            self.asm.ja(open.skip);
+        }
+        let name = record_map(usize::from(i.dst));
+        let fd = self.fd(&name);
+        let key_size = self.records[usize::from(i.dst)].key_size;
+        match i.b {
+            KEY_FLOW => self.flow_key(),
+            KEY_GLOBAL => self.asm.zero(FP, KEY, key_size),
+            n => self.key_fields(KEY, key_size, i.imm, n),
+        }
+        for off in [SEND[0], SEND[1], REMOVE] {
+            self.asm.st(DW, SCRATCH, off, 0);
+        }
+        let locked = self.asm.label();
+        // Another CPU can remove the record between the lookup and the lock, and the kernel can give
+        // its memory to another key at once; both show under the lock, and the record is looked up again.
+        for _ in 0..LOOKUPS {
+            let (found, again) = (self.asm.label(), self.asm.label());
+            self.lookup(fd, KEY);
+            self.asm.jmpi(JNE, R0, 0, found);
+            // A new record: all 0, which is also its status; its first values are written under the lock.
+            let key_at = SCRATCH_HEADER as i16 + RECORD + open.size;
+            self.asm.zero(SCRATCH, SCRATCH_HEADER as i16, RECORD_HEADER + open.size as usize);
+            for k in (0..key_size as i16).step_by(8) {
+                self.asm.ldx(DW, R1, FP, KEY + k);
+                self.asm.stx(DW, SCRATCH, key_at + k, R1);
+            }
+            self.asm.map(R1, fd);
+            self.asm.stack_ptr(R2, KEY);
+            self.asm.mov(R3, SCRATCH);
+            self.asm.alui(ADD, R3, SCRATCH_HEADER as i32);
+            self.asm.movi(R4, BPF_NOEXIST);
+            self.asm.call(MAP_UPDATE);
+            self.lookup(fd, KEY);
+            self.asm.jmpi(JEQ, R0, 0, again);
+            self.asm.bind(found);
+            self.asm.mov(PTR, R0);
+            self.asm.mov(R1, PTR);
+            self.asm.call(SPIN_LOCK);
+            let stale = self.asm.label();
+            self.asm.ldx(H, R1, PTR, STATUS);
+            self.asm.jmpi(JEQ, R1, RECORD_REMOVED as i32, stale);
+            for k in (0..key_size as i16).step_by(8) {
+                self.asm.ldx(DW, R1, PTR, RECORD + open.size + k);
+                self.asm.ldx(DW, R2, FP, KEY + k);
+                self.asm.jmp(JNE, R1, R2, stale);
+            }
+            self.asm.ja(locked);
+            self.asm.bind(stale);
+            self.asm.mov(R1, PTR);
+            self.asm.call(SPIN_UNLOCK);
+            self.asm.bind(again);
+        }
+        self.count(open.ring * 2 + 1);
+        self.asm.ja(open.skip);
+        self.asm.bind(locked);
+        if i.d != 0 {
+            let going = self.asm.label();
+            self.asm.ldx(H, R1, PTR, STATUS);
+            self.asm.jmpi(JEQ, R1, RECORD_NEW as i32, going);
+            self.asm.ldx(DW, R1, PTR, RECORD + i.pad as i16);
+            self.asm.jmpi(JEQ, R1, 0, going);
+            self.asm.ldx(DW, R2, FP, TIME);
+            self.asm.jmp(JLT, R2, R1, going);
+            // One that was reset has nothing to send, only its "carry" fields to forget.
+            let empty = self.asm.label();
+            self.status_is_not(RECORD_LIVE, empty);
+            self.asm.ldx(H, R1, PTR, QUIET);
+            self.asm.jmpi(JNE, R1, 0, empty);
+            self.keep_copy(open, 0, 0);
+            self.asm.bind(empty);
+            self.asm.st(W, PTR, STATUS, RECORD_NEW as i32);
+            self.asm.bind(going);
+        }
+    }
+
+    fn rule(&mut self, i: &Insn, open: Open) {
+        let next = self.asm.label();
+        if !self.passes(i, next) {
+            self.asm.bind(next);
+            return;
+        }
+        let before = i.c != 0;
+        if i.e != 0 {
+            self.keep_copy(open, usize::from(!before), i32::from(i.d));
+        }
+        match i.f {
+            then::KEEP => {}
+            then::REMOVE => self.asm.st(W, PTR, STATUS, RECORD_REMOVED as i32),
+            _ => self.asm.st(W, PTR, STATUS, RECORD_RESET as i32),
+        }
+        if i.f == then::REMOVE {
+            self.asm.st(DW, SCRATCH, REMOVE, 1);
+        }
+        self.asm.ja(if before { open.begun } else { open.done });
+        self.asm.bind(next);
+    }
+
+    fn first_values(&mut self, i: &Insn, open: Open) {
+        self.asm.bind(open.begun);
+        // What the "before" rules computed is not there when they were skipped.
+        self.values.clear();
+        let fields: Vec<Field> = (0..i.imm2).map(|k| self.field(i.imm + k)).collect();
+        let (going, reset) = (self.asm.label(), self.asm.label());
+        self.asm.ldx(H, R1, PTR, STATUS);
+        self.asm.jmpi(JEQ, R1, RECORD_LIVE as i32, going);
+        self.asm.jmpi(JNE, R1, RECORD_NEW as i32, reset);
+        for carried in [true, false] {
+            for f in fields.iter().filter(|f| (f.big != 0) == carried) {
+                self.asm.st(width_code(f.size), PTR, RECORD + f.offset as i16, if f.reg != 0 { -1 } else { 0 });
+            }
+            if carried {
+                self.asm.bind(reset);
+            }
+        }
+        self.asm.bind(going);
+    }
+
+    fn update_field(&mut self, i: &Insn) {
+        let end = self.asm.label();
+        if !self.passes(i, end) {
+            self.asm.bind(end);
+            return;
+        }
+        let (code, off) = (width_code(i.e), RECORD + i.imm as i16);
+        match i.c {
+            how::FIRST if i.d != 0 => self.status_is_not(RECORD_NEW, end),
+            how::FIRST => {
+                self.asm.ldx(H, R1, PTR, STATUS);
+                self.asm.jmpi(JEQ, R1, RECORD_LIVE as i32, end);
+            }
+            _ => {}
+        }
+        self.load(R1, i.b);
+        let a = &mut self.asm;
+        match i.c {
+            how::ADD => {
+                a.ldx(code, R2, PTR, off);
+                a.alu(ADD, R1, R2);
+            }
+            how::MIN | how::MAX => {
+                if i.e < 8 {
+                    a.alui(LSH, R1, 64 - 8 * i32::from(i.e));
+                    a.alui(RSH, R1, 64 - 8 * i32::from(i.e));
+                }
+                a.ldx(code, R2, PTR, off);
+                a.jmp(if i.c == how::MIN { JGE } else { JLE }, R1, R2, end);
+            }
+            _ => {}
+        }
+        a.stx(code, PTR, off, R1);
+        a.bind(end);
+    }
+
+    fn close(&mut self, i: &Insn, open: Open) {
+        self.asm.bind(open.done);
+        self.asm.mov(R1, PTR);
+        self.asm.call(SPIN_UNLOCK);
+        // Before sending: other CPUs with a packet of this key wait for it.
+        let kept = self.asm.label();
+        self.asm.ldx(DW, R1, SCRATCH, REMOVE);
+        self.asm.jmpi(JEQ, R1, 0, kept);
+        let fd = self.fd(&record_map(usize::from(open.slot)));
+        self.asm.map(R1, fd);
+        self.asm.stack_ptr(R2, KEY);
+        self.asm.call(MAP_DELETE);
+        self.asm.bind(kept);
+        let ring = self.fd(&ring_map(open.ring as usize));
+        for (which, send) in SEND.into_iter().enumerate() {
+            let at = SCRATCH_HEADER as i16 + which as i16 * open.size;
+            let sent = self.asm.label();
+            self.asm.ldx(DW, R1, SCRATCH, send);
+            self.asm.jmpi(JEQ, R1, 0, sent);
+            self.asm.alui(SUB, R1, 1);
+            self.asm.stx(B, SCRATCH, at + i.imm as i16, R1);
+            self.stats(open.ring * 2);
+            self.asm.movi(R1, 0);
+            self.asm.skip(JEQ, R0, None, 0, 1);
+            self.asm.ldx(DW, R1, R0, 0);
+            self.asm.stx(DW, SCRATCH, at + i.imm2 as i16, R1);
+            self.asm.map(R1, ring);
+            self.asm.mov(R2, SCRATCH);
+            self.asm.alui(ADD, R2, i32::from(at));
+            self.asm.movi(R3, i32::from(open.size));
+            self.asm.movi(R4, 0);
+            self.asm.call(RINGBUF_OUTPUT);
+            self.asm.jmpi(JEQ, R0, 0, sent);
+            self.count(open.ring * 2);
+            self.asm.bind(sent);
+        }
+        self.asm.bind(open.skip);
+    }
+
+    /// Reads what no helper can be called for later: the TTL and the TCP window.
+    fn packet_values(&mut self, ttl: bool, window: bool) {
+        let a = &mut self.asm;
+        if ttl {
+            a.st(DW, FP, TTL, 0);
+            let done = a.label();
+            a.cb(R1, 4);
+            a.alu32i(RSH, R1, tail::ARP_BIT as i32);
+            a.jmp32i(JNE, R1, 0, done);
+            a.mov(R1, CTX);
+            a.movi(R2, ETH_HLEN + 8);
+            a.stack_ptr(R3, TTL);
+            a.movi(R4, 1);
+            a.call(SKB_LOAD_BYTES);
+            a.bind(done);
+        }
+        if window {
+            let (none, done) = (a.label(), a.label());
+            a.st(DW, FP, WINDOW, 0);
+            a.cb(R1, 3);
+            a.alu32i(RSH, R1, 16);
+            a.alu32i(AND, R1, 0xff);
+            a.jmp32i(JNE, R1, 6, none);
+            a.cb(R2, 4);
+            a.mov(R1, R2);
+            a.alu32i(RSH, R1, 8);
+            a.alu32i(AND, R1, 1);
+            a.jmp32i(JEQ, R1, 0, none);
+            a.alu32i(AND, R2, 0xff);
+            a.alui(ADD, R2, ETH_HLEN + 14);
+            a.mov(R1, CTX);
+            a.stack_ptr(R3, WINDOW);
+            a.movi(R4, 2);
+            a.call(SKB_LOAD_BYTES);
+            a.jmpi(JSLT, R0, 0, none);
+            a.ldx(H, R1, FP, WINDOW);
+            a.bswap(R1, 16);
+            a.stx(DW, FP, WINDOW, R1);
+            a.ja(done);
+            a.bind(none);
+            a.st(DW, FP, WINDOW, -1);
+            a.bind(done);
+        }
+    }
+}
+
 /// The maps the generated code uses, by name.
 pub fn maps_used(c: &Compiled) -> Vec<String> {
     let mut names: Vec<String> = c.maps.keys().cloned().collect();
     names.extend([GLOBAL_MAP, STATS_MAP, PROGS_MAP, SCRATCH_MAP].map(str::to_string));
+    names.extend(c.records.iter().map(|r| r.name.clone()));
     names
 }
 
@@ -1320,6 +1770,11 @@ fn pass(c: &Compiled, fds: &BTreeMap<String, RawFd>, launder: bool) -> Result<(V
         asm: Asm { out: Vec::new(), labels: Vec::new(), fixups: Vec::new() },
         program,
         maps: &c.maps,
+        records: &c.records,
+        slots: if c.records.is_empty() { (FP, 0) } else { (SCRATCH, SCRATCH_SLOTS) },
+        arp: c.arp,
+        spec_end: None,
+        record: None,
         fds: fds.clone(),
         known: [Known::No; REGS],
         alias: [None; REGS],
@@ -1333,21 +1788,31 @@ fn pass(c: &Compiled, fds: &BTreeMap<String, RawFd>, launder: bool) -> Result<(V
     let out = g.asm.label();
     g.asm.mov(CTX, R1);
     g.asm.movu(VALID, 0);
-    if launder {
+    if launder || !c.records.is_empty() {
         g.asm.st(W, FP, TMP, 0);
         let scratch = g.fd(SCRATCH_MAP);
         g.lookup(scratch, TMP);
         g.asm.mov(SCRATCH, R0);
         g.asm.jmpi(JEQ, SCRATCH, 0, out);
     }
-    let uses_time = insns.iter().any(|i| (i.op == op::SRC && i.imm == src::TIME_NS) || (i.op == op::STATE && i.d == kind::SINCE));
+    let uses_time = insns.iter().any(|i| (i.op == op::SRC && i.imm == src::TIME_NS) || (i.op == op::STATE && i.d == kind::SINCE) || (i.op == op::ROPEN && i.d != 0));
     if uses_time {
-        g.asm.call(KTIME_GET_NS);
-        g.asm.stx(DW, FP, TIME, R0);
+        if c.frame_time {
+            g.asm.mov(R1, CTX);
+            g.asm.movi(R2, 0);
+            g.asm.stack_ptr(R3, TIME);
+            g.asm.movi(R4, 8);
+            g.asm.call(SKB_LOAD_BYTES);
+        } else {
+            g.asm.call(KTIME_GET_NS);
+            g.asm.stx(DW, FP, TIME, R0);
+        }
     }
+    let reads = |n: u32| insns.iter().any(|i| i.op == op::SRC && i.imm == n);
+    g.packet_values(reads(src::IP_TTL), reads(src::TCP_WINDOW));
     let regs = insns.iter().flat_map(|i| [i.dst, i.a, i.b, i.c]).filter(|&r| usize::from(r) < REGS).max().map_or(0, |r| r + 1);
     for r in 0..regs {
-        g.asm.st(DW, FP, slot(r), 0);
+        g.asm.st(DW, g.slots.0, g.slots.1 + slot(r), 0);
     }
     for (at, i) in insns.iter().enumerate() {
         g.insn(i, at)?;

@@ -259,14 +259,17 @@ fn take_spec_outputs(specs: Option<LoadedSpecs>, core: Option<&mut CoreProgram>)
     };
     let mut outputs = Vec::new();
     for ((name, spec, interval), out) in loaded.specs.into_iter().zip(&loaded.compiled.outputs) {
-        match core.take_map(&out.map) {
-            Ok(map) => outputs.push(SpecOutput {
+        let open = out.open.as_ref().map(|o| core.take_map(&o.map).map(|map| (map, o.clone()))).transpose();
+        match core.take_map(&out.map).and_then(|map| Ok((map, open?))) {
+            Ok((map, open)) => outputs.push(SpecOutput {
                 name,
                 definition: spec.definition,
                 map,
                 ring: out.ring,
                 per_cpu: out.per_cpu,
                 entries: out.entries,
+                open,
+                missed: out.missed.and_then(|(map, index)| Some((core.share_array(map)?, index))),
                 interval,
             }),
             Err(e) => error!(code = %Issue::FeatureLoadFailed, feature = name.as_str(), error = %e, "cannot start the feature spec"),

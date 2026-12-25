@@ -1,3 +1,5 @@
+use gw_common::spec::{RECORD_HEADER, RECORD_LIVE, RECORD_RESET};
+
 use super::definition::{Definition, Endian, Field, Merge, Scalar};
 use crate::kernel::bpf::user::Table;
 
@@ -35,6 +37,53 @@ impl Records for Table {
     }
     fn copy(&self, i: usize, c: usize) -> &[u8] {
         Table::value(self, i, c)
+    }
+}
+
+/// The map of a record or connection spec's open records (DECISIONS.md §26). `locked`: each value
+/// starts with a lock and a status.
+pub struct OpenRecords<'a> {
+    pub table: &'a Table,
+    pub locked: bool,
+}
+
+impl OpenRecords<'_> {
+    fn status(&self, i: usize) -> u32 {
+        if !self.locked {
+            return RECORD_LIVE;
+        }
+        u32::from_ne_bytes(self.table.value(i, 0)[4..RECORD_HEADER].try_into().unwrap()) & 0xffff
+    }
+
+    /// Whether the record has had a packet since it was made (one that was reset has) and no program is removing it.
+    pub fn begun(&self, i: usize) -> bool {
+        matches!(self.status(i), RECORD_LIVE | RECORD_RESET)
+    }
+
+    /// Whether the record has packets that have not been sent.
+    pub fn live(&self, i: usize) -> bool {
+        self.status(i) == RECORD_LIVE
+    }
+
+    /// Whether the record is sent if it has expired ("expire_send").
+    pub fn sent_when_expired(&self, i: usize) -> bool {
+        self.live(i) && (!self.locked || self.table.value(i, 0)[6..RECORD_HEADER] == [0, 0])
+    }
+}
+
+impl Records for OpenRecords<'_> {
+    fn len(&self) -> usize {
+        self.table.len()
+    }
+    fn key(&self, i: usize) -> &[u8] {
+        self.table.key(i)
+    }
+    fn copies(&self, _: usize) -> usize {
+        1
+    }
+    fn copy(&self, i: usize, _: usize) -> &[u8] {
+        let value = self.table.value(i, 0);
+        if self.locked { &value[RECORD_HEADER..value.len() - self.table.key(i).len()] } else { value }
     }
 }
 
@@ -93,6 +142,7 @@ struct Src {
     merge: Merge,
     count: usize,
     column: usize,
+    unset: Option<u64>,
 }
 
 impl Src {
@@ -104,6 +154,7 @@ impl Src {
             merge: field.merge.unwrap_or(Merge::First),
             count: field.len.unwrap_or(1) as usize,
             column,
+            unset: field.unset,
         }
     }
 }
@@ -135,6 +186,10 @@ impl Decoder {
             skip_zero,
             expire: definition.expire,
         }
+    }
+
+    pub fn value_size(&self) -> usize {
+        self.value_size
     }
 
     pub fn expires(&self) -> bool {
@@ -225,6 +280,8 @@ fn scalar(s: &Src, bytes: &[u8]) -> Value {
     if s.scalar.is_signed() {
         let shift = 64 - 8 * bytes.len() as u32;
         Value::Signed(((raw << shift) as i64) >> shift)
+    } else if s.unset == Some(raw) {
+        Value::Null
     } else {
         Value::Unsigned(raw)
     }

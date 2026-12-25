@@ -14,3 +14,7 @@ gw-common = { path = "../gw-common" }
 [[bin]]
 name = "gw-ebpf"
 path = "src/main.rs"
+
+[[bin]]
+name = "gw-ebpf-conn"
+path = "src/conn.rs"

@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::{collections::BTreeMap, time::Duration};
 
 use super::packet::*;
 use super::*;
@@ -6,9 +6,9 @@ use crate::{
     features::{
         definition::{Field, Layout},
         spec::{
-            Spec,
-            compile::compile,
-            model::{self, Packet},
+            Spec, StateKey,
+            compile::{OpenRecords, compile},
+            model::{self, LIVE, NEW, Open, Output, Packet},
         },
     },
     kernel::bpf::user::{Ring, Table},
@@ -94,6 +94,42 @@ const CLOCK: &str = r#"{
 pub(super) enum Got {
     Ring(Vec<Vec<u8>>),
     Table(BTreeMap<Vec<u8>, Vec<u8>>),
+    /// What was sent, and the records still open.
+    Record(Vec<Vec<u8>>, BTreeMap<Vec<u8>, Open>),
+}
+
+/// The time the specs see for each packet.
+#[derive(Clone, Copy)]
+pub(super) enum Clock<'a> {
+    Kernel,
+    /// The kernel's, waiting this long before frame i.
+    Paused(&'a dyn Fn(usize) -> Duration),
+    /// What `at` wrote in the frame, as `features test --pcap-time` does.
+    Frames,
+}
+
+/// The frame as seen at this time, for `Clock::Frames`.
+pub(super) fn at(mut frame: Frame, time_ns: u64) -> Frame {
+    frame.bytes[..8].copy_from_slice(&time_ns.to_ne_bytes());
+    frame
+}
+
+/// An open record starts with its lock and status (u32 each).
+const RECORD_HEADER: usize = 8;
+
+/// A record spec's open records, as its map has them.
+pub(super) fn open_records(core: &mut CoreProgram, open: &OpenRecords, value: &Layout) -> BTreeMap<Vec<u8>, Open> {
+    let map = core.take_map(&open.map).unwrap();
+    let mut table = Table::from_locked_map(map, &open.map, open.key_size, open.value_size(value.size)).unwrap();
+    table.read(1 << 20).unwrap();
+    let word = |v: &[u8], at: usize| u32::from_le_bytes(v[at..at + 4].try_into().unwrap());
+    (0..table.len())
+        .map(|i| {
+            let v = table.value(i, 0);
+            assert_eq!(word(v, 0), 0, "{}: the lock reads as 0", open.map);
+            (table.key(i).to_vec(), Open { status: word(v, 4) & 0xffff, quiet: word(v, 4) >> 16 != 0, record: v[RECORD_HEADER..][..value.size].to_vec() })
+        })
+        .collect()
 }
 
 fn merged(table: &Table, value: &Layout) -> BTreeMap<Vec<u8>, Vec<u8>> {
@@ -119,16 +155,29 @@ fn run_specs<'f>(specs: &[&Spec], frames: &'f [Frame]) -> (Vec<Got>, Vec<Packet<
 
 /// The same, in a forwarding mode.
 pub(super) fn run_specs_on<'f>(specs: &[&Spec], frames: &'f [Frame], mode: Mode) -> (Vec<Got>, Vec<Packet<'f>>) {
-    let clock = Spec::parse(CLOCK, "clock").unwrap();
+    run_specs_timed(specs, frames, mode, Clock::Kernel)
+}
+
+fn run_specs_timed<'f>(specs: &[&Spec], frames: &'f [Frame], mode: Mode, time: Clock) -> (Vec<Got>, Vec<Packet<'f>>) {
+    let arp = specs.iter().any(|s| s.arp);
+    let clock = if arp { CLOCK.replacen('{', r#"{"frames": ["ipv4", "arp"], "#, 1) } else { CLOCK.to_string() };
+    let clock = Spec::parse(&clock, "clock").unwrap();
     let all: Vec<&Spec> = std::iter::once(&clock).chain(specs.iter().copied()).collect();
-    let compiled = compile(&all).unwrap();
+    let mut compiled = compile(&all).unwrap();
+    compiled.frame_time = matches!(time, Clock::Frames);
     let start = std::time::Instant::now();
     let mut core = CoreProgram::load_with(&[LOOPBACK, OTHER_PORT], mode, Some(&compiled)).unwrap();
     if std::env::var_os("SPEC_TIMES").is_some() {
         let verified = core.generated.as_ref().and_then(|g| g.verifier_cost().0);
         eprintln!("LOAD: {} ms, generated verified {verified:?}", start.elapsed().as_millis());
     }
-    for f in frames {
+    for (i, f) in frames.iter().enumerate() {
+        if let Clock::Paused(pause) = time {
+            let wait = pause(i);
+            if !wait.is_zero() {
+                std::thread::sleep(wait);
+            }
+        }
         run(&core, f);
     }
     let mut got: Vec<Got> = all
@@ -136,7 +185,10 @@ pub(super) fn run_specs_on<'f>(specs: &[&Spec], frames: &'f [Frame], mode: Mode)
         .zip(&compiled.outputs)
         .map(|(spec, out)| {
             let map = core.take_map(&out.map).unwrap();
-            if out.ring {
+            if let Some(open) = &out.open {
+                let sent = Ring::from_map(map, &out.map).unwrap().drain(usize::MAX);
+                Got::Record(sent, open_records(&mut core, open, &spec.definition.value))
+            } else if out.ring {
                 Got::Ring(Ring::from_map(map, &out.map).unwrap().drain(usize::MAX))
             } else {
                 let key = spec.definition.key.as_ref().unwrap();
@@ -154,7 +206,7 @@ pub(super) fn run_specs_on<'f>(specs: &[&Spec], frames: &'f [Frame], mode: Mode)
     let mut seen = ticks.iter();
     let packets = frames
         .iter()
-        .map(|f| match model::seen(&f.bytes) {
+        .map(|f| match model::seen(&f.bytes, arp) {
             true => {
                 let &(_, time_ns, tstamp) = seen.next().expect("the model sees no more packets than the generated program");
                 Packet { bytes: &f.bytes, time_ns, tstamp }
@@ -172,17 +224,49 @@ pub(super) fn same_as_model(what: &str, specs: &[&Spec], frames: &[Frame]) {
 }
 
 pub(super) fn same_as_model_on(what: &str, specs: &[&Spec], frames: &[Frame], mode: Mode) {
+    same_as_model_timed(what, specs, frames, mode, Clock::Kernel);
+}
+
+/// The same with the packets' times chosen; returns what the model gave for each spec.
+pub(super) fn same_as_model_timed(what: &str, specs: &[&Spec], frames: &[Frame], mode: Mode, time: Clock) -> Vec<Output> {
     let what = format!("{what} ({mode:?})");
-    let (got, packets) = run_specs_on(specs, frames, mode);
+    let (got, packets) = run_specs_timed(specs, frames, mode, time);
+    let mut wanted = Vec::new();
     for ((spec, got), i) in specs.iter().zip(&got).zip(0..) {
         let want = model::run(spec, &packets);
         match got {
+            Got::Record(sent, open) => {
+                same_records(&format!("{what}: spec {i}"), &spec.definition.value, sent, &want.records);
+                same_open(&format!("{what}: spec {i}"), spec, open, &want.open);
+            }
             Got::Ring(records) => same_records(&format!("{what}: spec {i}"), &spec.definition.value, records, &want.records),
             Got::Table(table) => {
                 assert_eq!(table.keys().collect::<Vec<_>>(), want.table.keys().collect::<Vec<_>>(), "{what}: spec {i}: the same keys");
                 for (k, v) in table {
                     assert_eq!(v, &want.table[k], "{what}: spec {i}: key {k:?}");
                 }
+            }
+        }
+        wanted.push(want);
+    }
+    wanted
+}
+
+/// The same records are open, with the same status and fields. Of a reset record only what the
+/// next packet can still see is compared: its carried fields and when it expires.
+fn same_open(what: &str, spec: &Spec, ebpf: &BTreeMap<Vec<u8>, Open>, model: &BTreeMap<Vec<u8>, Open>) {
+    let r = spec.record().unwrap();
+    // The one record for all packets may be there before the first packet, as new.
+    let ebpf: BTreeMap<_, _> = ebpf.iter().filter(|(_, o)| r.key != StateKey::Global || o.status != NEW).collect();
+    assert_eq!(ebpf.keys().copied().collect::<Vec<_>>(), model.keys().collect::<Vec<_>>(), "{what}: the same open records");
+    for (k, e) in ebpf {
+        let m = &model[k];
+        assert_eq!(e.status, m.status, "{what}: open record {k:?}, status");
+        assert!(e.status != LIVE || e.quiet == m.quiet, "{what}: open record {k:?}, sent if it expires");
+        for (i, f) in spec.definition.value.fields.iter().enumerate() {
+            if e.status == LIVE || r.fields.get(i).is_none_or(|f| f.carry) {
+                let at = f.offset..f.offset + f.size();
+                assert_eq!(e.record[at.clone()], m.record[at], "{what}: open record {k:?} (status {}), field {}", e.status, f.name);
             }
         }
     }
@@ -200,6 +284,7 @@ fn the_example_specs_give_what_the_model_gives() {
     let counts: Vec<usize> = got.iter().map(|g| match g {
         Got::Ring(r) => r.len(),
         Got::Table(t) => t.len(),
+        Got::Record(sent, _) => sent.len(),
     }).collect();
     assert!(counts[0] > 1000 && counts[1] >= 150 && counts[2] > 100, "each spec emits ({counts:?})");
 }
@@ -285,11 +370,32 @@ fn how_much_the_verifier_goes_through() {
     let pp = Spec::parse(example!("perpacket"), "perpacket").unwrap();
     let firstn = Spec::parse(example!("firstn"), "firstn").unwrap();
     let tw = Spec::parse(example!("timewindow"), "timewindow").unwrap();
-    let three = compile(&[&pp, &firstn, &tw]).unwrap();
-    let one = compile(&[&firstn]).unwrap();
-    for (what, specs) in [("core only", None), ("firstn spec", Some(&one)), ("3 specs", Some(&three))] {
+    let ladder = Spec::parse(example!("ladder"), "ladder").unwrap();
+    let window = Spec::parse(example!("window"), "window").unwrap();
+    let flowend = Spec::parse(example!("flowend"), "flowend").unwrap();
+    let connend = Spec::parse(example!("connend"), "connend").unwrap();
+    let sets: [(&str, &[&Spec]); 10] = [
+        ("core only", &[]),
+        ("firstn", &[&firstn]),
+        ("perpacket, firstn, timewindow", &[&pp, &firstn, &tw]),
+        ("ladder", &[&ladder]),
+        ("window", &[&window]),
+        ("flowend", &[&flowend]),
+        ("connend", &[&connend]),
+        ("ladder, window", &[&ladder, &window]),
+        ("window, flowend", &[&window, &flowend]),
+        ("ladder, window, flowend", &[&ladder, &window, &flowend]),
+    ];
+    for (what, specs) in sets {
+        let compiled = (!specs.is_empty()).then(|| compile(specs).unwrap());
         let start = std::time::Instant::now();
-        let core = CoreProgram::load_with(&[LOOPBACK, OTHER_PORT], Mode::Bridge, specs).unwrap();
+        let core = match CoreProgram::load_with(&[LOOPBACK, OTHER_PORT], Mode::Bridge, compiled.as_ref()) {
+            Ok(core) => core,
+            Err(e) => {
+                eprintln!("COST {what}: refused after {} ms: {}", start.elapsed().as_millis(), e.to_string().lines().next().unwrap());
+                continue;
+            }
+        };
         let (verified, jited) = core.program.verifier_cost();
         let generated = core.generated.as_ref().map(|g| (g.instructions(), g.verifier_cost()));
         eprintln!("COST {what}: core verified {verified:?}, jited {jited:?} bytes; generated (instructions, (verified, jited)) {generated:?}; load {} ms", start.elapsed().as_millis());
@@ -330,25 +436,39 @@ fn cost_per_packet() {
     for (name, spec) in [("perpacket", &pp), ("firstn", &firstn), ("timewindow", &tw)] {
         measure(name, &[spec]);
     }
+    let examples: Vec<(&str, Spec)> = [
+        ("ladder", example!("ladder")),
+        ("window", example!("window")),
+        ("flowend", example!("flowend")),
+        ("connend", example!("connend")),
+    ]
+    .map(|(n, text)| (n, parse(n, text)))
+    .into();
+    for (name, spec) in &examples {
+        measure(name, &[spec]);
+    }
+    measure("ladder+window+flowend+connend", &examples.iter().map(|(_, s)| s).collect::<Vec<_>>());
 }
 
-mod random {
+pub(super) mod random {
     use proptest::prelude::*;
     use proptest::sample::select;
     use proptest::strategy::ValueTree;
 
     use super::*;
 
-    const INT_SOURCES: [&str; 9] =
-        ["ip.proto", "ip.total_len", "ip.hdr_len", "l4.present", "l4.src_port", "l4.dst_port", "l4.hdr_len", "tcp.flags", "time.ns"];
-    const BINARY: [&str; 15] = ["add", "sub", "mul", "div", "bit_and", "bit_or", "shl", "shr", "eq", "ne", "lt", "le", "gt", "ge", "default"];
+    const INT_SOURCES: [&str; 14] = [
+        "ip.proto", "ip.total_len", "ip.hdr_len", "l4.present", "l4.src_port", "l4.dst_port", "l4.hdr_len", "tcp.flags", "time.ns", "ip.ttl",
+        "frame.len", "tcp.window", "l4.payload_len", "eth.arp",
+    ];
+    const BINARY: [&str; 16] = ["sub_sat", "add", "sub", "mul", "div", "bit_and", "bit_or", "shl", "shr", "eq", "ne", "lt", "le", "gt", "ge", "default"];
 
-    fn addr() -> impl Strategy<Value = String> {
+    pub(in super::super) fn addr() -> impl Strategy<Value = String> {
         select(&["\"ip.src\"", "\"ip.dst\"", "\"10.0.1.2\"", "\"10.1.0.1\""][..]).prop_map(str::to_string)
     }
 
     /// An integer expression that may use the states named in `states`.
-    fn int(states: &'static [&'static str]) -> impl Strategy<Value = String> {
+    pub(in super::super) fn int(states: &'static [&'static str]) -> impl Strategy<Value = String> {
         let leaf = prop_oneof![
             select(&INT_SOURCES[..]).prop_map(|s| format!("\"{s}\"")),
             (0u64..300).prop_map(|n| n.to_string()),
@@ -382,11 +502,11 @@ mod random {
         })
     }
 
-    fn states() -> impl Strategy<Value = String> {
+    pub(in super::super) fn states() -> impl Strategy<Value = String> {
         (state("s0", &["ip.proto"]), state("s1", &["s0"])).prop_map(|(a, b)| format!("{a}, {b}"))
     }
 
-    fn ring_spec() -> impl Strategy<Value = String> {
+    pub(in super::super) fn ring_spec() -> impl Strategy<Value = String> {
         let field = prop_oneof![
             (select(&["u8", "u16", "u32", "u64"][..]), any::<bool>(), int(&["s0", "s1"])).prop_map(|(t, big, e)| {
                 let endian = if big && t != "u8" { r#", "endian": "big""# } else { "" };

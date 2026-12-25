@@ -281,47 +281,34 @@ wnc-gw 從 suricata.yaml 設定的 eve-log 檔讀 alert，每 `eve_interval` 秒
 
 **feature spec：用 JSON 描述特徵，由 wnc-gw 產生 eBPF**（DECISIONS.md §26）〔已實作〕
 
-格式沿用 `[[features]]` 的定義檔（`map`、`key`、`value`、`derived`），欄位多寫「值從哪裡來」，wnc-gw 依此自己建 map 和 eBPF，使用者不用寫 eBPF。setting 裡寫成 `[[features]]` 的 `name`＋`spec`（不寫 `program`、`entry`、`definition`、`hook`、`xdp_mode`，寫了是 C004）：
-
-```toml
-[[features]]
-name = "events"
-spec = "/etc/wnc-gw/features/events.json"
-interval = 1          # table 的讀取間隔（秒），預設 1
-```
-`spec_examples/` 有三份範例（perpacket：每個封包一筆，Whisper 的欄位；firstn：每條 flow 前 5 個封包的 header；timewindow：每個來源依目的地、port、大小、間隔的計數）。
+用一份 JSON 寫要從封包算出什麼，wnc-gw 依此自己建 map 和 eBPF，使用者不用寫 eBPF。**每個參數的作用、可用的封包欄位和運算、例子、注意事項、上限，見 [docs/feature-spec.md](docs/feature-spec.md)。**
 
 ```json
 {
-  "ring": {},
+  "table": {},
+  "key": [{"name": "saddr", "from": "ip.src"}],
   "value": [
-    {"name": "saddr", "from": "ip.src"},
-    {"name": "len", "from": "ip.total_len"},
-    {"name": "seq", "from": "ring.seq"}
+    {"name": "pkts", "add": 1},
+    {"name": "bytes", "add": "ip.total_len"}
   ]
 }
 ```
 
-- 模式二選一：`ring`（每個符合 `when` 的封包送一筆）或 `table`（依 `key` 累加 `value` 的 `add`，user space 定期讀）。
-- 值：`from` 可以寫封包欄位（`wnc-gw features sources` 列出全部，例如 `ip.src`、`l4.dst_port`、`tcp.flags`、`bytes.ip`、`time.ns`、`ring.seq`、`ring.drops`）、`state` 的名稱、數字、IPv4 位址，或運算 `{"op": "...", "args": [...]}`（四則、位元、比較、`all`／`any`／`not`、`bit_length`、`default`、`present`）、`{"case": [[條件, 值], ...], "else": 值}`。任何一個值缺了（狀態滿了、header 不完整），那一筆就不送。
-- `state`：每個 key 在封包之間留的值。`count`（這個 key 之前幾個封包）、`since`（距離上一個同 key 的封包幾 ns）；key 是 `"flow"`（5-tuple，兩個方向算同一條）、值的清單，或不寫（全部共用一個）。
-- `group`（table）：一個封包依 `by` 的每一項各更新一次，key 多兩欄：項目的編號（u8，0 起）和值；輸出多一欄 `<name>_name` 是項目的名稱。`timewindow` 就是依來源分成 total、dst、sport、dport、len、gap 六組。
-- 模式決定的東西 wnc-gw 自己補，`wnc-gw features check` 會列出補了什麼：
-  - `from` 是封包欄位時 `type`、`len` 照那個欄位；
-  - ring：大小 4 MiB，沒寫 `ring.drops` 時自動在最後加 `drops`（ring 塞不下的筆數）；
-  - table：65,536 筆、per-CPU、value `u64`、`merge` 為 `sum`；`group` 的值 `u32`；
-  - state：65,536 筆；`map` 名稱用特徵名稱的大寫。
-- `wnc-gw features init <檔案> --ring|--table|--from perpacket|firstn|timewindow` 寫一份可以直接用的起始檔，旁邊放 `feature_spec.schema.json`（JSON Schema，編輯器用它自動完成、顯示說明和預設值、標出打錯的欄位名稱）。schema 在 repo 是 `feature_spec_schema.json`，由測試從程式的型別產生並比對（`WNC_GW_WRITE_SCHEMA=1 cargo test --target x86_64-unknown-linux-musl features::spec::tests::the_schema_file` 重新產生）。schema 只檢查格式，名稱存不存在、型別合不合由 `features check` 檢查。
-- 怎麼跑：wnc-gw 把所有 spec 編成一段中間指令（`src/features/spec/compile.rs`，格式在 `gw-common/src/spec.rs`），再由它產生專用的 eBPF 指令（`src/features/spec/codegen.rs`：偏移、大小、map 都是常數，常數折疊、同一個運算式只算一次），用 `BPF_PROG_LOAD` 直接載入（不經編譯器）。core 程式（有特徵的那份 ELF）每個封包最先解析 header 放進 `__sk_buff.cb`，tail call 產生的程式，它做完再 tail call 回 core 的其餘部分（內建特徵、查 trust）。好幾份 spec 有相同的 state 時只算一次、共用一個 map。輸出用 core 程式裡預先宣告的通用 map：state 8 個、ring 4 個、table 4 個（shared 和 per-CPU 各一份），沒用到的建成最小；key、value 的大小在載入前改寫進 ELF 的 map 定義。上限：ring 和 table 的 spec 各 4 份、有 key 的 state 共 8 個、沒有 key 的 8 個；一筆記錄最多 16 個欄位、512 bytes；table 的 key 最多 8 個欄位、64 bytes，value 最多 8 個欄位、64 bytes；同時存在的值 32 個；全部 spec 共 1,023 條中間指令。超過時 `features check`、doctor 會說明。
-- doctor 讀每個 spec、印出補完的結果，並把全部 spec 一起編一次、產生指令（和 run 一樣，印出指令數）；spec 檔也列進「非 root 能不能改」的檢查。`wnc-gw features test <name> <pcap>` 也接受 spec（只產生這一份，載入 core 和產生的程式、不掛上，試跑）。
-- 帶 spec 的 core 載入失敗時（例如記憶體不夠建 map），run 記 ERROR G011 後改掛沒有 spec 的 core，trust 照常。spec 的檢查擋掉 kernel 一定會拒絕的大小（`entries` 最多 2^24、ring 最多 2^30）。
-- 驗證（`src/features/spec/`、`src/datapath/ingress/tests/spec.rs`，後者要 `CAP_BPF`）：
-  - 參考模型（`spec/model.rs`，只在測試用）照 spec 一個封包一個封包算出 eBPF 該給的記錄和 table（移除之前驗證過：三份範例 spec 的參考模型和手寫的內建特徵逐筆相同）。產生的程式和參考模型逐筆相同：三份範例 spec、每種運算各一欄、隨機產生的 spec 和封包（每次 48 組，`SPEC_CASES` 可加，最多跑過 300 組）、刁鑽的設定和封包（`tests/spec_edge.rs`：IP option、截斷、TCP header 長度 0、立即值邊界、共用 state、所有 slot、bridge 和 routed）。
-  - 故意改壞產生器 10 處（2 處是等價的），其餘都會讓測試失敗。
-  - 只給 `CAP_BPF`＋`CAP_NET_ADMIN`：筆電 kernel 7.0（容器）和 Pi 6.18 都載得進，所有 slot 都用上時也一樣；產生的程式 verifier 處理的指令數，300 組隨機 spec 中位數 988、最大 38,483。
-  - 整合測試 `tests/integration/scenarios/feature_spec.sh`：`features init --from` 的兩份 spec 掛在 `wnc-gw run` 上，UDP 流量的每個封包都有記錄、table 計數和分組名稱正確、停止時乾淨卸下。
-- 成本（Pi 4、鎖 1000 MHz、只給 CAP_BPF；perpacket＋firstn＋timewindow；`BPF_PROG_TEST_RUN`，同一個沒被信任的 TCP 封包）：eBPF 每個封包 2.17–2.23 µs（移除前量的：手寫內建 2.26–2.43 µs、通用直譯程式 11.6–11.7 µs）；載入 0.24 s。真的流量（整台 CPU 每封包，減手寫）：A 有信任 −2.7…+2.2 µs、沒有信任 +0.3…+2.0 µs；B 有信任 +7.1…+20.4、沒有信任 +11.3…+17.4（`tests/features/builtin/README.md`）。
-- 還沒做：ladder、window、flowend、connend 要的機制（第 2^k 個送出、全部封包共用一個窗、每個方向的狀態、結束規則、TCP 狀態機）、一份 spec 帶好幾個輸出、counter 模式、XDP、ring 塞不下時的參考模型。
+setting 裡寫成 `[[features]]` 的 `name`＋`spec`（不寫 `program`、`entry`、`definition`、`hook`、`xdp_mode`，寫了是 C004）：
+
+```toml
+[[features]]
+name = "per_src"
+spec = "/etc/wnc-gw/features/per_src.json"
+interval = 1          # table 的讀取間隔（秒），預設 1
+```
+
+- 四種模式選一：`ring`（每個符合條件的封包送一筆）、`table`（依 `key` 累加，定期讀）、`record`（每條 flow 或每個窗一筆，依規則結束時送出）、`connection`（每條連線一筆，照 Zeek 的 conn.log）。
+- 指令：`wnc-gw features init`（產生起始檔，可以從 `spec_examples/` 的 7 個範例開始）、`sources`（列出封包欄位）、`check`（檢查，列出自動補的預設值）、`test`（用 pcap 試跑，不掛上）。
+- 怎麼跑：wnc-gw 把全部 spec 產生成一支專用的 eBPF 程式（不經編譯器），core 程式每個封包先 tail call 它，再查 trust。載入失敗時記 ERROR G011，改掛沒有 spec 的 core，trust 照常。
+- 成本（Pi 4、1000 MHz，三份範例 spec 一起）：每個封包 2.17–2.23 µs，載入 0.24 s。`record`、`connection` 的範例單獨開：ladder 0.96 µs、window 1.78、flowend 1.82、connend 0.98。做法、驗證和完整的量測在 DECISIONS.md §26。
+- `record` 沒有寫 `expire` 時，沒有結束的 flow 會一直佔著位置；滿了之後新的 flow 不記錄，並警告 G016。範例 `ladder`、`flowend` 已經寫了：1 個封包的 flow 閒置 5 秒、其他閒置 120 秒就刪除；`expire_send` 決定到期時要不要送出。
+- 還沒做：一份 spec 帶好幾個輸出、counter 模式、XDP。
 
 ### 3. 誰控制什麼
 
@@ -421,11 +408,12 @@ flowchart LR
 
 | 目錄／檔案 | 內容 |
 |---|---|
+| `docs/` | 使用手冊：feature spec 的參數（`feature-spec.md`） |
 | `src/cli/` | 子命令（doctor、run、trust、show、explain、features）和 log 初始化 |
 | `src/issue.rs` | doctor 結果和 `run` 的 WARN／ERROR log 的代碼（`Issue`），以及 `explain` 印的說明 |
 | `src/config/` | 讀設定檔，CLI 參數可以蓋過（`mod.rs`）；依名稱或 MAC 找出 LAN、WAN 是哪張網卡（`ports.rs`）；ids／ips（`protection.rs`） |
 | `src/forwarding/` | bridge、routed 兩種模式各自的環境檢查（trait） |
-| `gw-ebpf/`、`build.rs` | 在 kernel 裡跑的 eBPF 程式（`no_std`，用 nightly 編）；`build.rs` 編兩份（只有核心、加上 `feature-specs` 的 `src/features/`：把封包交給 feature spec 產生的程式），由 `src/datapath/ingress.rs` 嵌進 wnc-gw |
+| `gw-ebpf/`、`build.rs` | 在 kernel 裡跑的 eBPF 程式（`no_std`，用 nightly 編）；`build.rs` 編三份（只有核心；加上 `feature-specs` 的 `src/features/`，把封包交給 feature spec 產生的程式；`src/conn.rs`，`connection` 模式的 TCP 狀態機，有用到才載入），由 `src/datapath/ingress.rs` 嵌進 wnc-gw |
 | `src/datapath/` | 封包怎麼走：核心 eBPF 程式掛在哪（`hook.rs`：xdp 設定的判斷）、載入並掛到兩個 port 的 TCX ingress 第一位和 trust map（`ingress.rs`）、`[trust] backend` 和兩種信任方式共用的 `TrustStore` trait（`trust.rs`）、我們的 nft table 和 ct mark 信任（`firewall.rs`） |
 | `src/agent/` | 3d：自動信任的狀態機（`trust.rs`）、`Privd` trait 和 `LocalPrivd`（持有核心程式；之後拆出有權限的 process 時，換成跨 process 的實作）、`wnc-gw trust` 和 `run` 之間的 unix socket（`control.rs`，一行 JSON 的請求和回應） |
 | `src/ids/` | 啟動和監督 Suricata、讀 Suricata 的資訊和 EVE 檔裡的 alert |

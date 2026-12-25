@@ -100,7 +100,7 @@ fn specs_that_each_pass_but_do_not_fit_together_are_one_finding() {
     let dir = spec_dir("five", &[("r.json", security_gateway::features::spec::TEMPLATE_RING)]);
     let five: Vec<FeatureSpecSettings> = (0..5).map(|i| spec_setting(&format!("r{i}"), &dir.join("r.json"))).collect();
     let found = check_specs(&five);
-    assert_eq!(errors(&found), ["feature specs: they do not fit in one program: more than 4 ring specs"]);
+    assert_eq!(errors(&found), ["feature specs: they do not fit in one program: more than 4 ring and record specs"]);
     assert_eq!(errors(&check_specs(&five[..4])), Vec::<&str>::new());
     std::fs::remove_dir_all(dir).unwrap();
 }

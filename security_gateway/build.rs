@@ -14,16 +14,18 @@ fn main() {
     println!("cargo::rerun-if-changed={}", manifest_dir.join("gw-common").display());
     println!("cargo::rerun-if-changed={}", manifest_dir.join("Cargo.lock").display());
 
-    build(&manifest_dir, &out_dir, EBPF_PACKAGE, &[], "-Cdebuginfo=2\x1f-Clink-arg=--btf");
+    build(&manifest_dir, &out_dir, EBPF_PACKAGE, EBPF_PACKAGE, &[], "-Cdebuginfo=2\x1f-Clink-arg=--btf");
+    // The connection records of feature specs, loaded only when a spec asks for them.
+    build(&manifest_dir, &out_dir, "gw-ebpf-conn", "gw-ebpf-conn", &[], "-Cdebuginfo=2\x1f-Clink-arg=--btf");
     // The same core with the hand-over to the program generated from feature specs (DECISIONS.md §26).
-    build(&manifest_dir, &out_dir, "gw-ebpf-features", &["--features", "feature-specs"], "-Cdebuginfo=2\x1f-Clink-arg=--btf");
+    build(&manifest_dir, &out_dir, "gw-ebpf-features", EBPF_PACKAGE, &["--features", "feature-specs"], "-Cdebuginfo=2\x1f-Clink-arg=--btf");
 }
 
-fn build(manifest_dir: &Path, out_dir: &Path, output_name: &str, extra: &[&str], rustflags: &str) {
+fn build(manifest_dir: &Path, out_dir: &Path, output_name: &str, bin: &str, extra: &[&str], rustflags: &str) {
     let target_dir = out_dir.join(format!("{output_name}-target"));
     let output = Command::new("rustup")
         .args(["run", EBPF_TOOLCHAIN, "cargo", "build", "--quiet", "--release"])
-        .args(["--package", EBPF_PACKAGE, "--target", EBPF_TARGET, "-Z", "build-std=core"])
+        .args(["--package", EBPF_PACKAGE, "--bin", bin, "--target", EBPF_TARGET, "-Z", "build-std=core"])
         .args(extra)
         .arg("--target-dir")
         .arg(&target_dir)
@@ -45,7 +47,7 @@ fn build(manifest_dir: &Path, out_dir: &Path, output_name: &str, extra: &[&str],
             String::from_utf8_lossy(&output.stderr)
         );
     }
-    let built = target_dir.join(EBPF_TARGET).join("release").join(EBPF_PACKAGE);
+    let built = target_dir.join(EBPF_TARGET).join("release").join(bin);
     if let Err(e) = fs::copy(&built, out_dir.join(output_name)) {
         panic!("cannot copy {}: {e}", built.display());
     }

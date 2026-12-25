@@ -49,6 +49,8 @@ bash tests/integration/run_docker.sh nat        # 只跑一個
 | `access.sh` | 規則檔 owner nobody、mode 666，log 目錄 owner nobody 且裡面有指向 root 檔案的 symlink：doctor 要給 A001，run 不能經 symlink 寫檔 | note S6 |
 | `features_config.sh` | 同一支 XDP 程式讀兩個 map（doctor 要接受）；兩個 feature 讀同一個 map（只載入一份，或 doctor 要說）；ring buffer 設了 `interval`（doctor 要說） | note F1、F2、F3 |
 | `feature_starve.sh` | ring buffer 的記錄來得比 wnc-gw 寫得快（`ping -f`）時：排在後面的 map 照樣每秒被讀、`trust list` 1 秒內有回應、alert 寫進 EVE 後 2 秒內被讀到 | note O4 |
+| `feature_records.sh` | ladder、window、flowend、connend 四份範例 spec 一起跑；到期輸出；map 滿時的 G016 | — |
+| `feature_scan.sh` | 每秒 5,000 條只有一個 SYN 的新 flow：`ladder`、`flowend` 有過期設定時 map 不會滿、不輸出一個封包的 flow；拿掉設定是對照組，會有 G016 | — |
 | `pinned.sh` | feature 的 map 宣告成 pinned：doctor 要說、run 停止後 bpffs 不能留東西、下一次 run 不能讀到上一次的計數、兩個 feature 不能寫到同一份 | note O2 |
 | `wide_range.sh` | `queue = "0-63"`、`"0-255"`、`group = "10-265"`：Suricata 要能開始檢查，否則設定要被拒絕（約 2 分鐘） | note S1 |
 

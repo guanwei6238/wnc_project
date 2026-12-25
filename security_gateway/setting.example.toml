@@ -193,9 +193,10 @@
 # builds its eBPF side from the spec and runs it in the core program at tcx
 # ingress, before the trust lookup (so no program, entry, definition, hook or
 # xdp_mode). Start a spec with `wnc-gw features init <file> --ring`, `--table`
-# or `--from <built-in>`, check it with `wnc-gw features check <file>`, and list
-# the packet fields it can use with `wnc-gw features sources`. At most 4 ring
-# specs and 4 table specs.
+# or `--from <example>` (perpacket, firstn or timewindow), check it with
+# `wnc-gw features check <file>`, and list the packet fields it can use with
+# `wnc-gw features sources`. At most 4 ring specs and 4 table specs. Every
+# parameter is described in docs/feature-spec.md.
 # [[features]]
 # name = "events"
 # The spec (absolute path).

@@ -118,6 +118,12 @@ impl TcxProgram {
         Ok(fd.as_fd())
     }
 
+    /// The same array map again, for another reader.
+    pub fn share_array(&self, name: &str) -> Option<Map> {
+        let fd = self.map_fd(name)?.try_clone_to_owned().ok()?;
+        aya::maps::MapData::from_fd(fd).ok().map(Map::Array)
+    }
+
     /// The fd of a map the object still holds (not taken).
     pub fn map_fd(&self, name: &str) -> Option<BorrowedFd<'_>> {
         let data = match self.ebpf.map(name)? {

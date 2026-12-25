@@ -19,7 +19,12 @@ pub enum PcapError {
 }
 
 /// Reads every packet of a classic pcap file (either byte order, µs or ns timestamps).
-pub fn packets(mut input: impl Read) -> Result<Vec<Vec<u8>>, PcapError> {
+pub fn packets(input: impl Read) -> Result<Vec<Vec<u8>>, PcapError> {
+    Ok(timed_packets(input)?.into_iter().map(|(_, data)| data).collect())
+}
+
+/// The same with each packet's time (ns since 1970).
+pub fn timed_packets(mut input: impl Read) -> Result<Vec<(u64, Vec<u8>)>, PcapError> {
     let mut header = [0u8; 24];
     input.read_exact(&mut header)?;
     let little = match header[..4] {
@@ -27,6 +32,7 @@ pub fn packets(mut input: impl Read) -> Result<Vec<Vec<u8>>, PcapError> {
         [0xa1, 0xb2, 0xc3, 0xd4] | [0xa1, 0xb2, 0x3c, 0x4d] => false,
         _ => return Err(PcapError::Magic),
     };
+    let nanoseconds = matches!(header[..4], [0x4d, 0x3c, 0xb2, 0xa1] | [0xa1, 0xb2, 0x3c, 0x4d]);
     let word = |b: &[u8]| {
         let b: [u8; 4] = b.try_into().unwrap();
         if little { u32::from_le_bytes(b) } else { u32::from_be_bytes(b) }
@@ -52,7 +58,8 @@ pub fn packets(mut input: impl Read) -> Result<Vec<Vec<u8>>, PcapError> {
         }
         let mut data = vec![0u8; len as usize];
         input.read_exact(&mut data)?;
-        packets.push(data);
+        let fraction = u64::from(word(&record[4..8])) * if nanoseconds { 1 } else { 1000 };
+        packets.push((u64::from(word(&record[..4])) * 1_000_000_000 + fraction, data));
     }
     Ok(packets)
 }

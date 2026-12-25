@@ -99,7 +99,7 @@ fn large_constants_go_to_the_constant_table() {
 fn too_many_specs_of_a_mode_are_refused() {
     let s = spec(TEMPLATE_RING);
     let five = [&s, &s, &s, &s, &s];
-    assert_eq!(compile(&five).err(), Some(CompileError::TooMany { what: "ring specs", limit: RINGS }));
+    assert_eq!(compile(&five).err(), Some(CompileError::TooMany { what: "ring and record specs", limit: RINGS }));
 }
 
 #[test]
@@ -132,6 +132,11 @@ fn the_source_numbers_match_the_ebpf_side() {
         (Source::SkbTstamp, src::SKB_TSTAMP),
         (Source::RingDrops, src::RING_DROPS),
         (Source::RingSeq, src::RING_SEQ),
+        (Source::IpTtl, src::IP_TTL),
+        (Source::FrameLen, src::FRAME_LEN),
+        (Source::TcpWindow, src::TCP_WINDOW),
+        (Source::L4PayloadLen, src::L4_PAYLOAD_LEN),
+        (Source::EthArp, src::ETH_ARP),
     ];
     assert_eq!(numbers.len(), SOURCES.len());
     for (s, n) in numbers {

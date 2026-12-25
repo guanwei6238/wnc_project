@@ -12,6 +12,8 @@ pub(crate) mod model;
 pub mod codegen;
 
 pub mod compile;
+pub mod connection;
+mod record;
 
 pub const DEFAULT_RING_SIZE: u32 = 1 << 22;
 pub const DEFAULT_ENTRIES: u32 = 65536;
@@ -51,10 +53,14 @@ pub const TEMPLATE_TABLE: &str = r#"{
 
 /// Example specs to start from, by name (`features init --from`): features of earlier datasets'
 /// tools (Whisper's per-packet record, the first packets of a flow, per-host counts in a window).
-pub const EXAMPLE_SPECS: [(&str, &str); 3] = [
+pub const EXAMPLE_SPECS: [(&str, &str); 7] = [
     ("perpacket", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/spec_examples/perpacket.json"))),
     ("firstn", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/spec_examples/firstn.json"))),
     ("timewindow", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/spec_examples/timewindow.json"))),
+    ("ladder", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/spec_examples/ladder.json"))),
+    ("window", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/spec_examples/window.json"))),
+    ("flowend", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/spec_examples/flowend.json"))),
+    ("connend", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/spec_examples/connend.json"))),
 ];
 
 /// An example spec to start from: its map name is left out (it then follows the new feature's
@@ -74,7 +80,7 @@ pub enum SpecError {
     Json(#[from] serde_json::Error),
     #[error(transparent)]
     Definition(#[from] DefinitionError),
-    #[error("a spec has exactly one of \"ring\" and \"table\"")]
+    #[error("a spec has exactly one of \"ring\", \"table\", \"record\" and \"connection\"")]
     Mode,
     #[error("{0:?} is defined twice")]
     Duplicate(String),
@@ -111,6 +117,11 @@ pub enum Source {
     SkbTstamp,
     RingDrops,
     RingSeq,
+    IpTtl,
+    FrameLen,
+    TcpWindow,
+    L4PayloadLen,
+    EthArp,
 }
 
 /// A source's name, the type a field gets when it does not say one, and what it is.
@@ -126,7 +137,7 @@ const fn src(name: &'static str, source: Source, scalar: Scalar, len: Option<u32
     SourceInfo { name, source, scalar, len, about }
 }
 
-pub const SOURCES: [SourceInfo; 16] = [
+pub const SOURCES: [SourceInfo; 21] = [
     src("ip.src", Source::IpSrc, Scalar::Ipv4, None, "IPv4 source address"),
     src("ip.dst", Source::IpDst, Scalar::Ipv4, None, "IPv4 destination address"),
     src("ip.proto", Source::IpProto, Scalar::U8, None, "IPv4 protocol (6 TCP, 17 UDP, 1 ICMP)"),
@@ -143,6 +154,11 @@ pub const SOURCES: [SourceInfo; 16] = [
     src("skb.tstamp", Source::SkbTstamp, Scalar::U64, None, "the packet's skb timestamp (ns, 0 when the NIC sets none)"),
     src("ring.drops", Source::RingDrops, Scalar::U64, None, "records this ring could not take before this one (ring only)"),
     src("ring.seq", Source::RingSeq, Scalar::U64, None, "records this ring took before this one (ring only)"),
+    src("ip.ttl", Source::IpTtl, Scalar::U8, None, "IPv4 time to live; 0 for ARP"),
+    src("frame.len", Source::FrameLen, Scalar::U32, None, "the whole frame's length with its Ethernet header (bytes)"),
+    src("tcp.window", Source::TcpWindow, Scalar::U16, None, "TCP window field, not scaled; missing for other protocols"),
+    src("l4.payload_len", Source::L4PayloadLen, Scalar::U16, None, "bytes after the TCP or UDP header (without Ethernet padding); missing without an L4 header"),
+    src("eth.arp", Source::EthArp, Scalar::U8, None, "1 for an ARP frame, seen only with \"frames\": [\"ipv4\", \"arp\"]"),
 ];
 
 impl Source {
@@ -189,10 +205,11 @@ pub enum Op {
     BitLength,
     Default,
     Present,
+    SubSat,
 }
 
 /// An op's name, its arguments (None: two or more), and what it gives.
-pub const OPS: [(&str, Op, Option<usize>, &str); 20] = [
+pub const OPS: [(&str, Op, Option<usize>, &str); 21] = [
     ("add", Op::Add, Some(2), "a + b (wrapping)"),
     ("sub", Op::Sub, Some(2), "a - b (wrapping)"),
     ("mul", Op::Mul, Some(2), "a * b (wrapping)"),
@@ -213,6 +230,7 @@ pub const OPS: [(&str, Op, Option<usize>, &str); 20] = [
     ("bit_length", Op::BitLength, Some(1), "the number of bits the value needs (0 for 0)"),
     ("default", Op::Default, Some(2), "a, or b when a is missing"),
     ("present", Op::Present, Some(1), "1 when the value is not missing, else 0"),
+    ("sub_sat", Op::SubSat, Some(2), "a - b, or 0 when b is larger"),
 ];
 
 /// An expression: integers are u64 with wrapping arithmetic; a missing value (a state that has
@@ -224,6 +242,11 @@ pub enum Expr {
     Addr([u8; 4]),
     Source(Source),
     State(usize),
+    /// A record's "let", by position: computed once per packet.
+    Let(usize),
+    /// A record's value field, by position. In "let" and "value": as it was before this packet
+    /// (missing when the record is new). In an "end" rule and "expire": as this packet left it.
+    Field(usize),
     Op(Op, Vec<Expr>),
     Case(Vec<(Expr, Expr)>, Box<Expr>),
 }
@@ -289,10 +312,83 @@ pub struct Table {
     pub overflow: Option<Overflow>,
 }
 
+/// How a packet changes a record's field.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum How {
+    /// Starts at 0.
+    Add,
+    /// Starts at the largest value the field holds, which is read as null.
+    Min,
+    /// Starts at 0.
+    Max,
+    /// Set by the record's first packet only (a "carry" field: by the first since the record was made).
+    First,
+    Last,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct RecordField {
+    pub how: How,
+    /// Cut to the field's width first; a missing value leaves the field as it is.
+    pub value: Expr,
+    pub when: Option<Expr>,
+    /// Keeps its value when the record is reset.
+    pub carry: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum Then {
+    /// The record goes on.
+    Keep,
+    /// The record starts again; "carry" fields keep their values.
+    Reset,
+    /// The record is deleted.
+    Remove,
+}
+
+/// When a record is sent. The first rule that holds is the only one taken, among those with
+/// `before` and again among the others.
+#[derive(Debug, Clone, PartialEq)]
+pub struct End {
+    pub name: String,
+    /// Checked on the record as it was before this packet; the packet then starts it again.
+    pub before: bool,
+    pub when: Expr,
+    pub send: bool,
+    pub then: Then,
+}
+
+/// One record per key, which each packet updates under a lock.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Record {
+    pub key: StateKey,
+    pub entries: u32,
+    pub ring_size: u32,
+    pub when: Option<Expr>,
+    pub lets: Vec<(String, Expr)>,
+    /// One per field the spec lists; the definition's value has these first, in the same order.
+    pub fields: Vec<RecordField>,
+    pub ends: Vec<End>,
+    /// The time.ns from which the record is over; 0 or missing: never.
+    pub expire: Option<Expr>,
+    /// Whether an expired record is sent; missing: not. None: always.
+    pub expire_send: Option<Expr>,
+    /// The fields wnc-gw adds, by position in the definition's value.
+    pub reason: usize,
+    pub drops: usize,
+    pub expire_at: Option<usize>,
+}
+
+/// `reason` of a record that expired; the "end" rules are numbered from 1.
+pub const REASON_EXPIRED: u8 = 0;
+
 #[derive(Debug, Clone, PartialEq)]
 pub enum Emit {
     Ring(Ring),
     Table(Table),
+    Record(Record),
+    Connection(connection::Connection),
 }
 
 /// A feature described in JSON: what to read from each packet, what to keep, and what to emit.
@@ -302,6 +398,8 @@ pub struct Spec {
     pub state: Vec<State>,
     pub emit: Emit,
     pub definition: Definition,
+    /// Whether the spec also sees ARP frames (every IPv4 field is 0 for them).
+    pub arp: bool,
     /// What the spec left out and the framework filled in, one line each.
     pub filled: Vec<String>,
 }
@@ -316,10 +414,28 @@ struct FileSpec {
     _schema: Option<String>,
     /// The map's name (up to 15 characters). Default: the feature's name in capitals.
     map: Option<String>,
-    /// Send a record for each packet that passes "when" (a BPF ring buffer). Give exactly one of ring and table.
+    /// Send a record for each packet that passes "when" (a BPF ring buffer). Give exactly one of ring, table and record.
     ring: Option<FileRing>,
-    /// Add up values per key; wnc-gw reads the table every second. Give exactly one of ring and table.
+    /// Add up values per key; wnc-gw reads the table every second. Give exactly one of ring, table and record.
     table: Option<FileTable>,
+    /// Keep one record per key, which every packet updates, and send it when an "end" rule holds or it expires. Give exactly one of ring, table and record.
+    record: Option<FileRecord>,
+    /// One record per connection, sent when it ends, with the fields of Zeek's conn.log. "value" only picks among the conn. fields; without it, conn.log's columns.
+    connection: Option<FileConnection>,
+    /// The frames the spec sees. Default ["ipv4"].
+    frames: Option<Vec<FileFrame>>,
+    /// Record only: named values, computed once per packet, that "value" and later lets can use.
+    #[serde(default, rename = "let")]
+    lets: Vec<FileLet>,
+    /// Record only: when to send the record, and what happens to it then.
+    #[serde(default)]
+    end: Vec<FileEnd>,
+    /// Record only: the time.ns from which the record is over: wnc-gw then sends and deletes it.
+    #[schemars(with = "Option<ExprDoc>")]
+    expire: Option<Json>,
+    /// Record only: whether an expired record is sent (0: only deleted), decided at its last packet. Default 1.
+    #[schemars(with = "Option<ExprDoc>")]
+    expire_send: Option<Json>,
     /// Values kept per key between packets, in order; later states and fields can use them by name.
     #[serde(default)]
     state: Vec<FileState>,
@@ -331,7 +447,8 @@ struct FileSpec {
     key: Vec<FileKeyField>,
     /// Table only: update the table once per entry of "by", under the key fields plus the entry's number and value.
     group: Option<FileGroup>,
-    /// A ring's record fields ("from"), or a table's value fields ("add").
+    /// A ring's or a connection's fields ("from"), a table's value fields ("add"), or a record's ("add", "min", "max", "first" or "last"). Only a connection can leave it out.
+    #[serde(default)]
     value: Vec<FileValueField>,
     /// Table only: a constant key whose value field "count" counts the updates that did not fit.
     overflow: Option<FileOverflow>,
@@ -339,6 +456,82 @@ struct FileSpec {
     #[serde(default)]
     #[schemars(with = "Vec<FileDerived>")]
     derived: Vec<Json>,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+#[schemars(rename = "Record")]
+struct FileRecord {
+    /// "flow" (the 5-tuple, both directions one key), or a list of values. Default: one record for all packets.
+    #[schemars(with = "Option<StateKeyDoc>")]
+    key: Option<Json>,
+    /// Records kept at once (with a key only), 1 to 2^24. Default 65536.
+    #[schemars(range(min = 1, max = 16777216))]
+    entries: Option<u32>,
+    /// The bytes of the ring buffer sent records go through, as a ring's size.
+    #[schemars(range(min = 4096, max = 1073741824))]
+    ring_size: Option<u32>,
+}
+
+/// Whose history letters: they changed in Bro 2.6 and in Zeek 3.0.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, JsonSchema)]
+pub enum Zeek {
+    #[serde(rename = "2.5")]
+    V25,
+    #[serde(rename = "2.6")]
+    V26,
+    #[default]
+    #[serde(rename = "3.0")]
+    V30,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+#[schemars(rename = "Connection")]
+struct FileConnection {
+    /// Connections followed at once, 1 to 2^24. Default 262144.
+    #[schemars(range(min = 1, max = 16777216))]
+    entries: Option<u32>,
+    /// The bytes of the ring buffer ended connections go through, as a ring's size.
+    #[schemars(range(min = 4096, max = 1073741824))]
+    ring_size: Option<u32>,
+    /// Which version's history letters. Default "3.0" (Zeek 3.0 and later).
+    zeek: Option<Zeek>,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(rename_all = "lowercase")]
+#[schemars(rename = "Frame")]
+enum FileFrame {
+    Ipv4,
+    Arp,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+#[schemars(rename = "Let")]
+struct FileLet {
+    #[schemars(with = "Name")]
+    name: String,
+    #[schemars(with = "ExprDoc")]
+    value: Json,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+#[schemars(rename = "End")]
+struct FileEnd {
+    /// Shown in the derived field reason_name.
+    #[schemars(with = "Label")]
+    name: String,
+    /// Check the record as it was before this packet, which then starts it again ("then" is "reset"). Default false.
+    #[serde(default)]
+    before: bool,
+    #[schemars(with = "ExprDoc")]
+    when: Json,
+    /// Whether the record is sent. Default true.
+    send: Option<bool>,
+    then: Then,
 }
 
 #[derive(Deserialize, JsonSchema)]
@@ -411,9 +604,27 @@ struct FileValueField {
     /// Ring: where the value comes from.
     #[schemars(with = "Option<ExprDoc>")]
     from: Option<Json>,
-    /// Table: what each update adds.
+    /// Table and record: what each update adds.
     #[schemars(with = "Option<ExprDoc>")]
     add: Option<Json>,
+    /// Record: the smallest value so far (null when there was none). The largest value of the field's
+    /// type also reads as null, so give a type larger than the value.
+    #[schemars(with = "Option<ExprDoc>")]
+    min: Option<Json>,
+    /// Record: the largest value so far.
+    #[schemars(with = "Option<ExprDoc>")]
+    max: Option<Json>,
+    /// Record: the value of the record's first packet.
+    #[schemars(with = "Option<ExprDoc>")]
+    first: Option<Json>,
+    /// Record: the value of the latest packet.
+    #[schemars(with = "Option<ExprDoc>")]
+    last: Option<Json>,
+    /// Record: only packets that pass update this field.
+    #[schemars(with = "Option<ExprDoc>")]
+    when: Option<Json>,
+    /// Record: keep the value when the record is reset. Default false.
+    carry: Option<bool>,
 }
 
 #[derive(Deserialize, JsonSchema)]
@@ -478,10 +689,10 @@ impl JsonSchema for ExprDoc {
             })
             .collect();
         json_schema!({
-            "description": "A packet field, a state's name, an IPv4 address, an integer, an operation or a case.",
+            "description": "A packet field, the name of a state, a let or a record's field, an IPv4 address, an integer, an operation or a case.",
             "anyOf": [
                 {"oneOf": sources},
-                {"type": "string", "pattern": NAME_PATTERN, "description": "a state's name"},
+                {"type": "string", "pattern": NAME_PATTERN, "description": "the name of a state, a let or a record's field"},
                 {"type": "string", "pattern": IPV4_PATTERN, "description": "an IPv4 address"},
                 {"type": "integer", "minimum": 0},
                 {"oneOf": ops},
@@ -513,11 +724,18 @@ impl Spec {
     pub fn parse(text: &str, name: &str) -> Result<Self, SpecError> {
         let file: FileSpec = serde_json::from_str(text)?;
         let mut filled = Vec::new();
-        let ring = match (&file.ring, &file.table) {
-            (Some(_), None) => true,
-            (None, Some(_)) => false,
+        let ring = match (&file.ring, &file.table, &file.record, &file.connection) {
+            (Some(_), None, None, None) => true,
+            (None, Some(_), None, None) | (None, None, Some(_), None) | (None, None, None, Some(_)) => false,
             _ => return Err(SpecError::Mode),
         };
+        if file.record.is_none() {
+            record::refuse_record_only(&file)?;
+        }
+        let arp = file.frames.as_ref().is_some_and(|f| f.contains(&FileFrame::Arp));
+        if file.frames.as_ref().is_some_and(|f| !f.contains(&FileFrame::Ipv4)) {
+            return Err(invalid("frames", "ipv4 is always in the list"));
+        }
         let map = match &file.map {
             Some(m) => m.clone(),
             None => {
@@ -529,10 +747,18 @@ impl Spec {
         if map.is_empty() || map.len() > MAX_MAP_NAME {
             return Err(invalid("map", "the map's name has 1 to 15 characters"));
         }
-        let shape = if ring { Shape::ring(&file, &mut filled)? } else { Shape::table(&file, &mut filled)? };
-        let definition = Definition::parse(&shape.definition(&map, &file.derived).to_string())?;
+        if file.connection.is_some() {
+            let (c, definition) = connection::parse(&file, &map, &mut filled)?;
+            return Ok(Self { state: Vec::new(), emit: Emit::Connection(c), definition, arp: false, filled });
+        }
+        let shape = match (ring, &file.record) {
+            (true, _) => Shape::ring(&file, &mut filled)?,
+            (false, None) => Shape::table(&file, &mut filled)?,
+            (false, Some(_)) => Shape::Record(record::RecordShape::new(&file, &mut filled)?),
+        };
+        let mut definition = Definition::parse(&shape.definition(&map, &file.derived).to_string())?;
 
-        let mut scope = Scope { states: Vec::new(), ring };
+        let mut scope = Scope { states: Vec::new(), lets: Vec::new(), fields: Vec::new(), ring };
         let mut state = Vec::new();
         for s in &file.state {
             if !definition::valid_name(&s.name) {
@@ -592,21 +818,29 @@ impl Spec {
                 Emit::Ring(Ring { size, when, values })
             }
             Shape::Table(t) => Emit::Table(scope.table(t, when, &file, &definition)?),
+            Shape::Record(r) => Emit::Record(r.finish(scope, when, &file, &mut definition)?),
         };
-        Ok(Self { state, emit, definition, filled })
+        Ok(Self { state, emit, definition, arp, filled })
     }
 
     pub fn ring(&self) -> Option<&Ring> {
         match &self.emit {
             Emit::Ring(ring) => Some(ring),
-            Emit::Table(_) => None,
+            Emit::Table(_) | Emit::Record(_) | Emit::Connection(_) => None,
         }
     }
 
     pub fn table(&self) -> Option<&Table> {
         match &self.emit {
             Emit::Table(table) => Some(table),
-            Emit::Ring(_) => None,
+            Emit::Ring(_) | Emit::Record(_) | Emit::Connection(_) => None,
+        }
+    }
+
+    pub fn record(&self) -> Option<&Record> {
+        match &self.emit {
+            Emit::Record(record) => Some(record),
+            Emit::Ring(_) | Emit::Table(_) | Emit::Connection(_) => None,
         }
     }
 
@@ -656,6 +890,7 @@ struct TableShape {
 enum Shape {
     Ring { size: u32, fields: Vec<DefField>, values: Vec<(String, Json)> },
     Table(TableShape),
+    Record(record::RecordShape),
 }
 
 /// The type a field gets: its own, else the packet field's in "from", else `fallback`.
@@ -833,6 +1068,7 @@ impl Shape {
                     derived.push(json!({"name": format!("{name}_name"), "op": "enum", "of": name, "values": values, "other": "other"}));
                 }
             }
+            Self::Record(r) => r.definition(&mut def, &mut derived),
         }
         if !derived.is_empty() {
             def.insert("derived".into(), Json::Array(derived));
@@ -866,6 +1102,9 @@ fn all(a: Option<Expr>, b: Option<Expr>) -> Option<Expr> {
 
 struct Scope {
     states: Vec<String>,
+    lets: Vec<String>,
+    /// The record's fields and their types, once they can be used.
+    fields: Vec<(String, Ty)>,
     ring: bool,
 }
 
@@ -986,8 +1225,11 @@ impl Scope {
                     return Ok(Expr::Source(s));
                 }
                 unknown_field(at, name)?;
-                match self.states.iter().position(|n| n == name) {
-                    Some(i) => Ok(Expr::State(i)),
+                let states = self.states.iter().position(|n| n == name).map(Expr::State);
+                let lets = || self.lets.iter().position(|n| n == name).map(Expr::Let);
+                let fields = || self.fields.iter().position(|(n, _)| n == name).map(Expr::Field);
+                match states.or_else(lets).or_else(fields) {
+                    Some(e) => Ok(e),
                     None => Err(SpecError::Unknown { at: at.to_string(), name: name.clone() }),
                 }
             }
@@ -1041,7 +1283,8 @@ impl Scope {
             Expr::Int(_) => Ty::Int,
             Expr::Addr(_) => Ty::Addr,
             Expr::Source(s) => s.ty(),
-            Expr::State(_) => Ty::Int,
+            Expr::State(_) | Expr::Let(_) => Ty::Int,
+            Expr::Field(i) => self.fields[*i].1,
             Expr::Op(Op::Present, args) => {
                 self.ty(&args[0], at)?;
                 Ty::Int

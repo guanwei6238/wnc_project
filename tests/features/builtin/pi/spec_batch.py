@@ -1,6 +1,7 @@
 """spec_batch.py <kvl> [--all]: batch SPa/SPu (feature specs, DECISIONS.md §26): per mode, slice and rate, the whole-Pi
 CPU per packet of T (no feature), B3 (perpacket+firstn+timewindow built in) and P3 (the same as specs, run by the
-spec interpreter), two rounds each, and P3 - B3, B3 - T. Points that lose more than 0.1% (cap_loss) are left out
+spec interpreter, or in SG*/TR* by the generated program), two rounds each, and P3 - B3, B3 - T. Batches TRa/TRu also
+have S3 (the same three as separate programs): its cost S3 - T, B3 - S3 and P3 - S3 are printed too. Points that lose more than 0.1% (cap_loss) are left out
 unless --all; capacity is the highest rate each round kept within 0.1%."""
 import collections
 import sys
@@ -36,11 +37,14 @@ def diff(a, b):
 
 for mode, sl in sorted({(m, s) for m, s, _ in by}):
     print(f"\n### {mode} {sl}\n")
-    print("| kpps | T | B3 | P3 | B3 − T | P3 − B3 |")
-    print("|---|---|---|---|---|---|")
+    three = any("S3" in w for (m, s, _), w in by.items() if (m, s) == (mode, sl))
+    print("| kpps | T | B3 | P3 | B3 − T | P3 − B3 |" + (" S3 | S3 − T | P3 − T | B3 − S3 | P3 − S3 |" if three else ""))
+    print("|---|---|---|---|---|---|" + ("---|---|---|---|---|" if three else ""))
     for pps in sorted(p for m, s, p in by if (m, s) == (mode, sl)):
         w = by[(mode, sl, pps)]
         t, b, p = w.get("T", {}), w.get("B3", {}), w.get("P3", {})
-        print(f"| {pps // 1000} | {fmt(list(t.values()))} | {fmt(list(b.values()))} | {fmt(list(p.values()))} | {fmt(diff(b, t))} | {fmt(diff(p, b))} |")
-    caps = " ".join(f"{wl} {'／'.join(str(cap[(mode, sl, wl)][r] // 1000) for r in sorted(cap[(mode, sl, wl)]))}" for wl in ("T", "B3", "P3"))
+        s3 = w.get("S3", {})
+        print(f"| {pps // 1000} | {fmt(list(t.values()))} | {fmt(list(b.values()))} | {fmt(list(p.values()))} | {fmt(diff(b, t))} | {fmt(diff(p, b))} |"
+              + (f" {fmt(list(s3.values()))} | {fmt(diff(s3, t))} | {fmt(diff(p, t))} | {fmt(diff(b, s3))} | {fmt(diff(p, s3))} |" if three else ""))
+    caps = " ".join(f"{wl} {'／'.join(str(cap[(mode, sl, wl)][r] // 1000) for r in sorted(cap[(mode, sl, wl)]))}" for wl in (("T", "S3", "B3", "P3") if three else ("T", "B3", "P3")))
     print(f"\ncapacity (kpps, ≤ 0.1%): {caps}")

@@ -1,0 +1,40 @@
+{
+  "map": "LD_EVENTS",
+  "record": {"key": "flow"},
+  "when": "l4.present",
+  "let": [
+    {"name": "size", "value": "ip.total_len"}
+  ],
+  "value": [
+    {"name": "saddr", "first": "ip.src"},
+    {"name": "daddr", "first": "ip.dst"},
+    {"name": "sport", "first": "l4.src_port"},
+    {"name": "dport", "first": "l4.dst_port"},
+    {"name": "proto", "first": "ip.proto"},
+    {"name": "pkts", "add": 1},
+    {"name": "sum", "add": "size"},
+    {"name": "sumsq", "add": {"op": "mul", "args": ["size", "size"]}},
+    {"name": "ipd_min_ns", "type": "u64", "min": {"op": "sub", "args": ["time.ns", "last_ns"]}},
+    {"name": "last_ns", "last": "time.ns"},
+    {"name": "size_max", "type": "u32", "max": "size"},
+    {"name": "size_min", "type": "u32", "min": "size"},
+    {"name": "bin_48", "type": "u32", "add": 1, "when": {"op": "eq", "args": [{"op": "shr", "args": ["size", 4]}, 3]}},
+    {"name": "bin_80", "type": "u32", "add": 1, "when": {"op": "eq", "args": [{"op": "shr", "args": ["size", 4]}, 5]}},
+    {"name": "bin_96", "type": "u32", "add": 1, "when": {"op": "eq", "args": [{"op": "shr", "args": ["size", 4]}, 6]}},
+    {"name": "bin_112", "type": "u32", "add": 1, "when": {"op": "eq", "args": [{"op": "shr", "args": ["size", 4]}, 7]}},
+    {"name": "bin_128", "type": "u32", "add": 1, "when": {"op": "eq", "args": [{"op": "shr", "args": ["size", 4]}, 8]}},
+    {"name": "bin_144", "type": "u32", "add": 1, "when": {"op": "eq", "args": [{"op": "shr", "args": ["size", 4]}, 9]}},
+    {"name": "bin_160", "type": "u32", "add": 1, "when": {"op": "eq", "args": [{"op": "shr", "args": ["size", 4]}, 10]}},
+    {"name": "bin_176", "type": "u32", "add": 1, "when": {"op": "eq", "args": [{"op": "shr", "args": ["size", 4]}, 11]}}
+  ],
+  "end": [
+    {"name": "power_of_two", "when": {"op": "all", "args": [{"op": "ge", "args": ["pkts", 2]}, {"op": "eq", "args": [{"op": "bit_and", "args": ["pkts", {"op": "sub", "args": ["pkts", 1]}]}, 0]}]}, "then": "keep"}
+  ],
+  "expire": {"op": "add", "args": ["last_ns", {"case": [[{"op": "eq", "args": ["pkts", 1]}, 5000000000]], "else": 120000000000}]},
+  "expire_send": 0,
+  "derived": [
+    {"name": "size_mean", "op": "mean", "sum": "sum", "count": "pkts"},
+    {"name": "size_var", "op": "var", "sum": "sum", "sumsq": "sumsq", "count": "pkts"},
+    {"name": "ipd_min_us", "op": "scale", "of": "ipd_min_ns", "by": 0.001}
+  ]
+}

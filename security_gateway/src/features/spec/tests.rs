@@ -213,7 +213,7 @@ fn every_template_and_example_starting_point_parses() {
             assert_eq!(s.definition.map, "MINE", "{what}: a copy is named after the new feature");
         }
     }
-    assert!(template_from("connend").is_none());
+    assert!(template_from("no_such_example").is_none());
 }
 
 
@@ -245,8 +245,8 @@ fn bad_specs_are_rejected_with_where_and_why() {
     rejects(&ring("1", r#", "state": [{"name": "Bad", "kind": "count"}]"#), "names are lowercase");
     rejects(&ring(r#""later""#, r#", "state": [{"name": "x", "kind": "count", "when": "later"}, {"name": "later", "kind": "count"}]"#), r#"state x: unknown name "later""#);
     rejects(&ring("1", r#", "colour": 1"#), "unknown field `colour`");
-    rejects(r#"{"value": []}"#, r#"exactly one of "ring" and "table""#);
-    rejects(r#"{"ring": {}, "table": {}, "value": []}"#, r#"exactly one of "ring" and "table""#);
+    rejects(r#"{"value": []}"#, r#"exactly one of "ring", "table", "record" and "connection""#);
+    rejects(r#"{"ring": {}, "table": {}, "value": []}"#, r#"exactly one of "ring", "table", "record" and "connection""#);
     rejects(r#"{"ring": {"size": 5000}, "value": []}"#, "size is a power of two from 4096 to 1073741824 (2^30)");
     rejects(r#"{"ring": {}, "value": [{"name": "n"}]}"#, "value n: needs \"from\"");
     rejects(r#"{"ring": {}, "value": [{"name": "n", "add": 1, "from": 1}]}"#, "a ring's fields take \"from\"");
@@ -411,3 +411,4 @@ fn the_schema_lists_every_packet_field_and_op_with_what_it_is() {
 }
 
 mod edge;
+mod record;

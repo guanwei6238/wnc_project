@@ -1,5 +1,42 @@
 {
   "$defs": {
+    "Connection": {
+      "additionalProperties": false,
+      "properties": {
+        "entries": {
+          "description": "Connections followed at once, 1 to 2^24. Default 262144.",
+          "format": "uint32",
+          "maximum": 16777216,
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "ring_size": {
+          "description": "The bytes of the ring buffer ended connections go through, as a ring's size.",
+          "format": "uint32",
+          "maximum": 1073741824,
+          "minimum": 4096,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "zeek": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Zeek"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Which version's history letters. Default \"3.0\" (Zeek 3.0 and later)."
+        }
+      },
+      "type": "object"
+    },
     "Derived": {
       "oneOf": [
         {
@@ -379,6 +416,39 @@
         }
       ]
     },
+    "End": {
+      "additionalProperties": false,
+      "properties": {
+        "before": {
+          "default": false,
+          "description": "Check the record as it was before this packet, which then starts it again (\"then\" is \"reset\"). Default false.",
+          "type": "boolean"
+        },
+        "name": {
+          "$ref": "#/$defs/Label",
+          "description": "Shown in the derived field reason_name."
+        },
+        "send": {
+          "description": "Whether the record is sent. Default true.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "then": {
+          "$ref": "#/$defs/Then"
+        },
+        "when": {
+          "$ref": "#/$defs/Expr"
+        }
+      },
+      "required": [
+        "name",
+        "when",
+        "then"
+      ],
+      "type": "object"
+    },
     "Endian": {
       "enum": [
         "little",
@@ -453,11 +523,31 @@
             {
               "const": "ring.seq",
               "description": "records this ring took before this one (ring only)"
+            },
+            {
+              "const": "ip.ttl",
+              "description": "IPv4 time to live; 0 for ARP"
+            },
+            {
+              "const": "frame.len",
+              "description": "the whole frame's length with its Ethernet header (bytes)"
+            },
+            {
+              "const": "tcp.window",
+              "description": "TCP window field, not scaled; missing for other protocols"
+            },
+            {
+              "const": "l4.payload_len",
+              "description": "bytes after the TCP or UDP header (without Ethernet padding); missing without an L4 header"
+            },
+            {
+              "const": "eth.arp",
+              "description": "1 for an ARP frame, seen only with \"frames\": [\"ipv4\", \"arp\"]"
             }
           ]
         },
         {
-          "description": "a state's name",
+          "description": "the name of a state, a let or a record's field",
           "pattern": "^[a-z][a-z0-9_]{0,63}$",
           "type": "string"
         },
@@ -909,6 +999,28 @@
                 "args"
               ],
               "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "description": "a - b, or 0 when b is larger",
+              "properties": {
+                "args": {
+                  "items": {
+                    "$ref": "#/$defs/Expr"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "op": {
+                  "const": "sub_sat"
+                }
+              },
+              "required": [
+                "op",
+                "args"
+              ],
+              "type": "object"
             }
           ]
         },
@@ -939,7 +1051,14 @@
           "type": "object"
         }
       ],
-      "description": "A packet field, a state's name, an IPv4 address, an integer, an operation or a case."
+      "description": "A packet field, the name of a state, a let or a record's field, an IPv4 address, an integer, an operation or a case."
+    },
+    "Frame": {
+      "enum": [
+        "ipv4",
+        "arp"
+      ],
+      "type": "string"
     },
     "Group": {
       "additionalProperties": false,
@@ -1061,6 +1180,22 @@
       "pattern": "^[A-Za-z0-9_.-]{1,64}$",
       "type": "string"
     },
+    "Let": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/Name"
+        },
+        "value": {
+          "$ref": "#/$defs/Expr"
+        }
+      },
+      "required": [
+        "name",
+        "value"
+      ],
+      "type": "object"
+    },
     "Merge": {
       "enum": [
         "sum",
@@ -1098,6 +1233,43 @@
         "key",
         "count"
       ],
+      "type": "object"
+    },
+    "Record": {
+      "additionalProperties": false,
+      "properties": {
+        "entries": {
+          "description": "Records kept at once (with a key only), 1 to 2^24. Default 65536.",
+          "format": "uint32",
+          "maximum": 16777216,
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "key": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StateKey"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "\"flow\" (the 5-tuple, both directions one key), or a list of values. Default: one record for all packets."
+        },
+        "ring_size": {
+          "description": "The bytes of the ring buffer sent records go through, as a ring's size.",
+          "format": "uint32",
+          "maximum": 1073741824,
+          "minimum": 4096,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
       "type": "object"
     },
     "Ring": {
@@ -1230,6 +1402,25 @@
       },
       "type": "object"
     },
+    "Then": {
+      "oneOf": [
+        {
+          "const": "keep",
+          "description": "The record goes on.",
+          "type": "string"
+        },
+        {
+          "const": "reset",
+          "description": "The record starts again; \"carry\" fields keep their values.",
+          "type": "string"
+        },
+        {
+          "const": "remove",
+          "description": "The record is deleted.",
+          "type": "string"
+        }
+      ]
+    },
     "ValueField": {
       "additionalProperties": false,
       "properties": {
@@ -1242,7 +1433,14 @@
               "type": "null"
             }
           ],
-          "description": "Table: what each update adds."
+          "description": "Table and record: what each update adds."
+        },
+        "carry": {
+          "description": "Record: keep the value when the record is reset. Default false.",
+          "type": [
+            "boolean",
+            "null"
+          ]
         },
         "endian": {
           "anyOf": [
@@ -1253,6 +1451,17 @@
               "type": "null"
             }
           ]
+        },
+        "first": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Expr"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Record: the value of the record's first packet."
         },
         "from": {
           "anyOf": [
@@ -1265,6 +1474,17 @@
           ],
           "description": "Ring: where the value comes from."
         },
+        "last": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Expr"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Record: the value of the latest packet."
+        },
         "len": {
           "format": "uint32",
           "minimum": 0,
@@ -1272,6 +1492,17 @@
             "integer",
             "null"
           ]
+        },
+        "max": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Expr"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Record: the largest value so far."
         },
         "merge": {
           "anyOf": [
@@ -1283,6 +1514,17 @@
             }
           ],
           "description": "How per-CPU copies combine (table). Default sum."
+        },
+        "min": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Expr"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Record: the smallest value so far (null when there was none). The largest value of the field's\ntype also reads as null, so give a type larger than the value."
         },
         "name": {
           "$ref": "#/$defs/Name"
@@ -1297,12 +1539,32 @@
             }
           ],
           "description": "Default: the type of a packet field named in \"from\"; u64 for \"add\"."
+        },
+        "when": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Expr"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Record: only packets that pass update this field."
         }
       },
       "required": [
         "name"
       ],
       "type": "object"
+    },
+    "Zeek": {
+      "description": "Whose history letters: they changed in Bro 2.6 and in Zeek 3.0.",
+      "enum": [
+        "2.5",
+        "2.6",
+        "3.0"
+      ],
+      "type": "string"
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -1315,6 +1577,17 @@
         "null"
       ]
     },
+    "connection": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Connection"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "One record per connection, sent when it ends, with the fields of Zeek's conn.log. \"value\" only picks among the conn. fields; without it, conn.log's columns."
+    },
     "derived": {
       "default": [],
       "description": "Values computed in user space when records are read, as in a [[features]] definition.",
@@ -1322,6 +1595,45 @@
         "$ref": "#/$defs/Derived"
       },
       "type": "array"
+    },
+    "end": {
+      "description": "Record only: when to send the record, and what happens to it then.",
+      "items": {
+        "$ref": "#/$defs/End"
+      },
+      "type": "array"
+    },
+    "expire": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Expr"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Record only: the time.ns from which the record is over: wnc-gw then sends and deletes it."
+    },
+    "expire_send": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Expr"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Record only: whether an expired record is sent (0: only deleted), decided at its last packet. Default 1."
+    },
+    "frames": {
+      "description": "The frames the spec sees. Default [\"ipv4\"].",
+      "items": {
+        "$ref": "#/$defs/Frame"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
     },
     "group": {
       "anyOf": [
@@ -1338,6 +1650,13 @@
       "description": "The table's key fields (table only). Each needs \"from\", unless \"group\" adds the rest.",
       "items": {
         "$ref": "#/$defs/KeyField"
+      },
+      "type": "array"
+    },
+    "let": {
+      "description": "Record only: named values, computed once per packet, that \"value\" and later lets can use.",
+      "items": {
+        "$ref": "#/$defs/Let"
       },
       "type": "array"
     },
@@ -1359,6 +1678,17 @@
       ],
       "description": "Table only: a constant key whose value field \"count\" counts the updates that did not fit."
     },
+    "record": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Record"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Keep one record per key, which every packet updates, and send it when an \"end\" rule holds or it expires. Give exactly one of ring, table and record."
+    },
     "ring": {
       "anyOf": [
         {
@@ -1368,7 +1698,7 @@
           "type": "null"
         }
       ],
-      "description": "Send a record for each packet that passes \"when\" (a BPF ring buffer). Give exactly one of ring and table."
+      "description": "Send a record for each packet that passes \"when\" (a BPF ring buffer). Give exactly one of ring, table and record."
     },
     "state": {
       "description": "Values kept per key between packets, in order; later states and fields can use them by name.",
@@ -1386,10 +1716,10 @@
           "type": "null"
         }
       ],
-      "description": "Add up values per key; wnc-gw reads the table every second. Give exactly one of ring and table."
+      "description": "Add up values per key; wnc-gw reads the table every second. Give exactly one of ring, table and record."
     },
     "value": {
-      "description": "A ring's record fields (\"from\"), or a table's value fields (\"add\").",
+      "description": "A ring's or a connection's fields (\"from\"), a table's value fields (\"add\"), or a record's (\"add\", \"min\", \"max\", \"first\" or \"last\"). Only a connection can leave it out.",
       "items": {
         "$ref": "#/$defs/ValueField"
       },
@@ -1407,9 +1737,6 @@
       "description": "Only packets that pass are emitted (a ring record, or a table update). Default: every packet."
     }
   },
-  "required": [
-    "value"
-  ],
   "title": "FeatureSpec",
   "type": "object"
 }

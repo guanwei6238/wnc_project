@@ -145,6 +145,7 @@ issues! {
     FeatureRecordsDropped,
     FeatureOutputFailed,
     FeatureXdpConflict,
+    FeatureTableFull,
 }
 
 pub struct Explanation {
@@ -1593,6 +1594,20 @@ impl Issue {
                         this limit.",
                 action: "Put the XDP features into one program, or use tc-ingress or tc-egress for the others; \
                          detach a leftover program with: ip link set dev <port> xdp off (or xdpgeneric off).",
+            },
+            Self::FeatureTableFull => &Explanation {
+                code: "G016",
+                title: "a feature's map of open records is full",
+                reported_by: RUN,
+                severity: "warning",
+                cause: "A record or connection spec keeps one record per key, and the map holds as many as its \
+                        \"entries\". Packets whose key has no record yet and that find the map full are \
+                        forwarded and inspected as usual but are in no record. This happens when there are \
+                        more flows at once than entries (a scan, say), or when records are never removed: \
+                        the spec has no \"expire\" and its \"end\" rules do not end every record. A few can also be \
+                        packets that arrived while other CPUs kept removing the same record.",
+                action: "Raise \"entries\" (each takes the record's size plus the key in kernel memory), or give \
+                         the spec an \"expire\" so that idle records are sent and removed.",
             },
         }
     }

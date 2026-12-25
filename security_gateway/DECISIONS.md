@@ -884,4 +884,26 @@ interval = 1                  # 讀 hash／array map 的間隔，1–3600 秒，
 - **B 移除**（2026-12-13，和 §25 一起）：`spec_vm.rs`、`SpecEngine`、`.rodata` 的 `SPEC_PROGRAM` 都刪掉（最後的版本在 commit `0425683`），`features test` 改成載入 core 和產生的程式試跑。有特徵的 core 只多 A 的交接，不再需要 `-Ctarget-cpu=v3`（原本為了內建特徵的 atomic），v3 引起的 IPv6 位址權宜寫法也拿掉，和沒有特徵的 core 只差 `hand_over` 和第二個入口。移除後（Pi 1000 MHz、CAP_BPF）：3 份 spec 載入 5.2 s → **0.24 s**（core 的 verifier 處理 360,231 → 3,403 條：不再有關著的 B 和內建特徵讓 verifier 走過），eBPF 每封包 2.17–2.23 µs（不變）；Pi 上的 spec 特權測試 12 個 7 秒跑完（之前約 8 分鐘）；筆電沒有特徵的 core 仍是 verified 1,323、JIT 3,101 bytes（和加特徵之前相同）。
 - 審查（2026-12-13，subagent 讀程式、補刁鑽設定的測試，`src/features/spec/tests/edge.rs`、`src/datapath/ingress/tests/spec_edge.rs`）找到 8 個問題，都已修；改之前用測試確認過的：(3) 產生的程式超過 32,767 條時跳躍位移被截斷（單元測試看到落點錯）→ 回報錯誤；(4) 指令上限差一；(5) 位址放進 ipv6 欄位到 compile 才擋、訊息錯 → spec 檢查擋；(7) overflow 常數比欄位寬被默默截斷 → 報錯；用修之前的程式跑特權測試確認的：(1) 位址放進 big-endian u32 欄位，A 寫出 `2.1.0.10`、模型 `10.0.1.2` → 位址照封包的順序，spec 拒絕 `endian: big`；(2) TCP data offset 0 時模型送一筆 `bytes.l4` 全 0、eBPF 不送 → 照模型送出；(6) ring 滿時本來就不會產生記錄的封包被算進 drops → 跟 ring 要空間之前先檢查 header 和封包長度；(8) `entries` 40 億時 kernel 回 E2BIG（測過），而 run 原本會因此整個不掛 core、trust 跟著沒了 → spec 加上限（`entries` 2^24、ring 2^30），run 在帶 spec 的 core 掛不上時記 ERROR、改掛沒有 spec 的 core（這條退路沒有測試觸發得到，靠讀程式）。
 
-**還沒做**：ladder、window、flowend、connend 要的機制（第 2^k 個送出、全部封包共用一個窗、每個方向的狀態、結束規則、TCP 狀態機），以及一份 spec 帶好幾個輸出（flowend 的 ended／open／lost 共用一份狀態）；counter 模式（`flowend_lost` 這種固定幾個計數）；hook 不同時哪些欄位不能用（XDP 沒有 skb）；ring 塞不下時的模擬。
+**步驟 4：`record` 和 `connection` 模式**（2026-12-24，開發者「可以一次做完」「一定要先寫好測試確定不會出問題」）〔已實作〕：
+- 目的：剩下四種特徵（ladder、window、flowend、connend）也能寫成 spec。前三種共用一個機制：每個 key 一筆開著的紀錄，封包更新它，規則決定何時送出（`record`）。用法在 `docs/feature-spec.md` §11、§12。
+- `connend` 的 TCP 狀態機不做成通用描述，直接內建（`connection`）：由手寫的 connend 改成第三份 ELF（`gw-ebpf/src/conn.rs`，每個 Zeek 版本一個入口），有 connection spec 才載入，接在產生的程式後面。spec 只能挑欄位。
+- 多顆 CPU：`record` 的 map value 開頭是 `bpf_spin_lock`，一筆的更新、規則、複製都在鎖裡，ring 輸出在鎖外。kernel 要求 map 帶 BTF 說明鎖的位置，aya 沒有公開 API，所以 `kernel/bpf/raw.rs` 自己做最小的 BTF 並建 map（多兩處 unsafe：回傳的 fd 包成 `OwnedFd`）。另一個選擇是每顆 CPU 各一筆，但「每 N 個封包一個窗」就不是全部封包的 N 個。鎖的成本（只有鎖和 20 欄更新的小程式，Pi 1000 MHz）：185 → 385 ns。
+- 刪除的競爭：一顆 CPU 查到紀錄、等鎖的時候，另一顆可能把它刪掉，kernel 還可能馬上把那塊記憶體給別的 key。第一版因此讓 80,000 個封包漏掉 1,600–3,600 個而且沒有計數。現在 value 多存狀態 3（正要刪除）和 key，拿到鎖之後核對，不符就重找，最多 4 次；還是不行就計入 G016 的計數。測試量到 80,000 個裡 5 個，全部有計數。
+- verifier：暫存器放 stack 時，`flowend` 一份要處理 719,454 條，`window`＋`flowend` 超過 100 萬條被拒。有 record 時暫存器改放 per-CPU map（verifier 不追蹤裡面的值）：`flowend` 7,190 條，三份一起 15,510 條。沒有 record 的程式不變。
+- 和手寫的差別：connection 沒有鎖（和手寫版相同），兩個方向同時在兩顆 CPU 上處理時計數可能少算；其他差別（key 用真的 protocol、`min` 沒有值時是 null、時間倒退）列在 `tests/features/spec_align/README.md`。
+- 限制：user space 掃描刪除到期紀錄和封包更新之間有很短的空檔；`reset` 之後保留的 `carry` 欄位會隨到期消失；沒有 `expire` 的 flow 會佔滿 map（G016）；wnc-gw 停止時開著的紀錄不輸出。
+- 過期（2026-12-24，開發者同意兩級做法）〔已實作〕：`ladder`、`flowend` 原本沒有 `expire`，重播 C17_Portscan 時 65,536 筆全滿。現在只有 1 個封包的 flow 閒置 5 秒、其他 120 秒就刪。只用 120 秒的話，每秒約 550 條新 flow 就會滿；兩級對只有 1 個封包的掃描約可承受每秒 13,000 條（65,536 ÷ 5，計算值）。新增 `expire_send`（到期時要不要送出），記在 status 的上半 16 位元，map 大小不變。
+  - 代價：第 2 個封包晚於 5 秒才到的 flow，第 1 個封包不會算進去；閒置超過 120 秒的 `flowend` 會忘記原本的方向（CICFlowMeter 會保留）。所以 `hand.sh` 比對時拿掉過期設定，結果和之前相同。
+  - 每秒 5,000 條新 flow、20 秒（`tests/integration/scenarios/feature_scan.sh`，Docker 和 Pi 1600–1800 MHz，netns）：有過期時沒有 G016；拿掉就有。Pi 上 wnc-gw 這 20 秒的 CPU 是 1.46 秒，沒有過期設定是 0.14 秒，兩個特徵合計多約 6.6% 的一顆 CPU（`/proc/<pid>/stat`，各一次）。
+  - 成本（Pi 1000 MHz）：每個封包 `ladder` +40／+88 ns、`flowend` +85／−28 ns（在誤差內），`BPF_PROG_TEST_RUN`，同一次執行交錯量兩輪。map 有 64,000 筆、每秒掃描一次時，wnc-gw 用一顆 CPU 的 6.4%（ladder）、8.7%（flowend），空的 map 是 0.12%（schedstat，15 秒，一輪）。把 `interval` 調長可以省 CPU，但一個封包的 flow 也會晚點才刪，能承受的掃描速度跟著變低。
+- 同時修掉一個原本就有的編譯器 bug：`let` 只是 state 的別名時，`let` 不再用到就把 state 的暫存器一起釋放，後面讀到別的值（隨機測試 200 組時發現）。範例沒有這種寫法。修正後隨機 1,000 組全部和模型一致。
+- 驗證〔已驗證〕：
+  - 參考模型（`model.rs`）和產生的 eBPF 逐筆相同：每種更新方式×寬度、規則順序、到期精確到 1 ns、map 滿、ring 滿、多顆 CPU、隨機 spec 筆電 600 組、Pi 400 組。都只給 CAP_BPF＋CAP_NET_ADMIN。
+  - 故意改壞產生器 6 處，全部被抓到。
+  - 和手寫程式逐筆比對：connend 520,455 筆 0 筆不同（IoT-23 6 個場景×3 個 Zeek 版本）；window、ladder 全部相同；flowend 只有封包時間倒退的 61 條不同（約 58,000 條裡）。
+  - `run` 的整合測試 `tests/integration/scenarios/feature_records.sh`：四種一起跑、到期、G016。
+- 載入（Pi 6.18、只有兩個 cap）：ladder 52 ms、window 40、flowend 88、connend 324。
+- 成本（`BPF_PROG_TEST_RUN`，Pi 1000 MHz，每個封包，含核心程式的 0.26 µs）：ladder 0.96 µs、window 1.78、flowend 1.82、connend 0.98，四種一起 4.93。
+- 真的流量（batch RCa，數字在 `tests/features/builtin/README.md`）：和手寫程式比，整台 Pi 每封包 ladder +0.1…+0.5 µs、connend −0.2…+0.1、window +1.2…+2.3、flowend +1.9…+3.3。window、flowend 多出的部分只有鎖的約 0.2 µs 量過，其餘原因沒有拆開量。window 是否改做法由開發者決定。
+
+**還沒做**：一份 spec 帶好幾個輸出（flowend 的 ended／open／lost 共用一份狀態）；counter 模式（`flowend_lost` 這種固定幾個計數）；hook 不同時哪些欄位不能用（XDP 沒有 skb）；ring 塞不下時的模擬。

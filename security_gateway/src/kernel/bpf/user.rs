@@ -18,6 +18,8 @@ const BPF_PROG_TEST_RUN: libc::c_long = 10;
 const BPF_MAP_LOOKUP_AND_DELETE_ELEM: libc::c_long = 21;
 const BPF_MAP_LOOKUP_BATCH: libc::c_long = 24;
 const BPF_NOEXIST: u64 = 1;
+/// Copies the value under its bpf_spin_lock, so a packet updating it is never half seen.
+const BPF_F_LOCK: u64 = 4;
 const BATCH: usize = 256;
 /// The kernel's ENOTSUPP, which libc does not export: the map type has no batch operations.
 const ENOTSUPP: i32 = 524;
@@ -173,7 +175,13 @@ impl Table {
             values: Vec::new(),
             len: 0,
             seen: Vec::new(),
+            flags: 0,
         })
+    }
+
+    /// A map whose values start with a bpf_spin_lock.
+    pub fn from_locked_map(map: BpfMap, name: &str, key_size: usize, value_size: usize) -> Result<Self, UserProgramError> {
+        Ok(Self { flags: BPF_F_LOCK, ..Self::from_map(map, name, key_size, value_size, false)? })
     }
 }
 
@@ -224,6 +232,8 @@ pub struct Table {
     values: Vec<u8>,
     len: usize,
     seen: Vec<u32>,
+    /// For every lookup.
+    flags: u64,
 }
 
 impl Table {
@@ -287,7 +297,7 @@ impl Table {
                 continue;
             }
             let key = self.keys[i * self.key_size..(i + 1) * self.key_size].to_vec();
-            if !lookup_and_delete(fd, &key, &mut self.values[i * row..(i + 1) * row])? {
+            if !lookup_and_delete(fd, &key, &mut self.values[i * row..(i + 1) * row], self.flags)? {
                 continue;
             }
             if !expired(self, i) && update(fd, &key, &self.values[i * row..(i + 1) * row], BPF_NOEXIST)? {
@@ -301,6 +311,20 @@ impl Table {
         }
         self.len = kept;
         Ok(())
+    }
+
+    /// Drops the entries `keep` is false for from what was read; the map stays as it is.
+    pub fn retain(&mut self, keep: impl Fn(&Self, usize) -> bool) {
+        let row = self.cpus * self.slot;
+        let mut kept = 0;
+        for i in 0..self.len {
+            if keep(self, i) {
+                self.keys.copy_within(i * self.key_size..(i + 1) * self.key_size, kept * self.key_size);
+                self.values.copy_within(i * row..(i + 1) * row, kept * row);
+                kept += 1;
+            }
+        }
+        self.len = kept;
     }
 
     fn grow(&mut self, entries: usize) {
@@ -329,6 +353,7 @@ impl Table {
                 values: self.values[self.len * self.cpus * self.slot..].as_mut_ptr() as u64,
                 count: want as u32,
                 map_fd: fd,
+                elem_flags: self.flags,
                 ..Default::default()
             };
             let done = match bpf_syscall(BPF_MAP_LOOKUP_BATCH, &mut attr) {
@@ -371,7 +396,7 @@ impl Table {
             started = true;
             let i = self.len;
             self.grow(i + 1);
-            if lookup(fd, &next, &mut self.values[i * row..(i + 1) * row])? {
+            if lookup(fd, &next, &mut self.values[i * row..(i + 1) * row], self.flags)? {
                 self.keys[i * self.key_size..(i + 1) * self.key_size].copy_from_slice(&next);
                 if !self.remember(i) {
                     break;
@@ -449,11 +474,12 @@ fn next_key(fd: RawFd, key: Option<&[u8]>, next: &mut [u8]) -> io::Result<bool> 
     }
 }
 
-fn lookup(fd: RawFd, key: &[u8], value: &mut [u8]) -> io::Result<bool> {
+fn lookup(fd: RawFd, key: &[u8], value: &mut [u8], flags: u64) -> io::Result<bool> {
     let mut attr = ElemAttr {
         map_fd: fd as u32,
         key: key.as_ptr() as u64,
         value_or_next_key: value.as_mut_ptr() as u64,
+        flags,
         ..Default::default()
     };
     match bpf_syscall(BPF_MAP_LOOKUP_ELEM, &mut attr) {
@@ -463,11 +489,12 @@ fn lookup(fd: RawFd, key: &[u8], value: &mut [u8]) -> io::Result<bool> {
     }
 }
 
-fn lookup_and_delete(fd: RawFd, key: &[u8], value: &mut [u8]) -> io::Result<bool> {
+fn lookup_and_delete(fd: RawFd, key: &[u8], value: &mut [u8], flags: u64) -> io::Result<bool> {
     let mut attr = ElemAttr {
         map_fd: fd as u32,
         key: key.as_ptr() as u64,
         value_or_next_key: value.as_mut_ptr() as u64,
+        flags,
         ..Default::default()
     };
     match bpf_syscall(BPF_MAP_LOOKUP_AND_DELETE_ELEM, &mut attr) {

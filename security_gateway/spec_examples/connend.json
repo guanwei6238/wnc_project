@@ -1,0 +1,22 @@
+{
+  "connection": {},
+  "value": [
+    {"name": "first_ns", "from": "conn.first_ns"},
+    {"name": "orig_h", "from": "conn.orig_h"},
+    {"name": "orig_p", "from": "conn.orig_p"},
+    {"name": "resp_h", "from": "conn.resp_h"},
+    {"name": "resp_p", "from": "conn.resp_p"},
+    {"name": "proto", "from": "conn.proto_name"},
+    {"name": "duration", "from": "conn.duration"},
+    {"name": "orig_bytes", "from": "conn.orig_bytes"},
+    {"name": "resp_bytes", "from": "conn.resp_bytes"},
+    {"name": "conn_state", "from": "conn.state_name"},
+    {"name": "history", "from": "conn.history"},
+    {"name": "orig_pkts", "from": "conn.orig_pkts"},
+    {"name": "orig_ip_bytes", "from": "conn.orig_ip_bytes"},
+    {"name": "resp_pkts", "from": "conn.resp_pkts"},
+    {"name": "resp_ip_bytes", "from": "conn.resp_ip_bytes"},
+    {"name": "ended_by", "from": "conn.cause_name"},
+    {"name": "drops", "from": "conn.drops"}
+  ]
+}

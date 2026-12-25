@@ -5,10 +5,13 @@ use std::ffi::CString;
 use std::io;
 use std::os::fd::{AsFd, AsRawFd, BorrowedFd, FromRawFd, OwnedFd};
 
-use super::user::{bpf_syscall, update};
+use super::user::{BpfMap, bpf_syscall, update};
 
 const BPF_PROG_LOAD: libc::c_long = 5;
 const BPF_PROG_TYPE_SCHED_CLS: u32 = 3;
+const BPF_MAP_CREATE: libc::c_long = 0;
+const BPF_BTF_LOAD: libc::c_long = 18;
+const BPF_MAP_TYPE_HASH: u32 = 1;
 const LOG_SIZE: usize = 4 << 20;
 
 #[derive(Debug, thiserror::Error)]
@@ -34,6 +37,114 @@ struct ProgLoadAttr {
     prog_name: [u8; 16],
     prog_ifindex: u32,
     expected_attach_type: u32,
+}
+
+#[derive(Debug, thiserror::Error)]
+#[error("cannot create map {name:?}: {error}")]
+pub struct CreateMapError {
+    name: String,
+    error: String,
+}
+
+#[repr(C)]
+#[derive(Default)]
+struct BtfLoadAttr {
+    btf: u64,
+    log_buf: u64,
+    btf_size: u32,
+    log_size: u32,
+    log_level: u32,
+    _pad: u32,
+}
+
+#[repr(C)]
+#[derive(Default)]
+struct MapCreateAttr {
+    map_type: u32,
+    key_size: u32,
+    value_size: u32,
+    max_entries: u32,
+    map_flags: u32,
+    inner_map_fd: u32,
+    numa_node: u32,
+    map_name: [u8; 16],
+    map_ifindex: u32,
+    btf_fd: u32,
+    btf_key_type_id: u32,
+    btf_value_type_id: u32,
+}
+
+const LOCKED_KEY: u32 = 5;
+const LOCKED_VALUE: u32 = 6;
+
+/// The BTF of a map whose value is `struct { struct bpf_spin_lock lock; u32 status; u8 data[]; }`:
+/// the kernel only lets programs lock a value whose BTF says where the lock is.
+fn locked_btf(key_size: usize, value_size: usize) -> Vec<u8> {
+    fn name(strings: &mut Vec<u8>, s: &str) -> u32 {
+        let at = strings.len() as u32;
+        strings.extend(s.bytes().chain([0]));
+        at
+    }
+    const INT: u32 = 1;
+    const ARRAY: u32 = 3;
+    const STRUCT: u32 = 4;
+    let mut strings = vec![0u8];
+    let mut words: Vec<u32> = Vec::new();
+    let s = &mut strings;
+    words.extend([name(s, "u32"), INT << 24, 4, 32]);
+    words.extend([name(s, "u8"), INT << 24, 1, 8]);
+    words.extend([name(s, "bpf_spin_lock"), STRUCT << 24 | 1, 4, name(s, "val"), 1, 0]);
+    words.extend([0, ARRAY << 24, 0, 2, 1, (value_size - 8) as u32]);
+    words.extend([0, ARRAY << 24, 0, 2, 1, key_size as u32]);
+    words.extend([name(s, "record"), STRUCT << 24 | 3, value_size as u32]);
+    words.extend([name(s, "lock"), 3, 0, name(s, "status"), 1, 32, name(s, "data"), 4, 64]);
+    let types: Vec<u8> = words.iter().flat_map(|w| w.to_ne_bytes()).collect();
+    let mut out = Vec::new();
+    out.extend(0xeb9fu16.to_ne_bytes());
+    out.extend([1, 0]);
+    for w in [24, 0, types.len() as u32, types.len() as u32, strings.len() as u32] {
+        out.extend(w.to_ne_bytes());
+    }
+    out.extend(types);
+    out.extend(strings);
+    out
+}
+
+/// A hash map whose values start with a lock and a status (8 bytes), then `value_size - 8` bytes.
+pub fn create_locked_hash(name: &str, key_size: usize, value_size: usize, entries: u32) -> Result<BpfMap, CreateMapError> {
+    let failed = |error: String| CreateMapError { name: name.to_string(), error };
+    let btf = locked_btf(key_size, value_size);
+    let mut attr = BtfLoadAttr { btf: btf.as_ptr() as u64, btf_size: btf.len() as u32, ..Default::default() };
+    let btf_fd = bpf_syscall(BPF_BTF_LOAD, &mut attr).map_err(|e| failed(format!("its BTF: {e}")))?;
+    // SAFETY: BPF_BTF_LOAD returned a new fd that nothing else owns.
+    let btf_fd = unsafe { OwnedFd::from_raw_fd(btf_fd as i32) };
+    let mut map_name = [0u8; 16];
+    for (d, s) in map_name.iter_mut().zip(name.bytes().take(15)) {
+        *d = s;
+    }
+    let mut attr = MapCreateAttr {
+        map_type: BPF_MAP_TYPE_HASH,
+        key_size: key_size as u32,
+        value_size: value_size as u32,
+        max_entries: entries,
+        map_name,
+        btf_fd: btf_fd.as_raw_fd() as u32,
+        btf_key_type_id: LOCKED_KEY,
+        btf_value_type_id: LOCKED_VALUE,
+        ..Default::default()
+    };
+    let fd = bpf_syscall(BPF_MAP_CREATE, &mut attr).map_err(|e| failed(e.to_string()))?;
+    // SAFETY: BPF_MAP_CREATE returned a new fd that nothing else owns.
+    let fd = unsafe { OwnedFd::from_raw_fd(fd as i32) };
+    let data = aya::maps::MapData::from_fd(fd).map_err(|e| failed(super::error_chain(&e)))?;
+    Ok(BpfMap::HashMap(data))
+}
+
+pub fn map_fd(map: &BpfMap) -> Option<BorrowedFd<'_>> {
+    match map {
+        BpfMap::HashMap(data) => Some(data.fd().as_fd()),
+        _ => None,
+    }
 }
 
 pub struct RawProgram {

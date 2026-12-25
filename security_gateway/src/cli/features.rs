@@ -15,8 +15,9 @@ use security_gateway::features::{
     hook::Hook,
     load, pcap,
     plan::Plan,
-    runtime::attach_of,
-    spec::{self, SOURCES, Spec},
+    record::{self, Records},
+    runtime::{attach_of, open_table},
+    spec::{self, SOURCES, Spec, compile::OpenRecords, connection::CONN_SOURCES},
 };
 use security_gateway::forwarding::Mode;
 use security_gateway::kernel::bpf::user::{Ring, Table, UserProgram};
@@ -49,8 +50,8 @@ struct InitArgs {
     /// Values added up per key (table)
     #[arg(long)]
     table: bool,
-    /// A copy of a built-in feature's spec
-    #[arg(long, value_name = "BUILTIN")]
+    /// A copy of an example spec: perpacket, firstn, timewindow, ladder, window, flowend or connend
+    #[arg(long, value_name = "EXAMPLE")]
     from: Option<String>,
 }
 
@@ -63,6 +64,10 @@ struct CheckArgs {
 struct TestArgs {
     name: String,
     pcap: PathBuf,
+    /// Use the packets' times in the pcap instead of the clock (feature specs only). They are
+    /// written over the start of each frame's Ethernet header, which specs do not read
+    #[arg(long)]
+    pcap_time: bool,
 }
 
 const RING_DRAIN_EVERY: usize = 1_000;
@@ -94,7 +99,7 @@ fn init(args: &InitArgs) -> Result<(), String> {
     let text = match (&args.from, args.table) {
         (Some(name), _) => spec::template_from(name).ok_or_else(|| {
             let known: Vec<&str> = spec::EXAMPLE_SPECS.iter().map(|(n, _)| *n).collect();
-            format!("no built-in spec named {name:?} (known: {})", known.join(", "))
+            format!("no example spec named {name:?} (known: {})", known.join(", "))
         })?,
         (None, true) => spec::TEMPLATE_TABLE.to_string(),
         (None, false) => spec::TEMPLATE_RING.to_string(),
@@ -142,6 +147,8 @@ pub(crate) fn print_spec(name: &str, s: &Spec) {
     let d = &s.definition;
     match &s.emit {
         spec::Emit::Ring(r) => out!("feature {name}: ring {}, {} bytes", d.map, r.size),
+        spec::Emit::Record(r) => out!("feature {name}: record {}, {} record(s), {} bytes of ring", d.map, r.entries, r.ring_size),
+        spec::Emit::Connection(c) => out!("feature {name}: connection {}, {} connection(s), {} bytes of ring", d.map, c.entries, c.ring_size),
         spec::Emit::Table(t) => {
             let per_cpu = if t.per_cpu { ", per-CPU" } else { "" };
             out!("feature {name}: table {}, {} entries{per_cpu}, {} update(s) per packet", d.map, t.entries, t.updates.len())
@@ -182,26 +189,38 @@ fn sources() {
         let len = s.len.map(|n| format!("[{n}]")).unwrap_or_default();
         out!("{:width$}  {:8}  {}", s.name, format!("{ty}{len}"), s.about);
     }
+    out!("\nOnly in a \"connection\" spec, which has no others:");
+    let width = CONN_SOURCES.iter().map(|s| s.name.len()).max().unwrap_or(0);
+    for s in CONN_SOURCES {
+        out!("{:width$}  {}", s.name, s.about);
+    }
 }
 
 fn test(config_path: Option<&Path>, overrides: Overrides, args: &TestArgs) -> Result<(), String> {
     let config = config::load(config_path, overrides).map_err(|e| e.to_string())?;
-    let (definition, info, program, hook) = match config.features.iter().find(|f| f.name == args.name) {
+    let (definition, info, program, hook, open) = match config.features.iter().find(|f| f.name == args.name) {
+        Some(_) if args.pcap_time => return Err("--pcap-time is only for feature specs".to_string()),
         Some(feature) => {
             let loaded = load::load(feature.program.as_path(), feature.definition.as_path(), &feature.entry, feature.hook)
                 .map_err(|e| e.to_string())?;
             report(&args.name, &loaded.problems)?;
             let info = loaded.elf.maps[&loaded.definition.map];
             let program = UserProgram::load(&loaded.bytes, &feature.entry, attach_of(feature.hook)).map_err(|e| e.to_string())?;
-            (loaded.definition, info, Runner::User(program), feature.hook)
+            (loaded.definition, info, Runner::User(program), feature.hook, None)
         }
         None => match config.feature_specs.iter().find(|f| f.name == args.name) {
-            Some(feature) => spec_program(&feature.name, feature.spec.as_path())?,
+            Some(feature) => spec_program(&feature.name, feature.spec.as_path(), args.pcap_time)?,
             None => return Err(format!("the config has no [[features]] named {:?}", args.name)),
         },
     };
     let file = File::open(&args.pcap).map_err(|e| format!("cannot open {}: {e}", args.pcap.display()))?;
-    let packets = pcap::packets(BufReader::new(file)).map_err(|e| e.to_string())?;
+    let mut packets = Vec::new();
+    for (time_ns, mut packet) in pcap::timed_packets(BufReader::new(file)).map_err(|e| e.to_string())? {
+        if args.pcap_time && let Some(start) = packet.first_chunk_mut::<8>() {
+            *start = time_ns.to_ne_bytes();
+        }
+        packets.push(packet);
+    }
     let mut program = program;
     let mut returns: BTreeMap<u32, usize> = BTreeMap::new();
     let mut plan = Plan::new(&definition, &args.name, info.kind.per_cpu(), info.kind.is_array());
@@ -215,6 +234,13 @@ fn test(config_path: Option<&Path>, overrides: Overrides, args: &TestArgs) -> Re
             }
         }
         records.extend(ring.drain(usize::MAX));
+        if let Some(open) = &open {
+            let still_open = program.open_records(open, definition.value.size, info.max_entries as usize)?;
+            if !still_open.is_empty() {
+                eprintln!("note: the last {} record(s) were still open when the packets ended; run sends them when they end or expire", still_open.len());
+            }
+            records.extend(still_open);
+        }
         plan.round(&records[..], Instant::now())
     } else {
         let key_size = definition.key.as_ref().map_or(0, |k| k.size);
@@ -255,10 +281,11 @@ fn report(name: &str, problems: &[Problem]) -> Result<(), String> {
 
 /// A feature spec: the core with only this spec's generated program, loaded but not attached.
 /// The definition returned names the core's map that holds the spec's output.
-fn spec_program(name: &str, path: &Path) -> Result<(Definition, MapInfo, Runner, Hook), String> {
+fn spec_program(name: &str, path: &Path, pcap_time: bool) -> Result<(Definition, MapInfo, Runner, Hook, Option<OpenRecords>), String> {
     let text = std::fs::read_to_string(path).map_err(|e| format!("cannot read {}: {e}", path.display()))?;
     let spec = Spec::parse(&text, name).map_err(|e| format!("feature {name}: {}: {e}", path.display()))?;
-    let compiled = spec::compile::compile(&[&spec]).map_err(|e| format!("feature {name}: {e}"))?;
+    let mut compiled = spec::compile::compile(&[&spec]).map_err(|e| format!("feature {name}: {e}"))?;
+    compiled.frame_time = pcap_time;
     let out = compiled.outputs[0].clone();
     let core = CoreProgram::load_with(&[], Mode::Bridge, Some(&compiled)).map_err(|e| e.to_string())?;
     let kind = match (out.ring, out.per_cpu) {
@@ -274,7 +301,7 @@ fn spec_program(name: &str, path: &Path) -> Result<(Definition, MapInfo, Runner,
         max_entries: out.entries.max(1),
     };
     definition.map = out.map;
-    Ok((definition, info, Runner::Core(core), Hook::TcIngress))
+    Ok((definition, info, Runner::Core(core), Hook::TcIngress, out.open))
 }
 
 /// What a test run runs: a user's program, or the core program with a spec's generated program.
@@ -296,6 +323,16 @@ impl Runner {
             Self::User(p) => p.take_ring(map).map_err(|e| e.to_string()),
             Self::Core(c) => Ring::from_map(c.take_map(map).map_err(|e| e.to_string())?, map).map_err(|e| e.to_string()),
         }
+    }
+
+    /// The records of a record spec that have packets not sent yet.
+    fn open_records(&mut self, open: &OpenRecords, size: usize, limit: usize) -> Result<Vec<Vec<u8>>, String> {
+        let Self::Core(core) = self else { return Ok(Vec::new()) };
+        let map = core.take_map(&open.map).map_err(|e| e.to_string())?;
+        let mut table = open_table(map, open, size)?;
+        table.read(limit).map_err(|e| format!("cannot read map {}: {e}", open.map))?;
+        let read = record::OpenRecords { table: &table, locked: open.locked };
+        Ok((0..table.len()).filter(|&i| read.live(i)).map(|i| read.copy(i, 0).to_vec()).collect())
     }
 
     fn take_table(&mut self, map: &str, key_size: usize, value_size: usize, per_cpu: bool) -> Result<Table, String> {
