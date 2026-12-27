@@ -501,7 +501,7 @@ rp_filter 不另外檢查：路由設對時 strict 模式不會擋正常流量�
 ### 自動信任（步驟 2、3）
 
 **決定**（O22，2026-11-04）〔已實作〕；數值是建議值，待開發者確認：
-- `[trust] auto`，預設 false（只能手動 `wnc-gw trust`）。打開後，Suricata 在檢查的期間，一條連線兩個方向都有 `min_packets`（預設 10）個封包、觀察滿 `min_age`（預設 5）秒、而且沒有 alert，就信任 `ttl`（預設 900）秒；`check_interval`（預設 5）秒讀一次 conntrack。只信任 TCP（已建立）和 UDP。
+- `[trust] auto`，預設 false（只能手動 `wnc-gw trust`）。打開後，Suricata 在檢查的期間，一條連線兩個方向都有 `min_packets`（預設 50，2026-12-27 從 10 改）個封包、觀察滿 `min_age`（預設 5）秒、而且沒有 alert，就信任 `ttl`（預設 900）秒；`check_interval`（預設 5）秒讀一次 conntrack。只信任 TCP（已建立）和 UDP。
 - 有 alert：還在觀察的連線之後都不信任；已信任的立刻撤銷（記 WARN）。alert 比第一次觀察早到也算（記住 10 分鐘）。
 - TTL 到期：取消信任，回到檢查，要再觀察一次才會再信任。
 - Suricata 停止時，觀察到一半的連線全部重來（那段時間沒有 alert 可以參考）；已信任的照常到期。
@@ -516,7 +516,35 @@ rp_filter 不另外檢查：路由設對時 strict 模式不會擋正常流量�
 - 預設值的理由：
   - 預設關：信任是 gateway 最危險的動作（架構 §5 第 6 條），要使用者明確打開；doctor 開著時一律 warning。
   - `ttl` 900 秒：比 Suricata 預設的 `flow-timeouts.tcp.established`（600）長。信任結束時 Suricata 已經忘了這條連線，會當成從中間開始接手；如果還記得，序號過時，ips 會自己丟封包（O21 的實驗 3b）。ips 模式下 `ttl` 不夠長時 doctor 給 warning。
-  - `min_packets` 10、`min_age` 5 秒：要比讀 alert 的延遲（`eve_interval`，0.5 秒）長很多，又不能長到短連線都等不到。沒有實驗依據。
+  - `min_age` 5 秒：要比讀 alert 的延遲（`eve_interval`，0.5 秒）長很多，又不能長到短連線都等不到。沒有實驗依據。
+  - `min_packets` 50（2026-12-27 從 10 改，開發者同意）。離線模擬（四個 dataset 加 CTU-SME-11，`min_age` 都是 5 秒）：
+
+    | | 10 | 50 | 完全不信任 |
+    |---|---|---|---|
+    | CIC-IDS2017 網頁暴力破解，有 alert 的連線（ET＋自己的規則 v4，共 73 條） | 7 | 22 | 39 |
+    | 惡意連線因為信任而漏掉的 alert（只用 ET） | 9 | 0 | 0 |
+    | 正常流量走 fast path 的封包，CIC-IDS2017 週一 | 46.3% | 44.2% | — |
+    | 同上，CICIoT2023 | 23.1% | 18.0% | — |
+
+    - 原因：累積次數的規則（例如 60 秒內 10 次登入）還沒數滿，連線就被信任，之後的封包 Suricata 看不到。
+    - 效益有限：第一筆 alert 的時間兩種門檻相同（攻擊開始約 1 秒後），差別只在後面的連線。**不是防禦**：攻擊者可以先送滿 50 個封包；DNS 外洩的 6 條連線兩種門檻都一樣被信任。
+    - 實測（`tests/ids_inline/protection_{docker,pi}.sh minpackets`，ids、ips）：Docker 和 Pi 相同。預設 50 時 40 個封包的連線不被信任、要數到 40 次的規則有 alert；改成 10 時被信任、沒有 alert。
+    - 封包從 wnc-gw 第一次看到這條連線之後才算，而且每 `check_interval`（5 秒）才判斷一次，所以實際是連線開始後約 10–16 秒才信任。
+
+**評估過、沒有實作：主機有 alert 就暫時不信任它的新連線**（2026-12-27，離線模擬，`min_packets` 50，alert 後 10 分鐘內不給新的信任）：
+
+| 做法 | CIC-IDS2017 週一正常流量走 fast path（bytes） | 因信任漏掉的 alert（CIC-IDS2017，ET＋自己的規則 v4） |
+|---|---|---|
+| 現在：只看單一連線 | 66.0% | 17 |
+| 連線發起端整台主機，任何 alert | 37.1% | 0 |
+| 連線發起端整台主機，只算嚴重度 1 | 65.9% | 0 |
+| 同一對主機，只算嚴重度 1 | 66.0% | 0 |
+
+- 整台主機的代價太大：正常電腦也常觸發低嚴重度的 alert（影響最大的是 2027863，DNS 查 .biz）；擋 1 小時只剩 0.3%。
+- 好處小：17 個 alert 都來自同一次網頁暴力破解、同一條規則，那一對主機本來就有 alert；只用 ET 時漏掉的本來就是 0。
+- 會被濫用：模擬中每 590 秒替每台內網主機放一個嚴重度 1 的假 alert，整台主機的做法 fast path 變成 0%，同一對主機不受影響。
+- 從頭到尾沒有 alert 的外洩和 C2，這個方法擋不到。
+- 沒有在實際的 wnc-gw 上跑，也沒有做 CIC-DDoS2019。
 
 **功能驗證**（Docker，`tests/ids_inline/protection_docker.sh autotrust`，設定改成 5 個封包、2 秒、TTL 10 秒、每秒檢查）：
 
@@ -532,7 +560,7 @@ rp_filter 不另外檢查：路由設對時 strict 模式不會擋正常流量�
 **Pi 驗證**（2026-11-04，Pi 4 鎖 1000 MHz，`tests/ids_inline/protection_pi.sh autotrust`，同樣的設定）：ids、ips 的結果和上表相同；ids 下帶標記的連線一樣先被信任、之後才撤銷。doctor 的 `nf_conntrack_acct` 檢查相同。routed 模式（veth）的 ids、ips 也測過：信任、有 alert 不信任都正常。demo 全流程見 `tests/demo/README.md`。
 
 **成本**（Pi，`tests/ids_inline/autotrust_cost_pi.sh saving|check`）：
-- 省多少：8 條 TCP 連線，共 4,000 封包／秒，ids，信任用預設值。Suricata 從 100.5 降到 13.6 ms／秒（剩下的是 Suricata 閒置時本來就有的成本），wnc-gw 從 0.5 升到 1.9 ms／秒。合計每秒省 85 ms，等於每個封包省 21 µs。
+- 省多少：8 條 TCP 連線，共 4,000 封包／秒，ids，信任用當時的預設值（`min_packets` 10）。Suricata 從 100.5 降到 13.6 ms／秒（剩下的是 Suricata 閒置時本來就有的成本），wnc-gw 從 0.5 升到 1.9 ms／秒。合計每秒省 85 ms，等於每個封包省 21 µs。
 - 每次讀 conntrack：
   - 固定約 7 ms。kernel 要掃過整個 hash table：65,536 個 bucket，全機共用，跟 netns 裡有幾筆無關。用 conntrack 指令對照，空表時 dump 比只數筆數多 6.6 ms。
   - 每條經過 gateway 的連線再加約 9.4 µs。`check_interval` 1 秒時，1,000 條是 17 ms／秒，10,000 條是 101 ms／秒。
@@ -552,6 +580,7 @@ rp_filter 不另外檢查：路由設對時 strict 模式不會擋正常流量�
 | ids 一個封包複製多份（Suricata、edge AI、雲端特徵） | Pi（2026-11-04，`tests/cpu_alloc/README.md` 實驗 5）：kernel 每多一份，小封包 +3–5 µs、大封包 +7–8 µs；多 2 份轉送容量少約 2 成。只複製前 128 bytes 時大封包幾乎不加成本。user space 分發在小封包時比 kernel 複製省（A0 +5.8 對 +10.6 µs），大封包時比較貴 | 讀取端真的處理資料時的成本；要哪種做法看各用途要整個封包還是只要 header |
 | Suricata 要不要輸出 EVE flow 事件 | 3d 的觀察已決定用 conntrack 計數（§19），但 Debian 預設的 eve.json 仍輸出 flow、dns、http 等事件。Pi 離線時每個 EVE flow 事件約 100 µs（筆電 7 µs），主要是 Suricata 自己的 CPU；開 `nf_conntrack_acct` 每個封包多 0.1–1.3 µs（≤ 2%），dump 每筆 7.25 µs（`tests/eve_output/README.md`、`tests/cpu_alloc` 實驗 3） | live 模式下每個 EVE 事件的成本 |
 | 自動信任的預設值（§19） | Docker、Pi 功能驗證；Pi 上 4,000 封包／秒時每秒省 85 ms（每個封包 21 µs）；數值是建議值 | 開發者確認；真實流量下會不會信任到不該信任的連線 |
+| alert 記錄滿了（`agent/trust.rs` 的 `MAX_ALERTED`，10,000 條、記 10 分鐘；REVIEW C5） | 單元測試重現：記滿之後，還沒開始觀察的連線如果有 alert，不會被記住，之後會被信任（`an_alert_is_remembered_even_when_many_others_came_first`、`alerts_are_remembered_during_an_alert_flood` 目前失敗）。另外讀程式看到：記滿後每個新 alert 都會掃過整份記錄，成本沒有量 | 選修法；alert 很多時的 CPU 成本 |
 | ids 模式下 alert 比 `min_age` 晚到（§19） | Docker、Pi：帶攻擊標記的連線在 ids 先被信任、結束時才撤銷，ips 一開始就不信任 | 確認原因（重組的 chunk 大小）；選做法：要求送往 server 的資料超過 chunk、調小 chunk、加大 `min_age` |
 | 每次讀 conntrack 會停住事件迴圈（§19） | Pi：固定約 7 ms（掃 65,536 個 bucket）＋每條連線 9.4 µs；1 萬條約 0.1 秒 | 選做法：放到另一個執行緒、改用 conntrack 事件；連線很多時的實測 |
 | log 保存多少 | 沒有實驗 | wnc-gw 的 log 要等 systemd unit；Suricata 的 eve.json 等要選做法：限制事件種類、Suricata 輪替加上刪舊檔、logrotate |

@@ -10,7 +10,7 @@ use crate::issue::Issue;
 use crate::kernel::conntrack::{Connection, FiveTuple, Protocol, TcpState};
 use super::{Privd, PrivdError};
 
-pub const DEFAULT_MIN_PACKETS: u64 = 10;
+pub const DEFAULT_MIN_PACKETS: u64 = 50;
 pub const DEFAULT_MIN_AGE: Duration = Duration::from_secs(5);
 pub const DEFAULT_TTL: Duration = Duration::from_secs(900);
 pub const DEFAULT_CHECK_INTERVAL: Duration = Duration::from_secs(5);

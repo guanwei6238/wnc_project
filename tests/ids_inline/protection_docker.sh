@@ -12,7 +12,10 @@
 #            keeps reading after eve.json is replaced (mv, then SIGHUP to Suricata to reopen) or truncated
 #   autotrust auto trust ([trust] auto, 5 packets, 2 s, ttl 10 s): a clean long connection gets trusted, ids chain counter stops, re-trusted after expiry;
 #            a connection with the payload marker (alerting) is not trusted; when a trusted connection ends, FIN triggers an alert and trust is revoked. PROTECTION=ips switches mode
-# Usage: bash protection_docker.sh <ids1|trust|kill|groups|ips|startup|missed|runmode|alerts|autotrust>; finally bash protection_docker.sh clean
+#   minpackets auto trust with the default min_packets (MINP=10 for comparison), at the same time: port P sends 40 packets then idles, P+1 sends 170,
+#            P+2 sends 56 "LOGIN" lines for a rule that alerts at the 40th (20 s). Default 50: only P+1 is trusted and P+2 alerts; MINP=10: all are trusted
+#            before that and there is no alert. Packets count from the first check that sees the connection, so trust comes 10-16 s after it starts
+# Usage: bash protection_docker.sh <ids1|trust|kill|groups|ips|startup|missed|runmode|alerts|autotrust|minpackets>; finally bash protection_docker.sh clean
 G="docker exec wnc-gw"; GI="docker exec -i wnc-gw"; C="docker exec wnc-cli"; S="docker exec wnc-srv"
 D=/tmp/wt; SLOG=/var/log/wnc-gw/suricata
 P=$((20000 + RANDOM % 20000))   # different source port each run to avoid the previous run's TIME_WAIT
@@ -92,6 +95,16 @@ end = time.time() + $2
 while time.time() < end:
     c.sendall(b'line\\n'); time.sleep(0.1)
 c.close()"
+}
+
+lines() {  # $1 = source port, $2 = lines, $3 = seconds between them, $4 = idle seconds after them, $5 = text
+  $C python3 -c "
+import socket, time
+c = socket.create_connection(('10.0.2.2', 5001), source_address=('10.0.1.2', $1))
+c.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+for _ in range($2):
+    c.sendall(b'${5:-line}\\n'); time.sleep($3)
+time.sleep($4); c.close()"
 }
 
 case "$1" in
@@ -213,8 +226,21 @@ EOF
   echo "== clean connection: port $P, connection with the payload marker: port $((P + 1))"
   $G grep -E "automatic trust|connection trusted|trust expired|trust revoked|will not be trusted|watching the connection again" $D/run.log | cut -c29-300
   ;;
+minpackets)
+  setup "${PROTECTION:+protection = \"$PROTECTION\"}" "" \
+    'alert tcp-pkt any any -> any 5001 (msg:"wt login count"; flow:to_server,established; content:"LOGIN"; threshold:type both, track by_both, count 40, seconds 60; sid:1000204; rev:1;)'
+  $GI sh -c "printf '\n[trust]\nauto = true\n${MINP:+min_packets = $MINP\n}' >> $D/setting.toml"
+  RUNARGS="--log-level debug" start || exit 1; server
+  lines $P 40 0.5 8 & l1=$!; lines $((P + 1)) 170 0.1 11 & l2=$!; lines $((P + 2)) 56 0.5 0.5 LOGIN & l3=$!
+  wait $l1 $l2 $l3; sleep 1; stop
+  $G grep -E "automatic trust" $D/run.log | cut -c29-300
+  for i in 0:40-packets 1:170-packets 2:login-count; do
+    echo "${i#*:}: trusted=$($G grep "connection trusted" $D/run.log | grep -c ":$((P + ${i%%:*})) ")"
+  done
+  echo "login alerts: $(alerts 1000204)"; $G grep "core ebpf program detached" $D/run.log | cut -c29-200
+  ;;
 clean)
   $G rm -rf $D /run/wnc-gw/suricata-nflog.yaml; $S pkill -f wtsrv; true
   ;;
-*) sed -n '2,14p' "$0"; exit 2 ;;
+*) sed -n '2,17p' "$0"; exit 2 ;;
 esac

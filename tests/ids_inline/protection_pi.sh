@@ -7,8 +7,9 @@
 #   bind         run another Suricata bound to group 10 inside wgw: doctor gives a hint, run logs ERROR and retries, ready once the other one stops
 #   runmode      ids and ips with one and multiple queues/groups: Suricata has only W threads (workers), ICMP alerts; with AUTOFP=1 the yaml sets runmode: autofp explicitly
 #   alerts autotrust: same as protection_docker.sh (PROTECTION=ips); autotrust first runs doctor once with nf_conntrack_acct=0
+#   minpackets: same as protection_docker.sh (MINP=10)
 # Prerequisites: sudo sh env.sh up; system suricata service stopped; wnc-gw at $GW
-# Usage: sudo bash protection_pi.sh <net up|net down|doctor|ids1|trust|kill|groups|ips|startup|missed|bind|runmode|alerts|autotrust|clean>
+# Usage: sudo bash protection_pi.sh <net up|net down|doctor|ids1|trust|kill|groups|ips|startup|missed|bind|runmode|alerts|autotrust|minpackets|clean>
 GW=${GW:-/tmp/wncgw/wnc-gw}; D=/tmp/wncgw/pt; SLOG=/var/log/wnc-gw/suricata
 W="ip netns exec wgw"; C="ip netns exec fcli"; S="ip netns exec fsrv"
 P=$((20000 + RANDOM % 20000))
@@ -21,7 +22,7 @@ alert tcp any any -> any 5001 (msg:"wt payload"; flow:to_server,established; con
 $3
 EOF
   printf '%%YAML 1.1\n---\ninclude: /etc/suricata/suricata.yaml\ndefault-rule-path: %s\nrule-files:\n  - test.rules\n' $D > $D/s.yaml
-  printf 'mode = "bridge"\nxdp = "off"\n%s\n\n[ports]\nlan = "g-lan"\nwan = "g-wan"\n\n[suricata]\nconfig = "%s"\n%s\n' "$1" $D/s.yaml "$2" > $D/setting.toml
+  printf 'mode = "bridge"\nxdp = "off"\n%s\n\n[ports]\nlan = "%s-lan"\nwan = "%s-wan"\n\n[suricata]\nconfig = "%s"\n%s\n' "$1" ${PORT:-g} ${PORT:-g} $D/s.yaml "$2" > $D/setting.toml
 }
 
 start() {
@@ -72,6 +73,16 @@ end = time.time() + $2
 while time.time() < end:
     c.sendall(b'line\\n'); time.sleep(0.1)
 c.close()"
+}
+
+lines() {  # $1 = source port, $2 = lines, $3 = seconds between them, $4 = idle seconds after them, $5 = text
+  $C python3 -c "
+import socket, time
+c = socket.create_connection(('10.9.0.2', 5001), source_address=('10.9.0.1', $1))
+c.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+for _ in range($2):
+    c.sendall(b'${5:-line}\\n'); time.sleep($3)
+time.sleep($4); c.close()"
 }
 
 case "$1" in
@@ -224,6 +235,7 @@ alerts)
   grep -E "raised alerts|replaced|truncated|appeared|cannot read|EVE" $D/run.log | grep -v 'DEBUG suricata alert' | cut -c28-300
   ;;
 autotrust)
+  PORT=x  # the ports the test traffic uses: the core eBPF program must see it (backend tc)
   setup "${PROTECTION:+protection = \"$PROTECTION\"}" "" \
     'alert tcp any any -> any 5001 (msg:"wt fin"; flow:to_server; flags:F+; sid:1000203; rev:1;)'
   printf '\n[trust]\nauto = true\nmin_packets = 5\nmin_age = 2\nttl = 10\ncheck_interval = 1\n' >> $D/setting.toml
@@ -242,8 +254,22 @@ autotrust)
   echo "== clean connection: port $P, connection with the payload marker: port $((P + 1))"
   grep -E "automatic trust|connection trusted|trust expired|trust revoked|will not be trusted|watching the connection again" $D/run.log | cut -c28-300
   ;;
+minpackets)
+  PORT=x  # the ports the test traffic uses: the core eBPF program must see it (backend tc)
+  setup "${PROTECTION:+protection = \"$PROTECTION\"}" "" \
+    'alert tcp-pkt any any -> any 5001 (msg:"wt login count"; flow:to_server,established; content:"LOGIN"; threshold:type both, track by_both, count 40, seconds 60; sid:1000204; rev:1;)'
+  printf "\n[trust]\nauto = true\n${MINP:+min_packets = $MINP\n}" >> $D/setting.toml
+  RUNARGS="--log-level debug" start || exit 1; server
+  lines $P 40 0.5 8 & l1=$!; lines $((P + 1)) 170 0.1 11 & l2=$!; lines $((P + 2)) 56 0.5 0.5 LOGIN & l3=$!
+  wait $l1 $l2 $l3; sleep 1; stop
+  grep -E "automatic trust" $D/run.log | cut -c28-300
+  for i in 0:40-packets 1:170-packets 2:login-count; do
+    echo "${i#*:}: trusted=$(grep "connection trusted" $D/run.log | grep -c ":$((P + ${i%%:*})) ")"
+  done
+  echo "login alerts: $(alerts 1000204)"; events "core ebpf program detached"
+  ;;
 clean)
   rm -rf $D /run/wnc-gw/suricata-nflog.yaml; pkill -f wtsrv; true
   ;;
-*) sed -n '2,11p' "$0"; exit 2 ;;
+*) sed -n '2,12p' "$0"; exit 2 ;;
 esac

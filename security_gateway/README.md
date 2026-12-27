@@ -242,7 +242,7 @@ wnc-gw 從 suricata.yaml 設定的 eve-log 檔讀 alert，每 `eve_interval` 秒
 | | false〔預設〕 | true |
 |---|---|---|
 | 誰信任連線 | 只有管理者用 `wnc-gw trust add` | wnc-gw 自己判斷，`wnc-gw trust add` 也照樣能用 |
-| 什麼時候信任 | — | Suricata 在檢查的期間，這條連線兩個方向都已經有 `min_packets`（預設 10）個封包、觀察滿 `min_age`（預設 5）秒、沒有任何 alert；只限 TCP（已建立）和 UDP。條件達成時先不寫入，等到一次在讀 conntrack 之後 0.5 秒以上才開始的 EVE 讀取，確定這段期間沒有 alert 才寫（信任晚 0.5–1 秒；2026-12-06，REVIEW A9）。backend tc 時不信任有 NAT 的連線 |
+| 什麼時候信任 | — | Suricata 在檢查的期間，這條連線兩個方向都已經有 `min_packets`（預設 50）個封包、觀察滿 `min_age`（預設 5）秒、沒有任何 alert；只限 TCP（已建立）和 UDP。條件達成時先不寫入，等到一次在讀 conntrack 之後 0.5 秒以上才開始的 EVE 讀取，確定這段期間沒有 alert 才寫（信任晚 0.5–1 秒；2026-12-06，REVIEW A9）。backend tc 時不信任有 NAT 的連線 |
 | 信任多久 | 到 `trust del`、同一組五元組的新 TCP 連線（純 SYN）、閒置（只有 backend tc：UDP 120 秒、TCP 600 秒沒有封包；每 10 秒檢查一次；ctmark 是 conntrack 項目到期）或 run 停止 | `ttl`（預設 900）秒，之後回到檢查，再觀察一次才會再信任 |
 | 有 alert 時 | — | 還在觀察的：之後都不信任；已經信任的：立刻撤銷，記 WARN。有 NAT 的連線，用 NAT 之後的位址（Suricata 看到的）發的 alert 也算（REVIEW A2） |
 | 寫入失敗 | — | 信任失敗（例如 map 滿了）：下一次檢查再試，WARN 只記第一次；到期、撤銷失敗：每次檢查都再刪，直到刪掉（2026-12-06，REVIEW A4） |

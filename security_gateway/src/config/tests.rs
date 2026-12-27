@@ -293,7 +293,7 @@ fn automatic_trust_defaults() {
         panic!("expected automatic trust");
     };
     assert_eq!(trust.source, Source::File);
-    assert_eq!(trust.min_packets, Setting { value: 10, source: Source::Default });
+    assert_eq!(trust.min_packets, Setting { value: 50, source: Source::Default });
     assert_eq!(trust.min_age.value, Duration::from_secs(5));
     assert_eq!(trust.ttl.value, Duration::from_secs(900));
     assert_eq!(trust.check_interval.value, Duration::from_secs(5));
