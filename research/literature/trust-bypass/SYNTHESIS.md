@@ -1,6 +1,6 @@
 # 子題整合：信任式 Fast Path（Trust-based Bypass）——文獻、方案與論文骨架
 
-> 初版：2026-10-16。整合決定：2026-10-20（見 §10、§11）。
+> 初版：2026-10-16。整合決定：2026-10-20（見 §10、§11）。RQ 合併與三段信任來源：2026-11-14（§4.3、§5、§6）。
 > 依據：
 > - 本子題 7 篇精讀報告（`papers/*.md`）
 > - 實作機制調查 `mechanisms.md`
@@ -198,14 +198,15 @@
 | 元件 | 設計 | 依據 |
 |---|---|---|
 | **觀察期** | 封包數和 bytes 雙門檻，或協定里程碑（TLS 握手完成）；兩方向都要滿足；N 依協定可調 | Shunting、Corelight（>1 MB 且 >10 封包）、Kučera、Giryes |
-| **信任判定** | 本地 Suricata 無告警 **且** 判定模型判 benign 的機率 ≥ 門檻 | 我們的新意（G3）；Simioni 的信心門檻 |
+| **信任判定** | 三段信任來源：本地 Suricata（rule）、同機 edge AI、雲端。每一段都能給信任、也能撤銷。三段怎麼組合（都要同意、任一段即可、依 flow 類型分工）**未定**。雲端不看 payload，依據只有 flow 特徵，可被偽造（NetMasquerade，`paper.md` #40），所以雲端給的信任可能要更短的 TTL 或更高的稽核率 | 我們的新意（G3）；Simioni 的信心門檻。「多段信任來源＋撤銷」還沒做系統性文獻查核 |
 | **判定快取** | 結果快取在「設備 + 目的地 + port」層級，新 flow 命中就沿用 | [推測] 減少決策模型呼叫次數（§4.6） |
 | **放行實作** | 階段 1：`ct mark` + queue 前的 accept chain；階段 2 之後：tc eBPF（§4.4）。**不用** Suricata bypass | `mechanisms.md` M4、M14、M15 |
 | **放行後可見性 L1** | flow 計數與特徵（kernel 產生）定期匯出上雲 | MUD+SDN、Mai（計數不抽樣） |
 | **放行後可見性 L2** | SYN/FIN/RST 不放行 | 四個獨立前例 |
 | **稽核（L3）** | 隨機起點、固定長度的連續窗，窗內回到 slow path；**只對明文 flow**；稽核率依風險調 | Mai、TM 隨機化 cutoff、§2.5 |
 | **稽核樣本** | 另留 1–5% 的已信任 flow 完全不放行，當 ground-truth 對照 | Mai 報告 T6 |
-| **撤銷觸發** | (a) 稽核窗告警；(b) L1 計數或特徵異常；(c) TTL 或 bytes 上限到期 | NetBeacon、TM、MUD |
+| **撤銷觸發** | (a) 稽核窗告警；(b) L1 計數或特徵異常（統計觸發，對 C 類有效、對 D 類幾乎無效）；(c) TTL 或 bytes 上限到期；(d) edge AI 或雲端的判定改變 | NetBeacon、TM、MUD；(b) 的前例 MUD+SDN、Hamza、HorusEye、CHID |
+| **撤銷之後** | 照「還沒信任」的流程重跑。新 flow 本來就從頭走。**進行中的 flow 不能真的從頭**：Suricata 只能中途接手（`tests/partial_inspect/`：信任期間短於 established 逾時時 app-layer 規則失效、ips 會丟封包；長於逾時則變成新 session，ips 漏第一個交易）。三個選項**未定**：(a) 等 Suricata 逾時（O21）；(b) 從下一個訊息邊界開始送（HPA）；(c) RST 斷線、逼對方重連 | `decisions.md` O20、O21 |
 | **ban 條件** | K-of-M 確認，不因單次命中就 ban | NOS-Gate、Mai 的 flow shortening |
 | **防 on-off** | 被撤銷過的 flow 或設備，下次門檻提高、TTL 縮短 | Chae 2015 |
 | **狀態上限** | 信任表要有大小上限與逾時 | TM 的連線表暴增、Zeek XDP 的 unbounded state |
@@ -218,7 +219,7 @@
 - Pi 4 只有一個板載網口（bcmgenet），第二個 port 要接 USB 網卡。兩者的 native XDP 支援都**未確認**：bcmgenet 的 XDP patch 在 2026 年還在 netdev 審查，合併狀態未確認；USB 網卡通常沒有 native XDP。
 - tc 的 ingress、egress 都能掛，任何網卡都能用。
 
-分三階段，每階段都要量測後才進下一階段：
+分三階段，每階段都要量測後才進下一階段。2026-11-14 起做的順序是 1 → 3 → 2（§10、`decisions.md` O13）：
 
 | 階段 | 做什麼 | 解決的問題 | 信任狀態 |
 |---|---|---|---|
@@ -256,11 +257,12 @@
 
 ## 5. 研究問題
 
-- **RQ1 成本：** 信任式 fast path 能把地端 CPU、雲端推論次數、上傳 bytes 各降多少？和「全量檢查、全量上雲」比，也和「純 cutoff（Kučera 式）」比。
-- **RQ2 A、B 類：** 一般攻擊（從頭就惡意、或開新 flow）的偵測率與 time-to-detection 有沒有損失？用現有資料集。
-- **RQ3 C 類：** 只靠 kernel 計數和 flow 特徵，能抓到多少已信任 flow 內的流量或行為突變？
-- **RQ4 D 類：** 稽核率、窗長、TTL 和偵測機率、偵測延遲、成本的取捨曲線。可先寫解析模型再驗證：抓到機率約 1−(1−p)^(T/W)（[推測]，假設各稽核窗獨立）。要用自建資料集（G2）。
-- **RQ5 資料完整性：** 信任機制下，雲端需要的 flow 特徵有多少能完整取得？在 Pi 4 上各要多少成本（conntrack／tc eBPF／user space）？（G4）
+2026-11-14 從 5 個合併成 3 個加 1 個選做。依據：2026-11-14 精讀的 21 篇陽明交大碩論中，只有 2 篇明寫 RQ（4 個、5 個），其餘按實驗主題分節，主題數 2–5 個、多數 3–4 個（`../nycu-theses/README.md` §0）。攻擊情境（§2.5 的 A–D 類、§6.1 的狀態層級攻擊）是實驗的輸入，不是 RQ 本身。
+
+- **RQ1 成本與損失（原 RQ1＋RQ2）：** 在 Pi 4 上，信任式 fast path 比 baseline 省多少：地端 CPU 與轉送吞吐、edge AI 能用的 CPU、雲端推論次數、上傳 bytes？同時，一般攻擊（A、B 類：從頭就惡意、或開新 flow）的偵測率與 time-to-detection 損失多少？用現有資料集。
+- **RQ2 信任之後的攻擊（原 RQ3＋RQ4）：** 已信任 flow 內的攻擊，C 類靠統計觸發、D 類靠稽核，各抓到多少、偵測延遲多少、成本多少？畫稽核率、窗長、TTL 和偵測機率、成本的取捨曲線。可先寫解析模型再驗證：抓到機率約 1−(1−p)^(T/W)（[推測]，假設各稽核窗獨立）。撤銷後交回 Suricata 的方式（§4.3「撤銷之後」）也在這裡比較。D 類要用自建資料集（G2）。
+- **RQ3 機制本身被攻擊（原 §6.1）：** 攻擊信任狀態本身（連線重用、偽造注入、塞滿狀態表、判定快取、on-off）能不能繞過檢查？緩解在 Pi 上要多少成本？
+- **RQ4 資料完整性（原 RQ5，選做）：** 信任機制下，雲端需要的 flow 特徵有多少能完整取得？在 Pi 4 上各要多少成本（conntrack／tc eBPF／user space）？（G4）是否保留視時間決定。
 
 ---
 
@@ -268,9 +270,13 @@
 
 - **平台：** Pi 4 inline（nftables + NFQUEUE + Suricata，階段 2 起加 tc eBPF）。邏輯先在筆電 netns 驗證，結果要說明哪些和實機等價。Suricata 版本見 §11 D1。
 - **資料：**
-  - RQ2：CIC-IDS2017 修正版、CIC-DDoS2019、IoT-23 等現有資料集。
-  - RQ1：需要像公司網路的正常流量，**flow 長度分佈要接近真實**；IoT-23 不具代表性。
-  - RQ4：**自建**。`datasets.md` 沒找到「同 flow 延遲攻擊 + 封包層級標籤」的現成資料。
+  - RQ1 的損失面（A、B 類）：CIC-IDS2017 修正版、CIC-DDoS2019、IoT-23 等現有資料集。
+  - RQ1 的成本面：需要像公司網路的正常流量，**flow 長度分佈要接近真實**；IoT-23 不具代表性。
+  - RQ2 的 D 類：**自建**。`datasets.md` 沒找到「同 flow 延遲攻擊 + 封包層級標籤」的現成資料。
+- **攻擊情境的設計原則（2026-11-14）：**
+  - **要包含會失敗的情境**：低稽核率下的 D 類、TLS 加密 flow。只放抓得到的情境，會被質疑「攻擊是自己設計的」；失敗的情況就是取捨曲線的一部分。
+  - **要有現實依據**：先乖後壞有 IoT-23 的 20 條 quiet_then_cmd（§2.6）與 MITRE ATT&CK T1497.003；攻擊內容盡量用真實 payload（實驗 5 把真實 XSS/SQLi request 插進長連線）。
+  - **要有對照組**：見下面「自建延遲攻擊資料」的對照組。這也回答老師 11/02 的「是規則還是 dataset 的問題」。
 - **自建延遲攻擊資料（建議做法）：**
   - 在 netns 或容器中跑真實 server 和自寫 client，在**同一條 TCP 連線**內先送 k 個正常請求，再送攻擊。由產生器記錄攻擊從第幾個封包、第幾秒開始。
   - 再依時間軸混進真實資料集的正常背景流量。前例：Papadogiannakis 2010 把 120 段攻擊 trace 隨機插入一小時的真實 trace。
@@ -279,16 +285,17 @@
   - **對照組**：同一批資料不開信任機制、全量給 Suricata，先證明偵測得到，才能把漏報歸因到信任機制。
   - 情境：HTTP keep-alive 夾帶 exploit、長連線 C2、正常 session 後段外洩量突變（C 類）、TLS 情境（呈現限制）。
   - 用專案自己的四條可復現準則檢驗，並列入老師要的資料集狀態綜整表。
-- **Baseline：**
-  1. 全量檢查、全量上雲
-  2. 純 cutoff（Kučera 式，放行後完全不看）
-  3. 純計數監看（MUD+SDN 式）
-  4. 每窗重新判斷（Simioni 式，沒有信任快取）
-  5. 我們的方法
+- **Baseline：**（括號內是主要用在哪個 RQ）
+  1. 全量檢查、全量上雲（RQ1 的成本上限與偵測對照組）
+  2. 純 cutoff（Kučera 式，放行後完全不看；RQ1、RQ2）
+  3. 純計數監看（MUD+SDN、Hamza 式，放行後只靠統計觸發；RQ2 的 C 類、D 類）
+  4. 每窗重新判斷（Simioni 式，沒有信任快取；RQ1 的雲端推論次數）
+  5. Suricata 內建 bypass（不能撤銷；RQ1、RQ2）
+  6. 我們的方法
 - **指標：** 地端 CPU/RAM、轉送 throughput 與 latency、雲端推論次數、上傳 bytes、recall/FPR、time-to-detection、延遲攻擊的 recall、撤銷反應時間、特徵完整度。
 - **可重複性：** n≥10、95% CI（Galette 的做法，見 `../SYNTHESIS.md` §3）。
 
-### 6.1 信任機制的濫用測試（2026-11-02 加入）
+### 6.1 信任機制的濫用測試（2026-11-02 加入；2026-11-14 起是 RQ3）
 
 **目的：** 回答「攻擊者能不能利用信任機制」。§2.5 的 A–D 類之外，再加一類**狀態層級攻擊**：目標是信任狀態本身（conntrack entry、5-tuple、判定快取），不是偵測規則。
 
@@ -305,10 +312,10 @@
 | 1 | TCP 舊連線無聲消失後，重用同一個 5-tuple | 修正前，新連線有多少封包繞過 Suricata、裡面的攻擊有沒有告警；修正後是否歸零 | 自己產生（`synreuse_docker.sh` 的做法） | Docker 重現過、Pi 測過；修正在 commit `7207f5d`，規則每封包 52–159 ns。缺：把攻擊 payload 放進新連線 | 低 |
 | 2 | TCP 正常結束後重開 | 確認不會沿用信任（對照組） | 自己產生 | 依 kernel 原始碼（`nf_conntrack_proto_tcp.c` 重開連線的處理）推論，沒有單獨實測 | 很低 |
 | 3 | UDP 在逾時內沿用信任 | 信任後送攻擊會不會漏；緩解方式（例如閒置一段時間就清信任）的效果與成本 | 自己產生 | 沒做 | 低–中 |
-| 4 | 偽造相同 header 注入 | TCP 窗外（預期標成 INVALID、送 Suricata）、TCP 窗內（on-path 攻擊者）、UDP 偽造來源；比較 ct mark、flowtable、tc 三種後端。flowtable 會關掉 TCP 序號窗檢查（BE_LIBERAL） | 自己產生（scapy 之類的工具，只在 testbed） | 沒做 | 中 |
+| 4 | 偽造相同 header 注入 | TCP 窗外（預期標成 INVALID、送 Suricata）、TCP 窗內（on-path 攻擊者）、UDP 偽造來源；比較 ct mark、flowtable、tc 三種後端。flowtable 會關掉 TCP 序號窗檢查（BE_LIBERAL）。2026-11-14：gateway 改用 tc 後端、沒有序號窗檢查（窗外的偽造也會被轉送），緩解（TC 自己檢查序號窗）和它的成本在這一項量；ct mark 後端是 10-28～11-14 的程式（git 歷史） | 自己產生（scapy 之類的工具，只在 testbed） | 沒做 | 中 |
 | 5 | 塞滿 conntrack 表 | 攻擊者能不能因此拿到信任，或只會讓信任被清掉、CPU 上升 | 現有資料集的掃描與 flood（IoT-23 39-1、CIC-DDoS2019 Syn、CICIoT2023 SYN flood） | 部分做過（commit `56b63f2` 等）：被信任的 TCP entry（assured）不受影響；單向 UDP 的信任約 4 秒被 early drop 清掉，回到 Suricata | 低 |
 | 6 | 判定快取被濫用 | 被信任一次之後，對同一個目的地開新連線、攻擊放在開頭；比較新連線有／沒有觀察期 | 自己產生 | 判定快取還沒實作（§4.3） | 中 |
-| 7 | 信任之後才攻擊（D 類，RQ4） | 稽核率、窗長和偵測率、成本的取捨 | 自建（§6 的延遲攻擊資料）；自然樣本：IoT-23 的 20 條 quiet_then_cmd（§2.6）、CIC-IDS2017 Heartbleed | 沒做 | 高 |
+| 7 | 信任之後才攻擊（D 類，RQ2） | 稽核率、窗長和偵測率、成本的取捨 | 自建（§6 的延遲攻擊資料）；自然樣本：IoT-23 的 20 條 quiet_then_cmd（§2.6）、CIC-IDS2017 Heartbleed | 沒做 | 高 |
 | 8 | on-off（Chae 2015） | 被撤銷後好壞交替，能不能反覆拿回信任；提高門檻的效果 | 自己產生 | 要先有政策層 | 高 |
 
 **資料集現況：**
@@ -345,7 +352,7 @@
 4. **Threat Model**：攻擊者知道有信任機制、可以先乖後壞、不知道稽核時點、可能控制送給判定模型的字串欄位。定位見 §2 Q4；狀態層級攻擊（連線重用、偽造注入、塞滿狀態表、判定快取、on-off）見 §6.1。
 5. **Design**：§4。
 6. **Implementation**：Pi 4 上的 nft 規則、tc eBPF、控制程式、特徵匯出。
-7. **Evaluation**：RQ1–RQ5。
+7. **Evaluation**：RQ1–RQ3（RQ4 選做）。
 8. **Discussion**：加密流量；長連線多工（HTTP/2、MQTT）；設備層級和 flow 層級信任的關係（IoT Sentinel）；判定模型的輸入注入。
 9. **Conclusion**
 
@@ -432,6 +439,9 @@
 | 2026-10-29 | **加 ids／ips 模式**：ids 只標記不擋、用 NFLOG 送複本給 Suricata；ips 用 NFQ。**觀察期間有 alert 的連線不信任** | 開發者 | Pi 實測：NFLOG 的轉送不受 Suricata 影響、不會有 NFQ 造成的 conntrack 撞號，Suricata 那個 worker 每封包成本約一半（整台 CPU 相同）；代價是要 `-k none`（GRO 合併的封包 checksum 不完整）、跟不上時複本悄悄漏掉（`decisions.md` O18） |
 | 2026-10-30 | **wnc-gw 強制 Suricata `runmode=workers`**，多核靠多個 queue／group（kernel symhash 分流） | 開發者 | Pi 實測 10 kpps：autofp 每封包比 workers 貴（Suricata 多 15–30 µs），貴在執行緒交接；kernel 分流每封包只多 0.7–1.8 µs、分得一樣平均；1 核時 workers 也較好。autofp 單一 queue 的容量沒量 |
 | 2026-11-02 | **地端有 rule（Suricata）和 edge AI，再加上雲端**。edge AI 和雲端一樣是和其他教授合作的部分，輸入、任務、模型未定；**跑在 gateway 同一台機器**（研究在 Pi 4，正式設備不是 Pi） | 老師討論（開發者轉述） | edge AI 和 Suricata、轉送搶 CPU，CPU 分配變成設計問題；介面、payload、替身見 `decisions.md` O19 |
+| 2026-11-14 | **trust 只放在 TC 的 BPF map，不再用 ct mark**；核心程式掛不上時沒有信任；fast path 沒有 conntrack 的 TCP 序號窗檢查，當作 §6.1 第 4 項的「tc 後端、沒有緩解」實驗條件 | 開發者 | E1：信任的封包 TC redirect 比 ct mark 少 5–6 µs、容量 80 → 150 kpps；E2：寫入 2.8 對 14.5 µs（`tests/ebpf/README.md`、`decisions.md` O17）。取代 10-28 的「信任狀態用 ct mark」 |
+| 2026-11-14 | **順序改成 eBPF 骨架 → 階段 3（trust 從 netfilter 搬到 TC）→ 階段 2（算特徵）和 edge AI、雲端一起**；核心 eBPF 程式用 Rust（aya-ebpf）、排 TCX 第一、先用 GPL 相容的開源授權 | 開發者 | 先量 trust 省下的地端成本（論文主軸）；edge AI、雲端的輸入還沒定，特徵最後和它們一起設計；取代 10-25 的「雲端迴路排在階段 2 前面」（`decisions.md` O13） |
+| 2026-11-04 | **3d 讀 alert 用 suricata.yaml 的 eve-log 檔**（只讀新增的部分，每 `eve_interval` 秒讀一次；inotify 在 Pi 上每筆 alert 貴 3 倍，同日刪掉），觀察期間的計數用 conntrack；wnc-gw 的 log 只放重要資訊（alert 細節是 DEBUG、每 60 秒摘要）；11/09 以 3d 最小版為目標 | 開發者 | unix_stream 在 live 模式會默默丟事件；EVE flow 事件要等連線結束才出現（`decisions.md` O22） |
 
 ---
 
@@ -492,7 +502,7 @@
 ### D5. 要不要先做特徵來源表
 
 - **內容：** 列出候選雲端模型常用的特徵（CICFlowMeter 77 個、文獻裡為 IoT 精簡的子集），每個標出「conntrack 免費取得／tc eBPF 能算／只能在 user space 算」。
-- **用途：** 可以拿去和計畫方討論雲端要吃什麼；決定階段 2 要實作到什麼程度；回答 RQ5。
+- **用途：** 可以拿去和計畫方討論雲端要吃什麼；決定階段 2 要實作到什麼程度；回答 RQ4（原 RQ5）。
 - **代價：** 一個 subagent 的文件調查，不動程式。
 - **風險：** 雲端特徵還沒定，表可能要隨之修改。
 
